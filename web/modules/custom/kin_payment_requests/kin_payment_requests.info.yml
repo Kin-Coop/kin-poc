@@ -1,0 +1,8 @@
+name: 'Kin payment requests'
+type: module
+description: 'Creates a Pending CiviCRM contribution from each Non-member payment webform submission.'
+package: Kin
+core_version_requirement: ^10 || ^11
+dependencies:
+  - webform:webform
+  - webform_civicrm:webform_civicrm
