@@ -388,6 +388,140 @@ form {
   }
 }
 
+#webform-submission-non-member-payment-add-form {
+  fieldset.blue, fieldset.radios--wrapper, fieldset.checkboxes--wrapper {
+    margin-top: 2rem;
+    border: 1px solid $primary;
+    padding: 1rem;
+    border-radius: 6px;
+
+    legend {
+      background-color: transparent;
+      display: contents;
+
+      span {
+        background-color: $primary;
+        color: #fff;
+        margin-top: -18px;
+      }
+    }
+  }
+}
+
+#webform-submission-candidate-voting-add-form {
+
+  ul.token-input-list {
+    background: transparent;
+    border: 1px solid black;
+    border-radius: 6px;
+
+    li.token-input-token {
+      background: transparent;
+      border: none;
+    }
+  }
+  fieldset {
+    border: 1px solid $primary;
+    padding: 14px;
+    border-radius: 6px;
+
+    legend {
+      span {
+        background: $primary;
+        color: #fff;
+        margin: 14px -15px 0 -15px;
+      }
+    }
+
+    > .fieldset-wrapper {
+      .form-item {
+        &:first-child {
+          margin-top: 0;
+        }
+      }
+    }
+  }
+}
+
+.webform-submission-join-mailing-list-form {
+  max-width: 100%;
+
+  .fieldset-wrapper {
+    @extend .d-sm-flex;
+    @extend .column-gap-3;
+    @extend .flex-wrap;
+    margin: 0;
+
+    .form-item-civicrm-1-contact-1-contact-first-name,
+    .form-item-civicrm-1-contact-1-contact-last-name{
+      max-width: 170px;
+    }
+
+    .form-item-civicrm-1-contact-1-email-email {
+      max-width: 250px;
+    }
+  }
+
+  .form-item, .form-actions {
+    margin: 0 0 0.8rem;
+  }
+
+  fieldset.form-item {
+    margin: 0;
+  }
+
+  .captcha {
+    margin: 0;
+    max-width: 300px;
+    min-width: 280px;
+    legend, .description {
+      display: none;
+    }
+  }
+
+  .btn-primary {
+    &:hover {
+      background-color: $yellow;
+      color: #000;
+    }
+  }
+
+  .webform-confirmation {
+    color: #fff;
+  }
+}
+
+.contribution-status-form {
+  input, select {
+    max-width: 300px;
+  }
+}
+
+// Hide site language on user edit form
+.page-route-entity-user-edit-form {
+  #edit-language {
+    display: none;
+  }
+
+  #edit-private-messages {
+    margin: 2rem 0 0;
+
+    fieldset {
+      margin: 2rem 0;
+    }
+
+    .form-item-private-messages-number-of-seconds-considered-away {
+      display: none !important;
+      margin: 0;
+
+      * {
+        display: none;
+      }
+    }
+
+  }
+}
+
 
 footer.footer {
   margin-top: 40px;
@@ -1787,45 +1921,6 @@ div.block.vertical {
   }
 }
 
-#webform-submission-candidate-voting-add-form {
-
-  ul.token-input-list {
-    background: transparent;
-    border: 1px solid black;
-    border-radius: 6px;
-
-    li.token-input-token {
-      background: transparent;
-      border: none;
-    }
-  }
-  fieldset {
-    border: 1px solid $primary;
-    padding: 14px;
-    border-radius: 6px;
-
-    legend {
-      span {
-        background: $primary;
-        color: #fff;
-        margin: 14px -15px 0 -15px;
-      }
-    }
-
-    > .fieldset-wrapper {
-      .form-item {
-        &:first-child {
-          margin-top: 0;
-        }
-      }
-
-      fieldset.radios--wrapper {
-        //background: #fff;
-      }
-    }
-  }
-}
-
 .mailing-list {
   .page---community-saving-history & {
     background-color: $secondary !important;
@@ -1834,84 +1929,6 @@ div.block.vertical {
     font-size: 2rem;
     line-height: 1.2;
     color: #fff;
-  }
-}
-.webform-submission-join-mailing-list-form {
-  max-width: 100%;
-
-  .fieldset-wrapper {
-    @extend .d-sm-flex;
-    @extend .column-gap-3;
-    @extend .flex-wrap;
-    margin: 0;
-
-    .form-item-civicrm-1-contact-1-contact-first-name,
-    .form-item-civicrm-1-contact-1-contact-last-name{
-      max-width: 170px;
-    }
-
-    .form-item-civicrm-1-contact-1-email-email {
-      max-width: 250px;
-    }
-  }
-
-  .form-item, .form-actions {
-    margin: 0 0 0.8rem;
-  }
-
-  fieldset.form-item {
-    margin: 0;
-  }
-
-  .captcha {
-    margin: 0;
-    max-width: 300px;
-    min-width: 280px;
-    legend, .description {
-      display: none;
-    }
-  }
-
-  .btn-primary {
-    &:hover {
-      background-color: $yellow;
-      color: #000;
-    }
-  }
-
-  .webform-confirmation {
-    color: #fff;
-  }
-}
-
-.contribution-status-form {
-  input, select {
-    max-width: 300px;
-  }
-}
-
-// Hide site language on user edit form
-.page-route-entity-user-edit-form {
-  #edit-language {
-    display: none;
-  }
-
-  #edit-private-messages {
-    margin: 2rem 0 0;
-
-    fieldset {
-      margin: 2rem 0;
-    }
-
-    .form-item-private-messages-number-of-seconds-considered-away {
-      display: none !important;
-      margin: 0;
-
-      * {
-        display: none;
-      }
-    }
-
   }
 }
 
