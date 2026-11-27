@@ -67,6 +67,7 @@ module:
   kin_contributions_grid: 0
   kin_forum: 0
   kin_forum_notify: 0
+  kin_payment_requests: 0
   kin_shares: 0
   kin_welcome: 0
   kinmod: 0
