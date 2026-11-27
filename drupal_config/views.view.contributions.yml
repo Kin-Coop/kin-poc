@@ -2,6 +2,8 @@ uuid: 1e527c01-3d66-4d28-9c73-c716c3471792
 langcode: en-gb
 status: true
 dependencies:
+  config:
+    - user.role.member
   module:
     - better_exposed_filters
     - civicrm_entity
@@ -578,8 +580,10 @@ display:
           sort_asc_label: Asc
           sort_desc_label: Desc
       access:
-        type: none
-        options: {  }
+        type: role
+        options:
+          role:
+            member: member
       cache:
         type: tag
         options: {  }
@@ -926,6 +930,7 @@ display:
         - 'languages:language_interface'
         - url
         - url.query_args
+        - user.roles
       tags: {  }
   block_1:
     id: block_1
@@ -1834,6 +1839,7 @@ display:
         - 'languages:language_interface'
         - url
         - url.query_args
+        - user.roles
       tags: {  }
   block_10:
     id: block_10
@@ -2633,6 +2639,7 @@ display:
         - 'languages:language_interface'
         - url
         - url.query_args
+        - user.roles
       tags: {  }
   block_2:
     id: block_2
@@ -2866,6 +2873,7 @@ display:
         - 'languages:language_interface'
         - url
         - url.query_args
+        - user.roles
       tags: {  }
   block_3:
     id: block_3
@@ -3636,6 +3644,7 @@ display:
         - 'languages:language_interface'
         - url
         - url.query_args
+        - user.roles
       tags: {  }
   block_4:
     id: block_4
@@ -4301,6 +4310,7 @@ display:
         - 'languages:language_interface'
         - url.query_args
         - user
+        - user.roles
       tags: {  }
   block_5:
     id: block_5
@@ -4782,6 +4792,7 @@ display:
         - 'languages:language_content'
         - 'languages:language_interface'
         - url
+        - user.roles
       tags: {  }
   block_6:
     id: block_6
@@ -5199,6 +5210,7 @@ display:
         - 'languages:language_content'
         - 'languages:language_interface'
         - url
+        - user.roles
       tags: {  }
   block_7:
     id: block_7
@@ -5553,6 +5565,7 @@ display:
         - 'languages:language_interface'
         - url
         - url.query_args
+        - user.roles
       tags: {  }
   block_8:
     id: block_8
@@ -6031,6 +6044,7 @@ display:
         - 'languages:language_content'
         - 'languages:language_interface'
         - url
+        - user.roles
       tags: {  }
   block_9:
     id: block_9
@@ -6264,6 +6278,7 @@ display:
         - 'languages:language_interface'
         - url
         - url.query_args
+        - user.roles
       tags: {  }
   page_1:
     id: page_1
@@ -7152,6 +7167,7 @@ display:
         - 'languages:language_interface'
         - url
         - url.query_args
+        - user.roles
       tags: {  }
   page_2:
     id: page_2
@@ -8181,6 +8197,7 @@ display:
         - 'languages:language_interface'
         - url
         - url.query_args
+        - user.roles
       tags: {  }
   page_3:
     id: page_3
@@ -9019,4 +9036,5 @@ display:
         - 'languages:language_interface'
         - url
         - url.query_args
+        - user.roles
       tags: {  }
