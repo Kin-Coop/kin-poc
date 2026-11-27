@@ -49,10 +49,10 @@ class KinPaymentRequestHandler extends WebformHandlerBase {
   /**
    * Fixed contribution values, matched by name or label in CiviCRM.
    */
-  const FINANCIAL_TYPE = 'Gift';
+  const FINANCIAL_TYPE = 'Non-member payment';
   const STATUS = 'Pending';
   const PAYMENT_METHOD = 'BACS Transfer';
-  const REQUEST_TYPE = 'Group use';
+  const REQUEST_TYPE = 'Non-member payment';
 
   /**
    * Custom fields, found by their set title and field label.
@@ -151,7 +151,9 @@ class KinPaymentRequestHandler extends WebformHandlerBase {
     $request_field = $this->getCustomField(...self::FIELD_REQUEST_TYPE);
     $agreed_field = $this->getCustomField(...self::FIELD_ALL_AGREED);
 
-    $reference = trim((string) ($data[self::INVOICE_NUMBER] ?? ''));
+    //$reference = trim((string) ($data[self::INVOICE_NUMBER] ?? ''));
+    //$group_id = $this->getCustomField(...self::FIELD_GROUP);
+    $reference = $payee_id . '-' . $group_id . 'N';
     $note = trim((string) ($data[self::NOTE] ?? ''));
 
     // 5. The contribution itself. Money leaving the group is recorded as a
