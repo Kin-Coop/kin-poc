@@ -1037,7 +1037,7 @@ display:
           admin_label: 'Payment Requests'
           plugin_id: view
           label: ''
-          exclude: false
+          exclude: true
           alter:
             alter_text: false
             text: ''
