@@ -1470,7 +1470,7 @@ display:
           hide_alter_empty: true
           if: display_on_map_221
           condition: eq
-          equalto: '1'
+          equalto: 'Yes'
           then: '<p>Your group is currently displayed on the Kin map</p>'
           then_translate: true
           or: '<p>Your group is NOT displayed on the Kin map</p>'
