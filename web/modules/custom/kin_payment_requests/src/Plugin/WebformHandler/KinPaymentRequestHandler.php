@@ -42,6 +42,11 @@ class KinPaymentRequestHandler extends WebformHandlerBase {
   const PAYEE_CONTACT = ['1' => 4, '2' => 3, '3' => 5];
 
   /**
+   * The webform contact number of the group member making the request.
+   */
+  const MEMBER_CONTACT = 1;
+
+  /**
    * The webform contact number of the group making the request.
    */
   const GROUP_CONTACT = 2;
@@ -62,6 +67,8 @@ class KinPaymentRequestHandler extends WebformHandlerBase {
   const FIELD_REFERENCE = ['Unique Contribution ID', 'Unique Contribution Reference'];
   const FIELD_REQUEST_TYPE = ['Gifts', 'Request Type'];
   const FIELD_ALL_AGREED = ['Gifts', 'All members agreed'];
+  // Contact reference field (custom field 69) for the member who made the request.
+  const FIELD_DELEGATED = ['Kin Contributions', 'Delegated Contributor'];
 
   /**
    * {@inheritdoc}
@@ -119,6 +126,7 @@ class KinPaymentRequestHandler extends WebformHandlerBase {
     $payee_number = self::PAYEE_CONTACT[$payee_type] ?? NULL;
     $payee_id = $payee_number ? ($contacts[$payee_number] ?? 0) : 0;
     $group_id = $contacts[self::GROUP_CONTACT] ?? 0;
+    $member_id = $contacts[self::MEMBER_CONTACT] ?? 0;
 
     // 3. The amount, as a positive number.
     $amount = $this->parseAmount($data[self::AMOUNT] ?? '');
@@ -150,6 +158,7 @@ class KinPaymentRequestHandler extends WebformHandlerBase {
     $reference_field = $this->getCustomField(...self::FIELD_REFERENCE);
     $request_field = $this->getCustomField(...self::FIELD_REQUEST_TYPE);
     $agreed_field = $this->getCustomField(...self::FIELD_ALL_AGREED);
+    $delegated_field = $this->getCustomField(...self::FIELD_DELEGATED);
 
     //$reference = trim((string) ($data[self::INVOICE_NUMBER] ?? ''));
     //$group_id = $this->getCustomField(...self::FIELD_GROUP);
@@ -177,6 +186,13 @@ class KinPaymentRequestHandler extends WebformHandlerBase {
     }
     if ($this->isTicked($data[self::GROUP_AGREED] ?? NULL)) {
       $values[$agreed_field['key']] = $this->agreedValue($agreed_field);
+    }
+    // Record the group member who made the request as the Delegated Contributor.
+    if ($member_id) {
+      $values[$delegated_field['key']] = $this->fieldValue($delegated_field, $member_id);
+    }
+    else {
+      $this->log()->warning('Payment request submission @sid: no member (contact 1) found, so Delegated Contributor was left empty.', ['@sid' => $sid]);
     }
 
     // 6. Warn staff if this reference is already used by another contribution.
