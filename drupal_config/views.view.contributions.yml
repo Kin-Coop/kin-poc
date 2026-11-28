@@ -2910,6 +2910,70 @@ display:
           multi_type: separator
           separator: ', '
           field_api_classes: 0
+        delegated_contributor_69:
+          id: delegated_contributor_69
+          table: civicrm_value_kin_contribut_9
+          field: delegated_contributor_69
+          relationship: none
+          group_type: group
+          admin_label: ''
+          entity_type: civicrm_contribution
+          entity_field: delegated_contributor_69
+          plugin_id: civicrm_entity_custom_field
+          label: ''
+          exclude: true
+          alter:
+            alter_text: false
+            text: ''
+            make_link: false
+            path: ''
+            absolute: false
+            external: false
+            replace_spaces: false
+            path_case: none
+            trim_whitespace: false
+            alt: ''
+            rel: ''
+            link_class: ''
+            prefix: ''
+            suffix: ''
+            target: ''
+            nl2br: false
+            max_length: 0
+            word_boundary: true
+            ellipsis: true
+            more_link: false
+            more_link_text: ''
+            more_link_path: ''
+            strip_tags: false
+            trim: false
+            preserve_tags: ''
+            html: false
+          element_type: ''
+          element_class: ''
+          element_label_type: ''
+          element_label_class: ''
+          element_label_colon: false
+          element_wrapper_type: ''
+          element_wrapper_class: ''
+          element_default_classes: true
+          empty: ''
+          hide_empty: false
+          empty_zero: false
+          hide_alter_empty: true
+          type: civicrm_entity_contact_reference
+          settings:
+            link: 0
+          group_column: target_id
+          group_columns: {  }
+          group_rows: true
+          delta_limit: 0
+          delta_offset: 0
+          delta_reversed: false
+          delta_first_last: false
+          multi_type: separator
+          separator: ', '
+          field_api_classes: 0
         total_amount:
           id: total_amount
           table: civicrm_contribution
@@ -2924,7 +2988,7 @@ display:
           exclude: false
           alter:
             alter_text: true
-            text: '{{ contact_id }} requested £{{ total_amount }} on {{ receive_date }}'
+            text: '{{ delegated_contributor_69 }} requested a payment of £{{ total_amount }} for {{ contact_id }} on {{ receive_date }}'
             make_link: false
             path: ''
             absolute: false
@@ -3398,7 +3462,7 @@ display:
           plugin_id: text
           empty: true
           content:
-            value: '<h3>Money Requests Needing Approval</h3>'
+            value: '<h3>Payment Requests Needing Approval</h3>'
             format: basic_html
           tokenize: false
       display_extenders:
