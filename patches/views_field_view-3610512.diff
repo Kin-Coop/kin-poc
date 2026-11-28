@@ -1,0 +1,16 @@
+diff --git a/src/Plugin/views/field/View.php b/src/Plugin/views/field/View.php
+index df7e52517ec55e3e52188680eb1967b9c2d23ea8..484148e634ebfa2c0ba118512e25b2fafc6e668c 100644
+--- a/src/Plugin/views/field/View.php
++++ b/src/Plugin/views/field/View.php
+@@ -102,6 +102,11 @@ class View extends FieldPluginBase {
+   public function buildOptionsForm(&$form, FormStateInterface $form_state) {
+     parent::buildOptionsForm($form, $form_state);
+
++    // @todo Remove before Drupal 13.
++    if (!function_exists('views_ui_build_form_url')) {
++      $this->moduleHandler->loadInclude('views_ui', 'inc', 'admin');
++    }
++
+     $view_options = Views::getViewsAsOptions(TRUE, 'all', NULL, FALSE, TRUE);
+
+     $form['views_field_view'] = [

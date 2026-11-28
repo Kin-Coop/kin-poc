@@ -199,6 +199,11 @@
                 "      composer remove drupal/core-project-message"
             ]
         },
+        "patches": {
+            "drupal/views_field_view": {
+                "#3610512 Drupal 11.4 views_ui_build_form_url": "patches/views_field_view-3610512.diff"
+            }
+        },
         "compile-whitelist": ["civicrm/civicrm-core", "civicrm/composer-compile-lib"],
         "enable-patching": "true"
     }
