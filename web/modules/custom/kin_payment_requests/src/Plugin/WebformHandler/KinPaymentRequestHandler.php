@@ -175,6 +175,7 @@ class KinPaymentRequestHandler extends WebformHandlerBase {
       'contribution_status_id:name' => self::STATUS,
       'receive_date' => date('Y-m-d H:i:s'),
       'payment_instrument_id' => $payment_method,
+      'Kin_Contributions.Approved' => 'yes',
       $group_field['key'] => $this->fieldValue($group_field, $group_id),
       $request_field['key'] => $this->fieldValue($request_field, $this->getOptionValue($request_field, self::REQUEST_TYPE)),
     ];
