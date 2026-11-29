@@ -1,5 +1,7 @@
 <?php
 
+use CRM_Civirules_ExtensionUtil as E;
+
 class CRM_CivirulesCronTrigger_RelationshipEndDate extends CRM_Civirules_Trigger_Cron {
 
   /**
@@ -9,6 +11,23 @@ class CRM_CivirulesCronTrigger_RelationshipEndDate extends CRM_Civirules_Trigger
 
   public function getEntityName(): ?string {
     return 'Relationship';
+  }
+
+  /**
+   * The interval units offered by this trigger's configuration form.
+   *
+   * The keys are the values stored in trigger_params; getIntervalSql() maps
+   * them to MySQL interval keywords.
+   *
+   * @return array
+   */
+  public static function intervals() {
+    return [
+      'days' => E::ts('Day(s)'),
+      'weeks' => E::ts('Week(s)'),
+      'months' => E::ts('Month(s)'),
+      'years' => E::ts('Year(s)'),
+    ];
   }
 
   /**
@@ -81,7 +100,7 @@ class CRM_CivirulesCronTrigger_RelationshipEndDate extends CRM_Civirules_Trigger
                 WHERE `rule_log`.`rule_id` = %1 AND `rule_log`.`log_date` >= CURDATE()
               );";
     }
-    $this->dao = CRM_Core_DAO::executeQuery($sql, $params, true, 'CRM_Contact_BAO_Relationship');
+    $this->dao = CRM_Core_DAO::executeQuery($sql, $params, TRUE, 'CRM_Contact_BAO_Relationship');
   }
 
   /**
@@ -94,7 +113,7 @@ class CRM_CivirulesCronTrigger_RelationshipEndDate extends CRM_Civirules_Trigger
    */
   private function getIntervalSql(&$params) {
     if (empty($this->triggerParams['interval']) || empty($this->triggerParams['interval_unit'])) {
-      return false;
+      return FALSE;
     }
 
     $units = [
@@ -104,7 +123,7 @@ class CRM_CivirulesCronTrigger_RelationshipEndDate extends CRM_Civirules_Trigger
       'years' => 'YEAR',
     ];
     if (!isset($units[$this->triggerParams['interval_unit']])) {
-      return false;
+      return FALSE;
     }
     $params[2] = [$this->triggerParams['interval'], 'Integer'];
 

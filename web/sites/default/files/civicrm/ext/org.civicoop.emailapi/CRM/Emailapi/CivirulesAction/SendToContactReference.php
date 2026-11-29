@@ -25,17 +25,23 @@ class CRM_Emailapi_CivirulesAction_SendToContactReference extends CRM_Civirules_
     }
 
     $contactIds = [];
-    foreach($actionParams['contact_reference'] as $contactReferenceFieldId) {
-    $contactReferenceField = 'custom_' . $contactReferenceFieldId;
-    $entityData = $triggerData->getEntityData($actionParams['entity']);
+    foreach ($actionParams['contact_reference'] as $contactReferenceFieldId) {
+      $contactReferenceField = 'custom_' . $contactReferenceFieldId;
+      $entityData = $triggerData->getEntityData($actionParams['entity']);
       // Find the contact reference contact's ID.
-      $contactReferenceIds = (array) $entityData[$contactReferenceField.'_id'] ?? (array) $entityData[$contactReferenceField];
+      $contactReferenceIds = (array) $entityData[$contactReferenceField . '_id'] ?? (array) $entityData[$contactReferenceField];
       // Not all $triggerData contains custom field data, so look it up if necessary.
       if (!$contactReferenceIds) {
-        $contactReferenceIds = (array) civicrm_api3(CRM_Core_BAO_CustomGroup::getEntityFromExtends($actionParams['entity']), 'getvalue', [
+        // NB: for a ContactReference custom field the API returns the contact's
+        // sort_name under the bare "custom_NN" key and the raw contact ID under
+        // "custom_NN_id" (see the legacy-behavior shim in api/v3/utils.php).
+        // We need the ID, so read the "_id" key rather than getvalue on the field.
+        $result = civicrm_api3(CRM_Core_BAO_CustomGroup::getEntityFromExtends($actionParams['entity']), 'get', [
           'return' => $contactReferenceField,
           'id' => $entityData['id'],
         ]);
+        $values = $result['values'][$entityData['id']] ?? (reset($result['values']) ?: []);
+        $contactReferenceIds = (array) ($values[$contactReferenceField . '_id'] ?? $values[$contactReferenceField] ?? []);
       }
       if (count($contactReferenceIds)) {
         $contactIds = array_unique(array_merge($contactIds, $contactReferenceIds));
@@ -124,7 +130,7 @@ class CRM_Emailapi_CivirulesAction_SendToContactReference extends CRM_Civirules_
       $params['contact_reference'] = explode(",", $params['contact_reference']);
     }
     $toArray = [];
-    foreach($params['contact_reference'] as $contactReferenceFieldId) {
+    foreach ($params['contact_reference'] as $contactReferenceFieldId) {
       try {
         $toArray[] = civicrm_api3('CustomField', 'getvalue', [
           'return' => "label",

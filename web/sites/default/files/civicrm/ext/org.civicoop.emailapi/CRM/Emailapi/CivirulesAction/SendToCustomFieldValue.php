@@ -26,7 +26,8 @@ class CRM_Emailapi_CivirulesAction_SendToCustomFieldValue extends CRM_Civirules_
           'return' => $customValueField,
           'id' => $entityData['id'],
         ]);
-      } catch (CRM_Core_Exception $e) {
+      }
+      catch (CRM_Core_Exception $e) {
         $customValues = [];
       }
     }
@@ -72,7 +73,7 @@ class CRM_Emailapi_CivirulesAction_SendToCustomFieldValue extends CRM_Civirules_
   /**
    * Ajax endpoint to adjust select options when entity field changes.
    */
-   public static function getCustomFieldsForEntity() {
+  public static function getCustomFieldsForEntity() {
     $entity = CRM_Utils_Request::retrieve('entity', 'String');
     return CRM_Utils_System::sendJSONResponse(self::_getCustomFieldsForEntity($entity));
   }
@@ -80,7 +81,7 @@ class CRM_Emailapi_CivirulesAction_SendToCustomFieldValue extends CRM_Civirules_
   /**
    * List the custom fields for an entity.
    */
-   public static function _getCustomFieldsForEntity($entity = NULL) {
+  public static function _getCustomFieldsForEntity($entity = NULL) {
     // If $entity was passed as an object (fallback safety), cast to NULL
     if (is_object($entity)) {
       $entity = CRM_Utils_Request::retrieve('entity', 'String');

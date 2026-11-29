@@ -24,7 +24,7 @@ class CRM_Emailapi_CivirulesAction_SendToRolesOnCase extends CRM_Civirules_Actio
 
     // Find the related contact(s)
     $related_contacts = $this->getRelatedContacts($case['id'], $actionParams['relationship_type']);
-    foreach($related_contacts as $related_contact_id) {
+    foreach ($related_contacts as $related_contact_id) {
       // Make sure an email is only send once for a case.
       if (isset(self::$alreadySend[$case['id']][$related_contact_id])) {
         continue;
@@ -46,7 +46,7 @@ class CRM_Emailapi_CivirulesAction_SendToRolesOnCase extends CRM_Civirules_Actio
       //execute the action
       civicrm_api3('Email', 'send', $params);
 
-      self::$alreadySend[$case['id']][$related_contact_id] = true;
+      self::$alreadySend[$case['id']][$related_contact_id] = TRUE;
     }
   }
 
@@ -73,10 +73,10 @@ class CRM_Emailapi_CivirulesAction_SendToRolesOnCase extends CRM_Civirules_Actio
       $sql .= " AND relationship_type_id = %2";
       $sqlParams[2] = [$relationship_type_id, 'Integer'];
     }
-    $dao = CRM_Core_DAO::executeQuery($sql,$sqlParams);
+    $dao = CRM_Core_DAO::executeQuery($sql, $sqlParams);
     $contacts = [];
     if ($dao) {
-      while($dao->fetch()) {
+      while ($dao->fetch()) {
         if (!in_array($dao->contact_id, $contacts)) {
           $contacts[] = $dao->contact_id;
         }
@@ -121,9 +121,9 @@ class CRM_Emailapi_CivirulesAction_SendToRolesOnCase extends CRM_Civirules_Actio
     if (isset($params['location_type_id']) && !empty($params['location_type_id'])) {
       try {
         $locationText = 'location type ' . civicrm_api3('LocationType', 'getvalue', [
-            'return' => 'display_name',
-            'id' => $params['location_type_id'],
-          ]) . ' with primary email address as fall back';
+          'return' => 'display_name',
+          'id' => $params['location_type_id'],
+        ]) . ' with primary email address as fall back';
       }
       catch (CRM_Core_Exception $ex) {
         $locationText = 'location type ' . $params['location_type_id'];
@@ -135,25 +135,25 @@ class CRM_Emailapi_CivirulesAction_SendToRolesOnCase extends CRM_Civirules_Actio
     $to = '';
     $relationship_types = self::getRelationshipTypes();
     if (isset($relationship_types[$params['relationship_type']])) {
-      $to .= " with role: '".$relationship_types[$params['relationship_type']]."'";
+      $to .= " with role: '" . $relationship_types[$params['relationship_type']] . "'";
     }
 
     $cc = "";
     if (!empty($params['cc'])) {
-      $cc = ts(' and cc to %1', [1=>$params['cc']]);
+      $cc = ts(' and cc to %1', [1 => $params['cc']]);
     }
     $bcc = "";
     if (!empty($params['bcc'])) {
-      $bcc = ts(' and bcc to %1', [1=>$params['bcc']]);
+      $bcc = ts(' and bcc to %1', [1 => $params['bcc']]);
     }
     return ts("Send email from '%1 (%2 using %3)' with Template '%4' to %5 %6 %7", [
-      1=>$params['from_name'],
-      2=>$params['from_email'],
-      3=>$locationText,
-      4=>$template,
+      1 => $params['from_name'],
+      2 => $params['from_email'],
+      3 => $locationText,
+      4 => $template,
       5 => $to,
       6 => $cc,
-      7 => $bcc
+      7 => $bcc,
     ]);
   }
 
@@ -164,15 +164,15 @@ class CRM_Emailapi_CivirulesAction_SendToRolesOnCase extends CRM_Civirules_Actio
    * whether an action is possible in the current setup.
    *
    * @param CRM_Civirules_Trigger $trigger
-   * @param CRM_Civirules_BAO_Rule $rule
+   * @param CRM_Civirules_BAO_CiviRulesRule $rule
    *
    * @return bool
    */
-  public function doesWorkWithTrigger(CRM_Civirules_Trigger $trigger, CRM_Civirules_BAO_Rule $rule) {
+  public function doesWorkWithTrigger(CRM_Civirules_Trigger $trigger, CRM_Civirules_BAO_CiviRulesRule $rule) {
     if ($trigger->doesProvideEntity('Case')) {
-      return true;
+      return TRUE;
     }
-    return false;
+    return FALSE;
   }
 
   /**

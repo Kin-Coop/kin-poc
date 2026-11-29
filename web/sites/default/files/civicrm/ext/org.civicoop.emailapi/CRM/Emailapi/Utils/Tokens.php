@@ -6,7 +6,6 @@ use Civi\Token\TokenProcessor;
  * @author Jaap Jansma <jaap.jansma@civicoop.org>
  * @license AGPL-3.0
  */
-
 class CRM_Emailapi_Utils_Tokens {
 
   /**
@@ -27,11 +26,11 @@ class CRM_Emailapi_Utils_Tokens {
    * @param int $contactId
    * @param array $message
    * @param array $contactData
-   * @param string $preferred_language
+   * @param string|null $preferred_language
    *
    * @return string[]
    */
-  public static function replaceTokens(int $contactId, array $message, array $contactData=[], string $preferred_language = NULL): array {
+  public static function replaceTokens(int $contactId, array $message, array $contactData = [], ?string $preferred_language = NULL): array {
     // Add the entities we want rendered into the schema, and record their primary keys.
     $schema['contactId'] = 'contactId';
     $context['contactId'] = $contactId;

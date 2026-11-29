@@ -52,7 +52,7 @@ function civirules_civicrm_container(\Symfony\Component\DependencyInjection\Cont
 }
 
 /**
- * Implementation of hook_civicrm_config
+ * Implements hook_civicrm_config().
  *
  * @link http://wiki.civicrm.org/confluence/display/CRMDOC/hook_civicrm_config
  */
@@ -61,7 +61,7 @@ function civirules_civicrm_config(&$config) {
 }
 
 /**
- * Implementation of hook_civicrm_install
+ * Implements hook_civicrm_install().
  *
  * @link http://wiki.civicrm.org/confluence/display/CRMDOC/hook_civicrm_install
  */
@@ -70,7 +70,7 @@ function civirules_civicrm_install() {
 }
 
 /**
- * Implementation of hook_civicrm_enable
+ * Implements hook_civicrm_enable().
  *
  * @link http://wiki.civicrm.org/confluence/display/CRMDOC/hook_civicrm_enable
  */
@@ -367,6 +367,12 @@ function civirules_civicrm_custom($op, $groupID, $entityID, &$params) {
   }
   /** End ugly hack */
 
+  // The five classes below receive identical arguments and their entity lists
+  // overlap, so several of them fetched the same contact. They now share a
+  // single lookup; that cache must not outlive this one hook invocation, so
+  // clear it here.
+  CRM_CivirulesPostTrigger_ContactCustomDataChanged::resetContactCache();
+
   CRM_CivirulesPostTrigger_CaseCustomDataChanged::custom($op, $groupID, $entityID, $params);
   CRM_CivirulesPostTrigger_ContactCustomDataChanged::custom($op, $groupID, $entityID, $params);
   CRM_CivirulesPostTrigger_IndividualCustomDataChanged::custom($op, $groupID, $entityID, $params);
@@ -380,7 +386,7 @@ function civirules_civirules_alter_trigger_data(CRM_Civirules_TriggerData_Trigge
 }
 
 /**
- * Implements hook_civicrm_apiWrappers()
+ * Implements hook_civicrm_apiWrappers().
  *
  * @link https://docs.civicrm.org/dev/en/latest/hooks/hook_civicrm_apiWrappers/
  */
@@ -388,6 +394,16 @@ function civirules_civicrm_apiWrappers(&$wrappers, $apiRequest) {
   if ($apiRequest['entity'] == 'Contact' && $apiRequest['action'] == 'create') {
     $wrappers[] = new CRM_Civirules_TrashRestoreApiWrapper();
   }
+}
+
+/**
+ * Implements hook_civicrm_check().
+ */
+function civirules_civicrm_check(&$messages, $statusNames = [], $includeDisabled = FALSE) {
+  if ($statusNames && !in_array(CRM_Civirules_Utils_StatusCheck::NAME, $statusNames, TRUE)) {
+    return;
+  }
+  $messages = array_merge($messages, CRM_Civirules_Utils_StatusCheck::checkUnconfigured());
 }
 
 /**
