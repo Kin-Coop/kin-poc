@@ -42,8 +42,12 @@ function kincoop_civicrm_pre($op, $objectName, $id, &$params)
         ->execute()
         ->first();
 
-      // Has it been delegated and was it originally pending?
-      if ($contribution["Kin_Contributions.Delegated_Contributor"] && $contribution["contribution_status_id"] != 1) {
+      // Has it been delegated and was it originally pending and is it a donation?
+      if (
+        $contribution["Kin_Contributions.Delegated_Contributor"]
+        && $contribution["contribution_status_id"] != 1
+        && $contribution["financial_type_id"] == 1
+      ) {
 
         $delegate_id = $contribution["Kin_Contributions.Delegated_Contributor"];
         $contribution_id = $params['id'];
