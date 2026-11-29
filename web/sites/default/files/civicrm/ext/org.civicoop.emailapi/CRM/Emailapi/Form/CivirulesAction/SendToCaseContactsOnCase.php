@@ -1,6 +1,7 @@
 <?php
 
 use CRM_Emailapi_ExtensionUtil as E;
+
 /**
  * Extends CRM_Emailapi_Form_CivirulesAction_Send to allow sending to a case contacts.
  *
@@ -10,7 +11,7 @@ class CRM_Emailapi_Form_CivirulesAction_SendToCaseContactsOnCase extends CRM_Ema
   /**
    * @see CRM_Emailapi_From_CivirulesAction_Send::buildQuickForm()
    */
-  function buildQuickForm() {
+  public function buildQuickForm() {
     parent::buildQuickForm();
   }
 

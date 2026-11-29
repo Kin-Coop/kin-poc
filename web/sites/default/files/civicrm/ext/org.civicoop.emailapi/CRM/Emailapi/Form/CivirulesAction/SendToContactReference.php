@@ -19,7 +19,8 @@ class CRM_Emailapi_Form_CivirulesAction_SendToContactReference extends CRM_Email
       $entity = $entityDef->entity;
       if ($entity == 'Contact') {
         $entities += ['Contact', 'Individual', 'Organization', 'Household'];
-      } else {
+      }
+      else {
         $entities[] = $entity;
       }
     }
@@ -44,7 +45,7 @@ class CRM_Emailapi_Form_CivirulesAction_SendToContactReference extends CRM_Email
     $this->addEntityRef('contact_reference', ts('Contact Reference Field'), [
       'entity' => 'CustomField',
       'placeholder' => ts('-- select --'),
-      'multiple' => true,
+      'multiple' => TRUE,
       'select' => ['minimumInputLength' => 0],
       'api' => [
         'params' => [
@@ -88,7 +89,5 @@ class CRM_Emailapi_Form_CivirulesAction_SendToContactReference extends CRM_Email
     $data['contact_reference'] = $this->_submitValues['contact_reference'];
     parent::postProcess($data);
   }
-
-
 
 }

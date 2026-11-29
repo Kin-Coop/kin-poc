@@ -9,7 +9,7 @@
  +--------------------------------------------------------------------+
  */
 
-use \Civi\Api4\Email;
+use Civi\Api4\Email;
 
 /**
  * Class CRM_Emailapi_Activity
@@ -99,10 +99,11 @@ class CRM_Emailapi_Activity {
   public function completeActivity($activityID) {
     $params = [
       'id' => $activityID,
-      'status_id' => CRM_Core_PseudoConstant::getKey('CRM_Activity_BAO_Activity', 'status_id', 'Completed')
+      'status_id' => CRM_Core_PseudoConstant::getKey('CRM_Activity_BAO_Activity', 'status_id', 'Completed'),
     ];
     civicrm_api3('Activity', 'create', $params);
   }
+
   /**
    * Get the string for the email IDs.
    *
@@ -149,6 +150,5 @@ class CRM_Emailapi_Activity {
     }
     return $urlString;
   }
-
 
 }

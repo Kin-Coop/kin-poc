@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## Version 2.28.0 (2026-11-03)
+
+* **[BC]** Requires CiviCRM 6.16+ (was 6.12).
+* [!88](https://lab.civicrm.org/extensions/emailapi/-/merge_requests/88) The CiviRules actions are now managed entities, so they are created when CiviRules is installed after emailapi. Uninstalling emailapi now deletes its actions and the rule actions that use them.
+* [!90](https://lab.civicrm.org/extensions/emailapi/-/merge_requests/90) Fix TypeError "Argument #2 ($rule) must be of type CRM_Civirules_BAO_Rule" when adding a case e-mail action to a rule.
+* [!87](https://lab.civicrm.org/extensions/emailapi/-/merge_requests/87) Fix fatal error with Symfony 7 and later; fix PHP 8.4/8.5 compatibility warnings, coding standards and the PHPUnit suite; add CI.
+* [!86](https://lab.civicrm.org/extensions/emailapi/-/merge_requests/86) Fix TypeError when a Send Email action has no template.
+* [!85](https://lab.civicrm.org/extensions/emailapi/-/merge_requests/85) Fix #33 Send Email to a contact reference.
+
 ## Version 2.27.0 (2026-06-17)
 
 * [!79](https://lab.civicrm.org/extensions/emailapi/-/merge_requests/79) Fix #43 Action 'Send Email to a custom field value' fails at a custom field selection with the "Object of class GuzzleHttp\Psr7\ServerRequest could not be converted to string".

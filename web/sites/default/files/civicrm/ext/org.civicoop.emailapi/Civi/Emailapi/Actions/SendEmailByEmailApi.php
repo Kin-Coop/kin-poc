@@ -1,13 +1,12 @@
 <?php
 namespace Civi\Emailapi\Actions;
 
-use \Civi\ActionProvider\Action\AbstractAction;
-use \Civi\ActionProvider\Exception\InvalidParameterException;
-use \Civi\ActionProvider\Parameter\ParameterBagInterface;
-use \Civi\ActionProvider\Parameter\SpecificationBag;
-use \Civi\ActionProvider\Parameter\Specification;
+use Civi\ActionProvider\Action\AbstractAction;
+use Civi\ActionProvider\Exception\InvalidParameterException;
+use Civi\ActionProvider\Parameter\ParameterBagInterface;
+use Civi\ActionProvider\Parameter\SpecificationBag;
+use Civi\ActionProvider\Parameter\Specification;
 
-use Civi\FormProcessor\API\Exception;
 use CRM_Emailapi_ExtensionUtil as E;
 
 /**
@@ -21,19 +20,19 @@ use CRM_Emailapi_ExtensionUtil as E;
 class SendEmailByEmailApi extends AbstractAction {
 
   /**
-   * @return SpecificationBag
+   * @return \Civi\ActionProvider\Parameter\SpecificationBag
    */
   public function getParameterSpecification() {
     return new SpecificationBag([
       new Specification("contact_id", "Integer", E::ts("Contact ID"), TRUE),
       new Specification("case_id", "Integer", E::ts("File Email Activity on Case ID"), FALSE),
       new Specification("contribution_id", "Integer", E::ts("Contribution ID for contribution tokens"), FALSE),
-      new Specification("event_id", "Integer", E::ts("Event ID for event tokens"), FALSE),      
+      new Specification("event_id", "Integer", E::ts("Event ID for event tokens"), FALSE),
     ]);
   }
 
   /**
-   * @return SpecificationBag|void
+   * @return \Civi\ActionProvider\Parameter\SpecificationBag|void
    */
   public function getConfigurationSpecification() {
     return new SpecificationBag([
@@ -46,7 +45,7 @@ class SendEmailByEmailApi extends AbstractAction {
   }
 
   /**
-   * @return SpecificationBag
+   * @return \Civi\ActionProvider\Parameter\SpecificationBag
    */
   public function getOutputSpecification() {
     return new SpecificationBag([
@@ -57,8 +56,8 @@ class SendEmailByEmailApi extends AbstractAction {
   }
 
   /**
-   * @param ParameterBagInterface $parameters
-   * @param ParameterBagInterface $output
+   * @param \Civi\ActionProvider\Parameter\ParameterBagInterface $parameters
+   * @param \Civi\ActionProvider\Parameter\ParameterBagInterface $output
    * @throws InvalidParameterException
    */
   public function doAction(ParameterBagInterface $parameters, ParameterBagInterface $output) {
@@ -86,7 +85,8 @@ class SendEmailByEmailApi extends AbstractAction {
   /**
    * Method to collect the parameters for the email
    *
-   * @param int $contactId
+   * @param \Civi\ActionProvider\Parameter\ParameterBagInterface $parameters
+   *
    * @return array
    */
   private function collectEmailParams(ParameterBagInterface $parameters) {
@@ -131,4 +131,5 @@ class SendEmailByEmailApi extends AbstractAction {
     }
     return $templates;
   }
+
 }

@@ -19,7 +19,7 @@ class CRM_Emailapi_Form_CivirulesAction_SendToRelatedContact extends CRM_Emailap
   /**
    * @see CRM_Emailapi_From_CivirulesAction_Send::buildQuickForm()
    */
-  function buildQuickForm() {
+  public function buildQuickForm() {
     parent::buildQuickForm();
     $this->add('select', 'relationship_type', E::ts('Relationship Type'), $this->getRelationshipTypes(), TRUE);
     $this->add('select', 'relationship_option', E::ts('Send email to'), $this->getRelatedOptions(), TRUE);

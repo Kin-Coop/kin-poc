@@ -1,11 +1,19 @@
-# Publishes tags to Composer Packages of the current project
-# @see https://lab.civicrm.org/infra/gitlab/-/issues/45
-publish:
-  rules:
-    - if: $CI_COMMIT_TAG
-      when: on_success
-    - when: never
-  image: curlimages/curl:latest
-  stage: build
-  script:
-    - 'curl --fail-with-body --header "Job-Token: $CI_JOB_TOKEN" --data "tag=$CI_COMMIT_TAG" "${CI_API_V4_URL}/projects/$CI_PROJECT_ID/packages/composer"'
+include:
+  - project: 'infra/extension-ci'
+    ref: main
+    file:
+      - '/lint.yml'
+      - '/composer.yml'
+      - '/phpunit.yml'
+
+variables:
+  # Both ship with core but a bare install leaves them disabled, and the Send Email entity's tests submit a real Afform.
+  CORE_EXTENSIONS: "org.civicrm.search_kit org.civicrm.afform"
+  # CiviRules is an optional integration rather than a <requires>, so without it here the CiviRules action tests skip rather than fail, and the integration goes untested.
+  EXTENSION_DEPENDENCIES: "org.civicoop.civirules"
+
+phpunit-min:
+  extends: .phpunit-min
+
+phpunit-max:
+  extends: .phpunit-max

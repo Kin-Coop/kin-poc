@@ -1,13 +1,13 @@
 <?php
 
 use CRM_Emailapi_ExtensionUtil as E;
+
 /**
  * Class for CiviRule Condition Emailapi
  *
  * @author Jaap Jansma (CiviCooP) <jaap.jansma@civicoop.org>
  * @license http://www.gnu.org/licenses/agpl-3.0.html
  */
-
 class CRM_Emailapi_CivirulesAction_Send extends CRM_CivirulesActions_Generic_Api {
 
   /**
@@ -108,12 +108,12 @@ class CRM_Emailapi_CivirulesAction_Send extends CRM_CivirulesActions_Generic_Api
     if (empty($params['from_email']) && empty($params['from_name'])) {
       if (!empty($params['from_email_option'])) {
         $fromEmailOptionLabel = \Civi\Api4\OptionValue::get(FALSE)
-            ->addSelect('label')
-            ->addWhere('value', '=', $params['from_email_option'])
-            ->addWhere('option_group_id:name', '=', 'from_email_address')
-            ->addWhere('is_active', '=', TRUE)
-            ->execute()
-            ->first()['label'] ?? E::ts('ERROR - missing from email');
+          ->addSelect('label')
+          ->addWhere('value', '=', $params['from_email_option'])
+          ->addWhere('option_group_id:name', '=', 'from_email_address')
+          ->addWhere('is_active', '=', TRUE)
+          ->execute()
+          ->first()['label'] ?? E::ts('ERROR - missing from email');
         $fromAddress = htmlspecialchars($fromEmailOptionLabel);
       }
       else {
@@ -129,9 +129,9 @@ class CRM_Emailapi_CivirulesAction_Send extends CRM_CivirulesActions_Generic_Api
     if (isset($params['location_type_id']) && !empty($params['location_type_id'])) {
       try {
         $locationText = 'location type ' . civicrm_api3('LocationType', 'getvalue', [
-            'return' => 'display_name',
-            'id' => $params['location_type_id'],
-          ]) . ' with primary email address as fall back';
+          'return' => 'display_name',
+          'id' => $params['location_type_id'],
+        ]) . ' with primary email address as fall back';
       }
       catch (CRM_Core_Exception $ex) {
         $locationText = 'location type ' . $params['location_type_id'];
@@ -146,20 +146,21 @@ class CRM_Emailapi_CivirulesAction_Send extends CRM_CivirulesActions_Generic_Api
     }
     $cc = "";
     if (!empty($params['cc'])) {
-      $cc = E::ts(' and cc to %1', [1=>$params['cc']]);
+      $cc = E::ts(' and cc to %1', [1 => $params['cc']]);
     }
     $bcc = "";
     if (!empty($params['bcc'])) {
-      $bcc = E::ts(' and bcc to %1', [1=>$params['bcc']]);
+      $bcc = E::ts(' and bcc to %1', [1 => $params['bcc']]);
     }
     return E::ts("Send email from '%1' with Template '%2' to %3 %4 %5", [
       1 => $fromAddress,
       2 => $template,
       3 => $to,
       4 => $cc,
-      5 => $bcc
+      5 => $bcc,
     ]);
   }
+
   /**
    * alterApiParameters is a protected method, defined by the Civirules
    * extension and as such we cannot make it public. The public method below
@@ -223,13 +224,17 @@ class CRM_Emailapi_CivirulesAction_Send extends CRM_CivirulesActions_Generic_Api
    * Get the Message Template Link for userFriendlyConditionParams
    * It supports Mosaico templates if the mosaicomsgtpl extension is installed.
    *
-   * @param int $templateID
+   * @param int|null $templateID
    *
    * @return string
    * @throws \CRM_Core_Exception
    * @throws \Civi\API\Exception\UnauthorizedException
    */
-  public static function getTemplateLink(int $templateID): string {
+  public static function getTemplateLink(?int $templateID): string {
+    if (empty($templateID)) {
+      return E::ts('unknown template');
+    }
+
     $messageTemplateSelects = ['id', 'msg_title'];
 
     $messageTemplateAPI = \Civi\Api4\MessageTemplate::get(FALSE)
@@ -255,7 +260,7 @@ class CRM_Emailapi_CivirulesAction_Send extends CRM_CivirulesActions_Generic_Api
         $url = CRM_Utils_System::url('civicrm/admin/messageTemplates/add', [
           'action' => 'update',
           'id' => $messageTemplate['id'],
-          'reset' => 1
+          'reset' => 1,
         ]);
       }
       $template = "<a href='$url' target='_blank'>" . $messageTemplate['msg_title'] . "</a>";

@@ -1,5 +1,4 @@
 <?php
-use Civi\Token\TokenProcessor;
 
 use Civi\Test\HeadlessInterface;
 use Civi\Test\HookInterface;
@@ -16,10 +15,16 @@ class api_v3_Email_SendTest extends \PHPUnit\Framework\TestCase implements Headl
   protected static $sentMail = [];
   protected static $hookAlterSubject;
   protected static $hookAlterSuffix;
-  /** @var array of message tpl ids. */
+  /**
+   * @var array
+   *   Message template ids.
+   */
   protected $messageTemplates = [];
-  /** @var int */
+  /**
+   * @var int
+   */
   protected $contactID;
+
   /**
    * Set up for headless tests.
    *
@@ -67,10 +72,10 @@ class api_v3_Email_SendTest extends \PHPUnit\Framework\TestCase implements Headl
     We could also test other tokens.
 
     $tpl = civicrm_api3('MessageTemplate', 'create', [
-      'msg_title' => "Fix1",
-      'msg_subject' => 'Fix1subject {contact.first_name} {$myparam} Smarty {if 1>0}active{else}inactive{/if}',
-      'msg_text' => 'Fix1text {contact.first_name} {$myparam} Smarty {if 1>0}active{else}inactive{/if}',
-      'msg_html' => '<p>Fix1html {contact.first_name} {$myparam} Smarty {if 1>0}active{else}inactive{/if}</p>',
+    'msg_title' => "Fix1",
+    'msg_subject' => 'Fix1subject {contact.first_name} {$myparam} Smarty {if 1>0}active{else}inactive{/if}',
+    'msg_text' => 'Fix1text {contact.first_name} {$myparam} Smarty {if 1>0}active{else}inactive{/if}',
+    'msg_html' => '<p>Fix1html {contact.first_name} {$myparam} Smarty {if 1>0}active{else}inactive{/if}</p>',
     ]);
     $this->messageTemplates = [$tpl['id']];
      */
@@ -107,7 +112,7 @@ class api_v3_Email_SendTest extends \PHPUnit\Framework\TestCase implements Headl
   /**
    * Test-local hook implementation. Enabled only when static flags are set.
    */
-  public function civicrm_alterMailContent(&$content): void {
+  public function hook_civicrm_alterMailContent(&$content): void {
     if (static::$hookAlterSubject !== NULL) {
       $content['subject'] = static::$hookAlterSubject;
     }
@@ -134,8 +139,8 @@ class api_v3_Email_SendTest extends \PHPUnit\Framework\TestCase implements Headl
     $sent = $mock->sentMessages[0];
     $this->assertEquals(['testy@example.org'], $sent['recipients']);
     $this->assertEquals('Fix1subject Testy', $sent['headers']['Subject']);
-    $this->assertContains('Fix1text Testy', $sent['body']);
-    $this->assertContains('Fix1html Testy', $sent['body']);
+    $this->assertStringContainsString('Fix1text Testy', $sent['body']);
+    $this->assertStringContainsString('Fix1html Testy', $sent['body']);
   }
 
   /**
@@ -147,7 +152,7 @@ class api_v3_Email_SendTest extends \PHPUnit\Framework\TestCase implements Headl
     civicrm_api3('Email', 'send', [
       'contact_id'  => $this->contactID,
       'template_id' => $this->messageTemplates[0],
-      'subject' => 'Custom subject {contact.first_name}'
+      'subject' => 'Custom subject {contact.first_name}',
     ]);
 
     list($mock, $recipientEmail, $message) = array_shift(static::$sentMail);
@@ -176,7 +181,7 @@ class api_v3_Email_SendTest extends \PHPUnit\Framework\TestCase implements Headl
     $sent = $mock->sentMessages[0];
     $this->assertEquals(['testy@example.org'], $sent['recipients']);
     $this->assertEquals('Hooked Subject', $sent['headers']['Subject']);
-    $this->assertContains('[hooked]', $sent['body']);
+    $this->assertStringContainsString('[hooked]', $sent['body']);
   }
 
   /**
@@ -197,7 +202,7 @@ class api_v3_Email_SendTest extends \PHPUnit\Framework\TestCase implements Headl
     // Add a contribution recur.
     $contributionRecur = \Civi\Api4\ContributionRecur::create(FALSE)
       ->addValue('contact_id', $this->contactID)
-      ->addValue('financial_type_id', 1)
+      ->addValue('financial_type_id:name', 'Donation')
       ->addValue('amount', 1)
       ->addValue('start_date', '2022-01-01')
       ->addValue('contribution_status_id:name', 'In Progress')
@@ -206,7 +211,7 @@ class api_v3_Email_SendTest extends \PHPUnit\Framework\TestCase implements Headl
     $contribution = \Civi\Api4\Contribution::create(FALSE)
       ->addValue('contact_id', $this->contactID)
       ->addValue('contribution_recur_id', $contributionRecur['id'])
-      ->addValue('financial_type_id', 1)
+      ->addValue('financial_type_id:name', 'Donation')
       ->addValue('total_amount', 1)
       ->addValue('receive_date', 'now')
       ->addValue('contribution_status_id:name', 'Completed')
@@ -226,8 +231,8 @@ class api_v3_Email_SendTest extends \PHPUnit\Framework\TestCase implements Headl
       'contact_id' => $this->contactID,
       'extra_data' => [
         // entity_type => entity data array
-//        'contribution' => $contribution,
-//        'contribution_recur' => $contributionRecur,
+    //        'contribution' => $contribution,
+    //        'contribution_recur' => $contributionRecur,
       ],
       // Note that we MUST also add entity_id type IDs here.
       'contribution_id' => $contributionID,
@@ -253,7 +258,7 @@ class api_v3_Email_SendTest extends \PHPUnit\Framework\TestCase implements Headl
   // public function testTokenProcessor() {
   //   $contribution = \Civi\Api4\Contribution::create(FALSE)
   //     ->addValue('contact_id', $this->contactID)
-  //     ->addValue('financial_type_id', 1)
+  //     ->addValue('financial_type_id:name', 'Donation')
   //     ->addValue('total_amount', 1)
   //     ->addValue('receive_date', 'now')
   //     ->addValue('contribution_status_id:name', 'Completed')
@@ -277,6 +282,7 @@ class api_v3_Email_SendTest extends \PHPUnit\Framework\TestCase implements Headl
   //   $this->assertEquals($contributionID, $rendered);
 
   // }
+
   /**
    * Test that an activity was recorded.
    */
@@ -292,9 +298,9 @@ class api_v3_Email_SendTest extends \PHPUnit\Framework\TestCase implements Headl
     // Test default case: HTML and Text versions recorded in Details field.
     $activity = $this->assertEmailActivityCount(1);
     $this->assertEquals('Fix1subject Testy', $activity['subject']);
-    $this->assertContains('Fix1html Testy', $activity['details']);
-    $this->assertContains('Fix1text Testy', $activity['details']);
-    $this->assertNotContains('Fix1title', $activity['details']);
+    $this->assertStringContainsString('Fix1html Testy', $activity['details']);
+    $this->assertStringContainsString('Fix1text Testy', $activity['details']);
+    $this->assertStringNotContainsString('Fix1title', $activity['details']);
     $completedStatusID = CRM_Core_PseudoConstant::getKey('CRM_Activity_BAO_Activity', 'activity_status_id', 'Completed');
     $this->assertEquals($completedStatusID, $activity['status_id']);
 
@@ -307,10 +313,10 @@ class api_v3_Email_SendTest extends \PHPUnit\Framework\TestCase implements Headl
     $activity = $this->assertEmailActivityCount(2);
     $this->assertEquals('Fix1subject Testy', $activity['subject']);
     // Should not contain the html or text.
-    $this->assertNotContains('Fix1html Testy', $activity['details']);
-    $this->assertNotContains('Fix1text Testy', $activity['details']);
+    $this->assertStringNotContainsString('Fix1html Testy', $activity['details']);
+    $this->assertStringNotContainsString('Fix1text Testy', $activity['details']);
     // Should contain template name
-    $this->assertContains('Fix1title', $activity['details']);
+    $this->assertStringContainsString('Fix1title', $activity['details']);
     $this->assertEquals($completedStatusID, $activity['status_id']);
 
     // Test html only.
@@ -321,9 +327,9 @@ class api_v3_Email_SendTest extends \PHPUnit\Framework\TestCase implements Headl
     ]);
     $activity = $this->assertEmailActivityCount(3);
     $this->assertEquals('Fix1subject Testy', $activity['subject']);
-    $this->assertContains('Fix1html Testy', $activity['details']);
-    $this->assertNotContains('Fix1text Testy', $activity['details']);
-    $this->assertNotContains('Fix1title', $activity['details']);
+    $this->assertStringContainsString('Fix1html Testy', $activity['details']);
+    $this->assertStringNotContainsString('Fix1text Testy', $activity['details']);
+    $this->assertStringNotContainsString('Fix1title', $activity['details']);
     $this->assertEquals($completedStatusID, $activity['status_id']);
 
     // Test text only.
@@ -334,11 +340,12 @@ class api_v3_Email_SendTest extends \PHPUnit\Framework\TestCase implements Headl
     ]);
     $activity = $this->assertEmailActivityCount(4);
     $this->assertEquals('Fix1subject Testy', $activity['subject']);
-    $this->assertNotContains('Fix1html Testy', $activity['details']);
-    $this->assertContains('Fix1text Testy', $activity['details']);
-    $this->assertNotContains('Fix1title', $activity['details']);
+    $this->assertStringNotContainsString('Fix1html Testy', $activity['details']);
+    $this->assertStringContainsString('Fix1text Testy', $activity['details']);
+    $this->assertStringNotContainsString('Fix1title', $activity['details']);
     $this->assertEquals($completedStatusID, $activity['status_id']);
   }
+
   /**
    * Test that recording an activity can be prevented using create_activity parameter.
    */
@@ -359,13 +366,13 @@ class api_v3_Email_SendTest extends \PHPUnit\Framework\TestCase implements Headl
    *
    * @return array|null
    */
-  protected function assertEmailActivityCount(int $expected, $message='') {
+  protected function assertEmailActivityCount(int $expected, $message = '') {
     $activityTypeID = CRM_Core_PseudoConstant::getKey('CRM_Activity_BAO_Activity', 'activity_type_id', 'Email');
     $c = civicrm_api3('Activity', 'get', [
       'target_id'        => $this->contactID,
       'activity_type_id' => $activityTypeID,
       'sequential'       => 1,
-      'options'          => ['sort' => 'id']
+      'options'          => ['sort' => 'id'],
     ]);
     $this->assertEquals($expected, $c['count'], $message);
 
@@ -373,4 +380,5 @@ class api_v3_Email_SendTest extends \PHPUnit\Framework\TestCase implements Headl
       return array_pop($c['values']);
     }
   }
+
 }

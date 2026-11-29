@@ -14,11 +14,18 @@ class CRM_Emailapi_CivirulesAction_SendTest extends \PHPUnit\Framework\TestCase 
 
   use \Civi\Test\Api3TestTrait;
 
-  /** @var array */
+  /**
+   * @var array
+   */
   protected static $sentMail = [];
-  /** @var array of message tpl ids. */
+  /**
+   * @var array
+   *   Message template ids.
+   */
   protected $messageTemplates = [];
-  /** @var int */
+  /**
+   * @var int
+   */
   protected $contactID;
 
   /**
@@ -29,10 +36,30 @@ class CRM_Emailapi_CivirulesAction_SendTest extends \PHPUnit\Framework\TestCase 
    * See: https://docs.civicrm.org/dev/en/latest/testing/phpunit/#civitest
    */
   public function setUpHeadless() {
-    return \Civi\Test::headless()
-      ->install('org.civicoop.civirules')
-      ->installMe(__DIR__)
-      ->apply();
+    $builder = \Civi\Test::headless();
+    if (self::isCivirulesAvailable()) {
+      $builder->install('org.civicoop.civirules');
+    }
+    return $builder->installMe(__DIR__)->apply();
+  }
+
+  /**
+   * CiviRules is an optional integration, so it may not be present.
+   *
+   * @return bool
+   */
+  private static function isCivirulesAvailable(): bool {
+    return in_array('org.civicoop.civirules', \CRM_Extension_System::singleton()->getFullContainer()->getKeys(), TRUE);
+  }
+
+  /**
+   * @inheritDoc
+   */
+  public function setUp(): void {
+    if (!self::isCivirulesAvailable()) {
+      $this->markTestSkipped('CiviRules is not available.');
+    }
+    parent::setUp();
   }
 
   /**
@@ -100,7 +127,7 @@ class CRM_Emailapi_CivirulesAction_SendTest extends \PHPUnit\Framework\TestCase 
     // Add a contribution recur.
     $contributionRecur = \Civi\Api4\ContributionRecur::create(FALSE)
       ->addValue('contact_id', $this->contactID)
-      ->addValue('financial_type_id', 1)
+      ->addValue('financial_type_id:name', 'Donation')
       ->addValue('amount', 1)
       ->addValue('processor_id', 'some_processor_id')
       ->addValue('start_date', '2022-01-01')
@@ -110,7 +137,7 @@ class CRM_Emailapi_CivirulesAction_SendTest extends \PHPUnit\Framework\TestCase 
     $contribution = \Civi\Api4\Contribution::create(FALSE)
       ->addValue('contact_id', $this->contactID)
       ->addValue('contribution_recur_id', $contributionRecur['id'])
-      ->addValue('financial_type_id', 1)
+      ->addValue('financial_type_id:name', 'Donation')
       ->addValue('total_amount', 1)
       ->addValue('receive_date', 'now')
       ->addValue('contribution_status_id:name', 'Completed')
@@ -128,13 +155,13 @@ class CRM_Emailapi_CivirulesAction_SendTest extends \PHPUnit\Framework\TestCase 
         'from_name' => '',
         'from_email' => '',
         'template_id' => $this->messageTemplates[0],
-        'disable_smarty' => false,
+        'disable_smarty' => FALSE,
         'location_type_id' => '',
         'from_email_option' => '',
         'alternative_receiver_address' => '',
         'cc' => '',
         'bcc' => '',
-        'file_on_case' => false,
+        'file_on_case' => FALSE,
       ]),
       'rule_id' => 1,
       'action_id' => 1,
@@ -149,7 +176,7 @@ class CRM_Emailapi_CivirulesAction_SendTest extends \PHPUnit\Framework\TestCase 
     $sent = $mock->sentMessages[0];
     $this->assertEquals(['testy@example.org'], $sent['recipients']);
     $this->assertEquals('Fix1subject Testy', $sent['headers']['Subject']);
-    $this->assertContains(<<<TEXT
+    $this->assertStringContainsString(<<<TEXT
       contact.id: $this->contactID
       contact.first_name: Testy
       contribution_recur.id: $contributionRecur[id]
@@ -161,8 +188,8 @@ class CRM_Emailapi_CivirulesAction_SendTest extends \PHPUnit\Framework\TestCase 
       $sent['body']);
   }
 
-
   // This is (at time of writing) a copy of tests/php_api/v3/Email/SendTest::setUp()
+
   /**
    */
   public function setUpDbFixtures() {
@@ -206,5 +233,5 @@ class CRM_Emailapi_CivirulesAction_SendTest extends \PHPUnit\Framework\TestCase 
   public static function captureMailSent(\Mail_mock $mailMock, $recipientEmail, $headers) {
     static::$sentMail[] = func_get_args();
   }
-}
 
+}

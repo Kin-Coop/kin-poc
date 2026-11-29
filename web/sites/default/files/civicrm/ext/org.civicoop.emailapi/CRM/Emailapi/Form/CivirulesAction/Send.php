@@ -1,6 +1,7 @@
 <?php
 
 use CRM_Emailapi_ExtensionUtil as E;
+
 /**
  * Form controller class
  *
@@ -37,7 +38,6 @@ class CRM_Emailapi_Form_CivirulesAction_Send extends CRM_CivirulesActions_Form_F
     return $return;
   }
 
-
   /**
    * Function to get from email addresses
    *
@@ -72,14 +72,14 @@ class CRM_Emailapi_Form_CivirulesAction_Send extends CRM_CivirulesActions_Form_F
     $this->add('text', 'from_name', E::ts('From Name'));
     $this->add('text', 'from_email', E::ts('From Email'));
     $this->addRule("from_email", E::ts('Email is not valid.'), 'email');
-    $this->add('advcheckbox','alternative_receiver', E::ts('Send to Alternative Email Address'));
+    $this->add('advcheckbox', 'alternative_receiver', E::ts('Send to Alternative Email Address'));
     $this->add('text', 'alternative_receiver_address', E::ts('Alternative Email Address'));
     $this->addRule("alternative_receiver_address", E::ts('Email is not valid.'), 'email');
     $this->add('text', 'cc', E::ts('Cc to'));
     $this->addRule("cc", E::ts('Email is not valid.'), 'emailList');
     $this->add('text', 'bcc', E::ts('Bcc to'));
     $this->addRule("bcc", E::ts('Email is not valid.'), 'emailList');
-    $this->addEntityRef('template_id', E::ts('Message Template'),[
+    $this->addEntityRef('template_id', E::ts('Message Template'), [
       'entity' => 'MessageTemplate',
       'api' => [
         'label_field' => 'msg_title',
@@ -87,14 +87,14 @@ class CRM_Emailapi_Form_CivirulesAction_Send extends CRM_CivirulesActions_Form_F
         'params' => [
           'is_active' => 1,
           'workflow_id' => ['IS NULL' => 1],
-        ]
+        ],
       ],
-      'placeholder' => E::ts(' - select - ')
+      'placeholder' => E::ts(' - select - '),
     ], TRUE);
-    $this->add('checkbox','disable_smarty', E::ts('Disable Smarty'));
+    $this->add('checkbox', 'disable_smarty', E::ts('Disable Smarty'));
     $this->add('select', 'location_type_id', E::ts('Location Type (if you do not want primary email address)'), $this->getLocationTypes());
     if ($this->hasCase) {
-      $this->add('checkbox','file_on_case', E::ts('File Email on Case'));
+      $this->add('checkbox', 'file_on_case', E::ts('File Email on Case'));
     }
     $this->assign('has_case', $this->hasCase);
 
@@ -103,8 +103,8 @@ class CRM_Emailapi_Form_CivirulesAction_Send extends CRM_CivirulesActions_Form_F
 
     // add buttons
     $this->addButtons([
-      ['type' => 'next', 'name' => E::ts('Save'), 'isDefault' => TRUE,],
-      ['type' => 'cancel', 'name' => E::ts('Cancel')]
+      ['type' => 'next', 'name' => E::ts('Save'), 'isDefault' => TRUE],
+      ['type' => 'cancel', 'name' => E::ts('Cancel')],
     ]);
   }
 
@@ -196,7 +196,7 @@ class CRM_Emailapi_Form_CivirulesAction_Send extends CRM_CivirulesActions_Form_F
 
     parent::postProcess();
 
-    $redirectUrl = CRM_Utils_System::url('civicrm/civirule/form/rule', 'action=update&id='.$this->ruleAction->rule_id, TRUE);
+    $redirectUrl = CRM_Utils_System::url('civicrm/civirule/form/rule', 'action=update&id=' . $this->ruleAction->rule_id, TRUE);
     CRM_Core_Session::singleton()->pushUserContext($redirectUrl);
   }
 

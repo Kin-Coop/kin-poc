@@ -1,11 +1,11 @@
 <?php
 
 use CRM_Emailapi_ExtensionUtil as E;
+
 /**
  * @author Jaap Jansma <jaap.jansma@civicoop.org>
  * @license AGPL-3.0
  */
-
 class CRM_Emailapi_CivirulesAction_SendToRelatedContact extends CRM_Civirules_Action {
 
   /**
@@ -23,7 +23,7 @@ class CRM_Emailapi_CivirulesAction_SendToRelatedContact extends CRM_Civirules_Ac
     // Find the related contact(s)
     $contactId = $triggerData->getContactId();
     $related_contacts = $this->getRelatedContacts($contactId, $actionParams['relationship_type'], $actionParams['relationship_option']);
-    foreach($related_contacts as $related_contact_id) {
+    foreach ($related_contacts as $related_contact_id) {
       $params = $actionParams;
       $params['contact_id'] = $related_contact_id;
 
@@ -43,14 +43,14 @@ class CRM_Emailapi_CivirulesAction_SendToRelatedContact extends CRM_Civirules_Ac
     }
   }
 
-    /**
-     * @param $contact_id
-     * @param $relationship_type
-     * @param $relationship_option
-     *
-     * @return array
-     * @throws \Civi\Core\Exception\DBQueryException
-     */
+  /**
+   * @param $contact_id
+   * @param $relationship_type
+   * @param $relationship_option
+   *
+   * @return array
+   * @throws \Civi\Core\Exception\DBQueryException
+   */
   protected function getRelatedContacts($contact_id, $relationship_type, $relationship_option) {
     $dir = 'b';
     $inverse_dir = 'a';
@@ -59,7 +59,7 @@ class CRM_Emailapi_CivirulesAction_SendToRelatedContact extends CRM_Civirules_Ac
       $inverse_dir = 'b';
     }
     $relationship_type_id = substr($relationship_type, 2);
-    $dao = false;
+    $dao = FALSE;
     switch ($relationship_option) {
       case 'all_active':
         $dao = CRM_Core_DAO::executeQuery("
@@ -73,6 +73,7 @@ class CRM_Emailapi_CivirulesAction_SendToRelatedContact extends CRM_Civirules_Ac
           2 => [$relationship_type_id, 'Integer'],
         ]);
         break;
+
       case 'recent_active':
         $dao = CRM_Core_DAO::executeQuery("
             SELECT contact_id_{$dir} as contact_id, r.id, start_date, (CASE WHEN r.start_date IS NULL THEN 1 ELSE 0 END) AS start_date_not_null
@@ -87,6 +88,7 @@ class CRM_Emailapi_CivirulesAction_SendToRelatedContact extends CRM_Civirules_Ac
           2 => [$relationship_type_id, 'Integer'],
         ]);
         break;
+
       case 'recent_inactive':
         $dao = CRM_Core_DAO::executeQuery("
             SELECT contact_id_{$dir} as contact_id, r.id, end_date, (CASE WHEN r.end_date IS NULL THEN 1 ELSE 0 END) AS end_date_not_null
@@ -105,7 +107,7 @@ class CRM_Emailapi_CivirulesAction_SendToRelatedContact extends CRM_Civirules_Ac
 
     $contacts = [];
     if ($dao) {
-      while($dao->fetch()) {
+      while ($dao->fetch()) {
         if (!in_array($dao->contact_id, $contacts)) {
           $contacts[] = $dao->contact_id;
         }
@@ -135,16 +137,18 @@ class CRM_Emailapi_CivirulesAction_SendToRelatedContact extends CRM_Civirules_Ac
     $return = [];
     $relationshipTypes = civicrm_api3('RelationshipType', 'Get', ['is_active' => 1, 'options' => ['limit' => 0]]);
     foreach ($relationshipTypes['values'] as $relationshipType) {
-      switch($dir) {
+      switch ($dir) {
         case 'a_b':
-          $return['a_'.$relationshipType['id']] = $relationshipType['label_a_b'];
+          $return['a_' . $relationshipType['id']] = $relationshipType['label_a_b'];
           break;
+
         case 'b_a':
-          $return['b_'.$relationshipType['id']] = $relationshipType['label_b_a'];
+          $return['b_' . $relationshipType['id']] = $relationshipType['label_b_a'];
           break;
+
         case 'both':
-          $return['a_'.$relationshipType['id']] = $relationshipType['label_a_b'];
-          $return['b_'.$relationshipType['id']] = $relationshipType['label_b_a'];
+          $return['a_' . $relationshipType['id']] = $relationshipType['label_a_b'];
+          $return['b_' . $relationshipType['id']] = $relationshipType['label_b_a'];
           break;
       }
 
@@ -179,9 +183,9 @@ class CRM_Emailapi_CivirulesAction_SendToRelatedContact extends CRM_Civirules_Ac
     if (isset($params['location_type_id']) && !empty($params['location_type_id'])) {
       try {
         $locationText = 'location type ' . civicrm_api3('LocationType', 'getvalue', [
-            'return' => 'display_name',
-            'id' => $params['location_type_id'],
-          ]) . ' with primary email address as fall back';
+          'return' => 'display_name',
+          'id' => $params['location_type_id'],
+        ]) . ' with primary email address as fall back';
       }
       catch (CRM_Core_Exception $ex) {
         $locationText = 'location type ' . $params['location_type_id'];
@@ -197,25 +201,25 @@ class CRM_Emailapi_CivirulesAction_SendToRelatedContact extends CRM_Civirules_Ac
       $to = $relationship_options[$params['relationship_option']];
     }
     if (isset($relationship_types[$params['relationship_type']])) {
-      $to .= " with relationship: '".$relationship_types[$params['relationship_type']]."'";
+      $to .= " with relationship: '" . $relationship_types[$params['relationship_type']] . "'";
     }
 
     $cc = "";
     if (!empty($params['cc'])) {
-      $cc = ts(' and cc to %1', [1=>$params['cc']]);
+      $cc = ts(' and cc to %1', [1 => $params['cc']]);
     }
     $bcc = "";
     if (!empty($params['bcc'])) {
-      $bcc = ts(' and bcc to %1', [1=>$params['bcc']]);
+      $bcc = ts(' and bcc to %1', [1 => $params['bcc']]);
     }
     return ts("Send email from '%1 (%2 using %3)' with Template '%4' to %5 %6 %7", [
-      1=>$params['from_name'],
-      2=>$params['from_email'],
-      3=>$locationText,
-      4=>$template,
+      1 => $params['from_name'],
+      2 => $params['from_email'],
+      3 => $locationText,
+      4 => $template,
       5 => $to,
       6 => $cc,
-      7 => $bcc
+      7 => $bcc,
     ]);
   }
 
@@ -256,4 +260,5 @@ class CRM_Emailapi_CivirulesAction_SendToRelatedContact extends CRM_Civirules_Ac
 
     return $helpText ?? '';
   }
+
 }
