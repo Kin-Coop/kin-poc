@@ -107,6 +107,7 @@
         "drupal/views_field_view": "^1.0@beta",
         "drupal/views_fieldsets": "^4.0",
         "drupal/webform": "^6.3@beta",
+        "drupal/webform_civicrm": "^6.3",
         "drush/drush": "*",
         "justinrainbow/json-schema": "^6.0",
         "kint-php/kint": "*",
