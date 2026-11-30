@@ -388,7 +388,9 @@ form {
   }
 }
 
-#webform-submission-non-member-payment-add-form {
+#webform-submission-non-member-payment-add-form,
+#webform-submission-create-group-add-form,
+#webform-submission-group-profile-add-form {
   fieldset.blue, fieldset.radios--wrapper, fieldset.checkboxes--wrapper {
     margin-top: 2rem;
     border: 1px solid $primary;

@@ -13213,22 +13213,42 @@ form.webform-submission-join-kin-group-form .form-type-checkbox .description {
   margin-left: 0;
 }
 
-#webform-submission-non-member-payment-add-form fieldset.blue, #webform-submission-non-member-payment-add-form fieldset.radios--wrapper, #webform-submission-non-member-payment-add-form fieldset.checkboxes--wrapper {
+#webform-submission-non-member-payment-add-form fieldset.blue, #webform-submission-non-member-payment-add-form fieldset.radios--wrapper, #webform-submission-non-member-payment-add-form fieldset.checkboxes--wrapper,
+#webform-submission-create-group-add-form fieldset.blue,
+#webform-submission-create-group-add-form fieldset.radios--wrapper,
+#webform-submission-create-group-add-form fieldset.checkboxes--wrapper,
+#webform-submission-group-profile-add-form fieldset.blue,
+#webform-submission-group-profile-add-form fieldset.radios--wrapper,
+#webform-submission-group-profile-add-form fieldset.checkboxes--wrapper {
   margin-top: 2rem;
   border: 1px solid #2D4C9B;
   padding: 1rem;
   border-radius: 6px;
 }
-#webform-submission-non-member-payment-add-form fieldset.blue legend, #webform-submission-non-member-payment-add-form fieldset.radios--wrapper legend, #webform-submission-non-member-payment-add-form fieldset.checkboxes--wrapper legend {
+#webform-submission-non-member-payment-add-form fieldset.blue legend, #webform-submission-non-member-payment-add-form fieldset.radios--wrapper legend, #webform-submission-non-member-payment-add-form fieldset.checkboxes--wrapper legend,
+#webform-submission-create-group-add-form fieldset.blue legend,
+#webform-submission-create-group-add-form fieldset.radios--wrapper legend,
+#webform-submission-create-group-add-form fieldset.checkboxes--wrapper legend,
+#webform-submission-group-profile-add-form fieldset.blue legend,
+#webform-submission-group-profile-add-form fieldset.radios--wrapper legend,
+#webform-submission-group-profile-add-form fieldset.checkboxes--wrapper legend {
   background-color: transparent;
   display: contents;
 }
-#webform-submission-non-member-payment-add-form fieldset.blue legend span, #webform-submission-non-member-payment-add-form fieldset.radios--wrapper legend span, #webform-submission-non-member-payment-add-form fieldset.checkboxes--wrapper legend span {
+#webform-submission-non-member-payment-add-form fieldset.blue legend span, #webform-submission-non-member-payment-add-form fieldset.radios--wrapper legend span, #webform-submission-non-member-payment-add-form fieldset.checkboxes--wrapper legend span,
+#webform-submission-create-group-add-form fieldset.blue legend span,
+#webform-submission-create-group-add-form fieldset.radios--wrapper legend span,
+#webform-submission-create-group-add-form fieldset.checkboxes--wrapper legend span,
+#webform-submission-group-profile-add-form fieldset.blue legend span,
+#webform-submission-group-profile-add-form fieldset.radios--wrapper legend span,
+#webform-submission-group-profile-add-form fieldset.checkboxes--wrapper legend span {
   background-color: #2D4C9B;
   color: #fff;
   margin-top: -18px;
 }
-#webform-submission-non-member-payment-add-form fieldset#edit-payee-select {
+#webform-submission-non-member-payment-add-form fieldset#edit-payee-select,
+#webform-submission-create-group-add-form fieldset#edit-payee-select,
+#webform-submission-group-profile-add-form fieldset#edit-payee-select {
   margin-top: 0;
 }
 
