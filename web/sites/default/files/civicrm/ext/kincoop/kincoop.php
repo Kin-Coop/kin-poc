@@ -838,6 +838,22 @@ function kincoop_civicrm_buildForm($formName, $form)
           $form->setDefaults($defaults);
         }
 
+        // Hide "Non-member payment" from the Request type dropdown
+        // This option is only needed when requesting an external payment
+        // And should not be visible when requesting money from the group
+        $fieldName = 'custom_83';           // replace 12 with the Request type field ID
+        $hideValue = 'Non-member payment';  // the option's VALUE, not its label
+
+        if ($form->elementExists($fieldName)) {
+          $element = $form->getElement($fieldName);
+          foreach ($element->_options as $key => $option) {
+            if ((string) ($option['attr']['value'] ?? '') === $hideValue) {
+              unset($element->_options[$key]);
+            }
+          }
+          $element->_options = array_values($element->_options);
+        }
+
         if ($form->elementExists('custom_25')) {
           $element = $form->getElement('custom_25');
           $email = $form->getElement('email-5');
