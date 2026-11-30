@@ -925,7 +925,7 @@ handlers:
       return_path: ''
       sender_mail: ''
       sender_name: ''
-      subject: 'Map Display Submission'
+      subject: 'Group Profile Submission'
       body: _default
       excluded_elements: {  }
       ignore_access: false

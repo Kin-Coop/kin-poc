@@ -57,7 +57,7 @@ elements: |-
       '#extra':
         width: 20
       '#parent': civicrm_1_contact_1_fieldset_fieldset
-    civicrm_1_contact_1_other_group:
+    civicrm_1_contact_1_other_crmgroup:
       '#type': civicrm_options
       '#title': Group(s)
       '#options':
@@ -76,11 +76,25 @@ elements: |-
         aslist: 0
         multiple: 1
       '#table': group
-      '#form_key': civicrm_1_contact_1_other_group
+      '#form_key': civicrm_1_contact_1_other_crmgroup
       '#parent': civicrm_1_contact_1_fieldset_fieldset
       '#default_option': '3'
       '#default_value': '3'
       '#civicrm_live_options': '1'
+      '#webform': join_mailing_list
+      '#webform_id': join_mailing_list--civicrm_1_contact_1_other_crmgroup
+      '#webform_key': civicrm_1_contact_1_other_crmgroup
+      '#webform_parent_key': fieldset
+      '#webform_parent_flexbox': false
+      '#webform_depth': 1
+      '#webform_children': {  }
+      '#webform_multiple': true
+      '#webform_composite': false
+      '#webform_parents':
+        - fieldset
+        - civicrm_1_contact_1_other_crmgroup
+      '#admin_title': Group(s)
+      '#webform_plugin_id': civicrm_options
     captcha:
       '#type': captcha
     actions:
@@ -316,8 +330,6 @@ handlers:
       contact_1_number_of_cg27: '0'
       contact_1_number_of_cg28: '0'
       contact_1_number_of_other: '1'
-      civicrm_1_contact_1_other_group:
-        create_civicrm_webform_element: create_civicrm_webform_element
       civicrm_1_contact_1_other_tag:
         '': ''
       contact_1_number_of_address: '0'
@@ -405,4 +417,6 @@ handlers:
           disable_unregister: 0
           allow_url_load: 0
           disable_primary_participant: 0
+      civicrm_1_contact_1_other_crmgroup:
+        create_civicrm_webform_element: create_civicrm_webform_element
 variants: {  }
