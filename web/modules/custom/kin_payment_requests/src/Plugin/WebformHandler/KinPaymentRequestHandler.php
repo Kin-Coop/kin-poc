@@ -160,9 +160,9 @@ class KinPaymentRequestHandler extends WebformHandlerBase {
     $agreed_field = $this->getCustomField(...self::FIELD_ALL_AGREED);
     $delegated_field = $this->getCustomField(...self::FIELD_DELEGATED);
 
-    //$reference = trim((string) ($data[self::INVOICE_NUMBER] ?? ''));
+    $reference = trim((string) ($data[self::INVOICE_NUMBER] ?? ''));
     //$group_id = $this->getCustomField(...self::FIELD_GROUP);
-    $reference = $payee_id . '-' . $group_id . 'N';
+    $reference = $payee_id . '-' . $group_id . 'N-' . $reference;
     $note = trim((string) ($data[self::NOTE] ?? ''));
 
     // 5. The contribution itself. Money leaving the group is recorded as a
