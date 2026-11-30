@@ -6382,7 +6382,7 @@ display:
           field: view
           relationship: none
           group_type: group
-          admin_label: ''
+          admin_label: 'Group Public View'
           plugin_id: view
           empty: true
           view_to_insert: 'civi_admins:block_2'
@@ -6445,6 +6445,17 @@ display:
           plugin_id: view
           empty: false
           view_to_insert: 'group_forum_comments:block_1'
+          inherit_arguments: true
+        view_7:
+          id: view_7
+          table: views
+          field: view
+          relationship: none
+          group_type: group
+          admin_label: 'Request Non-Member Payment'
+          plugin_id: view
+          empty: false
+          view_to_insert: 'civi_admins:block_3'
           inherit_arguments: true
         view_5:
           id: view_5

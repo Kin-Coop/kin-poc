@@ -236,18 +236,17 @@ elements: |-
       civicrm_3_contact_1_website_url:
         '#type': textfield
         '#title': Website
+        '#description_display': after
+        '#required': true
+        '#counter_type': character
+        '#counter_maximum': 2048
+        '#counter_maximum_message': ' '
         '#states':
           visible:
             ':input[name="civicrm_1_activity_1_cg45_custom_202"]':
               value: '2'
             ':input[name="civicrm_1_activity_1_cg45_custom_203"]':
               '!value': '2'
-        '#description': '<p>if they do not have a website, put N/A</p>'
-        '#description_display': after
-        '#required': true
-        '#counter_type': character
-        '#counter_maximum': 2048
-        '#counter_maximum_message': ' '
         '#data_type': Link
         '#form_key': civicrm_3_contact_1_website_url
         '#extra':
@@ -828,7 +827,7 @@ settings:
   confirmation_type: url_message
   confirmation_url: '/member/group/[webform_submission:values:civicrm_2_contact_1_contact_existing:raw]'
   confirmation_title: ''
-  confirmation_message: '<h4>Non-member payment request submitted!</h4><p>Now the Kin team will check the details and create the request for your group admin to review.&nbsp;</p><p>Once they have approved the request, the Kin team will make the payment to the payee on behalf of your group.&nbsp;</p><p>If you have any issues or have made a mistake, please get in touch with us immediately.&nbsp;</p>'
+  confirmation_message: "<h4>Non-member payment request submitted.</h4><p>The Kin team will now check the payee's details and make the payment on behalf of your group.&nbsp;</p><p>If you have any issues or have made a mistake, please get in touch with us immediately.&nbsp;</p>"
   confirmation_attributes: {  }
   confirmation_back: false
   confirmation_back_label: ''
