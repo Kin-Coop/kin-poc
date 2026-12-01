@@ -95,7 +95,6 @@ elements: |-
     '#help_display': title_before
     '#max_filesize': '2'
     '#file_extensions': 'gif jpg jpeg png'
-    '#sanitize': true
     '#data_type': File
     '#extra':
       description: 'Choose an image for your group! This will be displayed at the top of your group page. If you have a public page it will also be displayed there.'

@@ -57,7 +57,9 @@ function kinmod_form_user_form_alter(&$form, FormStateInterface $form_state, $fo
  * Implements hook_views_post_render().
  */
 function kinmod_views_post_render(ViewExecutable $view) {
-    if($view->id() == 'kin_group_list'  && ($view->current_display == 'page_2' || $view->current_display == 'page_5')) {
+    if(
+      ($view->id() == 'kin_group_list'  && ($view->current_display == 'page_2' || $view->current_display == 'page_5'))
+    ) {
         //dpm($view->result[0]->civicrm_contact_display_name);
         //dpm($view->result[0]);
         $title = $view->result[0]->civicrm_contact_display_name;
@@ -82,6 +84,24 @@ function kinmod_views_post_render(ViewExecutable $view) {
         $route->setDefault('_title_callback', function() use ($title) {
             return $title;
         });
+    } elseif ($view->id() == 'group_public_page' && $view->current_display == 'page_1') {
+      // Load the household contact from CiviCRM Entity.
+      $id = $view->result[0]->id;
+      $civi_contact = \Drupal::entityTypeManager()
+        ->getStorage('civicrm_contact')
+        ->load($id);
+
+      if ($civi_contact) {
+        $title = $civi_contact->display_name->value ?? 'Unknown Household';
+      }
+
+      // Set the view title.
+      $view->setTitle($title);
+      // Set the route title.
+      $route = \Drupal::routeMatch()->getCurrentRouteMatch()->getRouteObject();
+      $route->setDefault('_title_callback', function() use ($title) {
+        return $title;
+      });
     }
 }
 
