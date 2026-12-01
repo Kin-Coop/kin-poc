@@ -4,6 +4,7 @@ status: true
 dependencies:
   config:
     - core.entity_view_mode.user.private_message_author
+    - field.field.user.user.field_members_wall
     - field.field.user.user.user_picture
   module:
     - user
@@ -33,7 +34,9 @@ hidden:
   civicrm_dashboard: true
   civicrm_profiles: true
   civicrm_record: true
+  field_members_wall: true
   langcode: true
   member_for: true
+  name: true
   private_message_link: true
   user_picture: true

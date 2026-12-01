@@ -1,0 +1,24 @@
+uuid: 2c5109b7-065d-4354-b53f-a4c6298e0489
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.storage.user.field_members_wall
+  module:
+    - user
+id: user.user.field_members_wall
+field_name: field_members_wall
+entity_type: user
+bundle: user
+label: 'Show my profile photo on the Kin members wall'
+description: "Tick to add a cropped version of your profile photo to the grid of Kin members at https://kin.coop. This is to show the real faces behind the co-operative to help potential new members feel comfortable. \r\n\r\nOnly your photo is shown: no name, and no link to your profile. Untick at any time and it's removed straight away."
+required: false
+translatable: false
+default_value:
+  -
+    value: 0
+default_value_callback: ''
+settings:
+  on_label: 'Yes'
+  off_label: 'No'
+field_type: boolean

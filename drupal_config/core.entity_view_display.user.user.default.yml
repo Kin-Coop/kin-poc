@@ -3,11 +3,12 @@ langcode: en-gb
 status: true
 dependencies:
   config:
+    - field.field.user.user.field_members_wall
     - field.field.user.user.user_picture
     - image.style.profile
   module:
     - fences
-    - image
+    - svg_image
     - user
 _core:
   default_config_hash: mZLyuWM9CQx2ZJVqFGSbzgFnHzudVbHBYmdU256A5Wk
@@ -19,17 +20,27 @@ content:
   block_user:
     settings: {  }
     third_party_settings: {  }
-    weight: 0
+    weight: 2
+    region: content
+  field_members_wall:
+    type: boolean
+    label: above
+    settings:
+      format: default
+      format_custom_false: ''
+      format_custom_true: ''
+    third_party_settings: {  }
+    weight: 1
     region: content
   masquerade:
     settings: {  }
     third_party_settings: {  }
-    weight: 50
+    weight: 4
     region: content
   member_for:
     settings: {  }
     third_party_settings: {  }
-    weight: 5
+    weight: 3
     region: content
   user_picture:
     type: image
@@ -39,6 +50,10 @@ content:
       image_style: profile
       image_loading:
         attribute: lazy
+      svg_attributes:
+        width: null
+        height: null
+      svg_render_as_image: true
     third_party_settings:
       fences:
         fences_field_tag: div
@@ -52,6 +67,9 @@ content:
     weight: 0
     region: content
 hidden:
+  civicrm_dashboard: true
+  civicrm_profiles: true
+  civicrm_record: true
   langcode: true
   linked_username: true
   name: true

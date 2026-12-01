@@ -4,10 +4,11 @@ status: true
 dependencies:
   config:
     - core.entity_view_mode.user.compact
+    - field.field.user.user.field_members_wall
     - field.field.user.user.user_picture
     - image.style.thumbnail
   module:
-    - image
+    - svg_image
     - user
 _core:
   default_config_hash: 00zr_RBdTjPjBGITD3h4c1ESQZimjdVCcHGt1trLqIY
@@ -16,6 +17,16 @@ targetEntityType: user
 bundle: user
 mode: compact
 content:
+  block_user:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 0
+    region: content
+  masquerade:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 50
+    region: content
   user_picture:
     type: image
     label: hidden
@@ -28,5 +39,12 @@ content:
     weight: 0
     region: content
 hidden:
+  civicrm_dashboard: true
+  civicrm_profiles: true
+  civicrm_record: true
+  field_members_wall: true
   langcode: true
+  linked_username: true
   member_for: true
+  name: true
+  private_message_link: true
