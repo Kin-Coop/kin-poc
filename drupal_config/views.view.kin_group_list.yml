@@ -2166,7 +2166,7 @@ display:
           exclude: false
           alter:
             alter_text: true
-            text: "{% if id == '425' %}\r\n  <a href=\"/member/group/{{ id }}\">{{ display_name }} ({{ view_1|lower|trim|slice(0, -1) }})</a>\r\n{% elseif 'pending' in views_conditional_field|lower %}\r\n  {{ display_name }} <span class=\"no-caps\">(pending)</span>\r\n{% else %}\r\n  <a href=\"/member/group/{{ id }}\">{{ display_name }} ({{ views_conditional_field }})</a> {{ views_conditional_field_2 }}\r\n{% endif %}"
+            text: "{% if id == '425' %}\r\n  <a href=\"/member/group/{{ id }}\">{{ display_name }} ({{ view_1|lower|trim|slice(0, -1) }})</a>\r\n{% elseif 'pending' in relationship_status_40|lower %}\r\n  {{ display_name }} <span class=\"no-caps\">(pending)</span>\r\n{% else %}\r\n  <a href=\"/member/group/{{ id }}\">{{ display_name }} ({{ views_conditional_field }})</a> {{ views_conditional_field_2 }}\r\n{% endif %}"
             make_link: false
             path: ''
             absolute: false
