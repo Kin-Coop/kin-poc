@@ -390,7 +390,8 @@ form {
 
 #webform-submission-non-member-payment-add-form,
 #webform-submission-create-group-add-form,
-#webform-submission-group-profile-add-form {
+#webform-submission-group-profile-add-form,
+#kin-civi-group-application-form {
   fieldset.blue, fieldset.radios--wrapper, fieldset.checkboxes--wrapper {
     margin-top: 2rem;
     border: 1px solid $primary;
@@ -411,6 +412,18 @@ form {
 
   fieldset#edit-payee-select {
     margin-top: 0;
+  }
+}
+
+form#kin-civi-group-application-form {
+  .form-item {
+    span.kin-display-value {
+
+    }
+    label {
+      color: $primary;
+      font-weight: 500;
+    }
   }
 }
 

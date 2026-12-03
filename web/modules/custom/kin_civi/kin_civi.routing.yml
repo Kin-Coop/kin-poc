@@ -53,3 +53,12 @@ kin_civi.cancel_contribution_confirm:
   requirements:
     _permission: 'post comments'
     contribution_id: \d+
+kin_civi.group_application:
+  path: '/members/admin/relapprove'
+  defaults:
+    _form: '\Drupal\kin_civi\Form\GroupApplicationForm'
+    _title: 'Update request'
+  requirements:
+    _custom_access: '\Drupal\kin_civi\Form\GroupApplicationForm::access'
+  options:
+    no_cache: TRUE
