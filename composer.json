@@ -91,6 +91,7 @@
         "drupal/style_options": "^1.1",
         "drupal/svg_image": "^3.2",
         "drupal/symfony_mailer": "^1.5",
+        "drupal/tablefield": "^3.0",
         "drupal/token": "^1.11",
         "drupal/token_filter": "^2.2",
         "drupal/twig_tweak": "^3.2",
