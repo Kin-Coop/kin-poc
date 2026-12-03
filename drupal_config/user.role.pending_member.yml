@@ -2,6 +2,9 @@ uuid: ad7928dc-b1ff-4a55-808d-4a5bd6658b59
 langcode: en-gb
 status: true
 dependencies:
+  config:
+    - node.type.partners
+    - node.type.rosca
   module:
     - node_view_permissions
 id: pending_member

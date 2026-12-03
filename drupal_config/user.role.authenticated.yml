@@ -5,6 +5,12 @@ dependencies:
   config:
     - filter.format.basic_html
     - filter.format.webform_default
+    - node.type.article
+    - node.type.group_forum
+    - node.type.member_page
+    - node.type.page
+    - node.type.partners
+    - node.type.rosca
   module:
     - civicrm
     - file

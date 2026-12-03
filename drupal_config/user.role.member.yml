@@ -4,7 +4,9 @@ status: true
 dependencies:
   config:
     - node.type.group_agreement
+    - node.type.partners
     - node.type.post
+    - node.type.rosca
   module:
     - comment
     - message

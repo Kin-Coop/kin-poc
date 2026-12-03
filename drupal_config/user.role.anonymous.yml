@@ -4,6 +4,10 @@ status: true
 dependencies:
   config:
     - filter.format.restricted_html
+    - node.type.article
+    - node.type.page
+    - node.type.partners
+    - node.type.rosca
   module:
     - civicrm
     - filter
