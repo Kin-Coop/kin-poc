@@ -2,6 +2,9 @@ uuid: 0d4fe0e0-0d3a-426e-a2d5-f34b47fc50bd
 langcode: en-gb
 status: true
 dependencies:
+  config:
+    - node.type.partners
+    - node.type.rosca
   module:
     - civicrm
     - node_view_permissions

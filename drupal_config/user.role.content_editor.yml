@@ -4,8 +4,11 @@ status: true
 dependencies:
   config:
     - node.type.article
+    - node.type.group_agreement
     - node.type.page
+    - node.type.partners
     - node.type.post
+    - node.type.rosca
     - taxonomy.vocabulary.tags
   module:
     - comment
