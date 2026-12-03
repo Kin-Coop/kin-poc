@@ -187,7 +187,7 @@ class GroupApplicationForm extends FormBase {
       ->execute();
 
     $this->recordActivity($kin, $newLabel);
-    //$this->emailMember($kin, $newLabel);
+    $this->emailMember($kin, $newLabel);
 
     $this->messenger()->addStatus($this->t('The status for @name has been updated to @status.', [
       '@name' => $kin['member']['display_name'] ?? '',
@@ -269,20 +269,53 @@ class GroupApplicationForm extends FormBase {
     }
     [, $fromEmail] = \CRM_Core_BAO_Domain::getNameAndEmail(TRUE);
     $groupName = Html::escape($kin['group']['display_name'] ?? '');
+    if(str_contains($newLabel, 'approved')) {
+      $status = 'approved';
+    } else {
+      $status = 'declined';
+    }
     $intro = $kin['leaving']
-      ? "Your request to leave the group $groupName has been updated."
-      : "Your application to join the group $groupName has been updated.";
+      ? "Your request to leave the group $groupName has been $status."
+      : "Your application to join the group $groupName has been $status.";
 
-    \CRM_Utils_Mail::send([
-      'from' => '"Kin Cooperative" <' . $fromEmail . '>',
-      'toName' => $kin['member']['display_name'] ?? '',
-      'toEmail' => $toEmail,
-      'subject' => $kin['leaving'] ? 'Kin Group Withdrawal' : 'Kin Group Application',
-      'html' => '<p>Hi ' . Html::escape($kin['member']['first_name'] ?? '') . ',</p>'
-        . '<p>' . $intro . '<br><br><strong>' . Html::escape($newLabel) . '</strong></p>'
-        . '<p><a href="https://kin.coop">Log in now</a> to visit your group page.</p>'
-        . '<p>The Kin Cooperative Team</p>',
-    ]);
+    if(!$kin['leaving'] && $status === 'approved') {
+      $last = '<a href="#">Log in</a> now to visit your new group page.';
+    }
+
+
+    /*
+      \CRM_Utils_Mail::send([
+        'from' => '"Kin Cooperative" <' . $fromEmail . '>',
+        'toName' => $kin['member']['display_name'] ?? '',
+        'toEmail' => $toEmail,
+        'subject' => $kin['leaving'] ? 'Kin Group Withdrawal' : 'Kin Group Application',
+        'html' => '<p>Hi ' . Html::escape($kin['member']['first_name'] ?? '') . ',</p>'
+          . '<p>' . $intro . '<br><br><strong>' . Html::escape($newLabel) . '</strong></p>'
+          . '<p><a href="https://kin.coop">Log in now</a> to visit your group page.</p>'
+          . '<p>The Kin Cooperative Team</p>',
+      ]);
+    */
+
+    try {
+      $params = [
+        'id' => 171, // Message Template ID
+        'contact_id' => $kin['member']['id'], // Recipient’s contact ID
+        'from' => '"Kin Cooperative" <members@kin.coop>',
+        // Optional: specify email override if you want to force a specific address
+        'to_email' => $toEmail,
+        'tplParams' => [
+          'group' => $groupName,
+          'status' => $status,
+          'type' => $kin['leaving'] ? 'leave' : 'join',
+          'last' => $last,
+        ],
+      ];
+
+      civicrm_api3('MessageTemplate', 'send', $params);
+
+    } catch (Exception $e) {
+      \Civi::log()->error('Failed to send to contact ' . $admin['contact_id_a'] . ': ' . $e->getMessage());
+    }
   }
 
 }
