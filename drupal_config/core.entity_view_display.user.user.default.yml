@@ -20,27 +20,17 @@ content:
   block_user:
     settings: {  }
     third_party_settings: {  }
-    weight: 2
-    region: content
-  field_members_wall:
-    type: boolean
-    label: above
-    settings:
-      format: default
-      format_custom_false: ''
-      format_custom_true: ''
-    third_party_settings: {  }
     weight: 1
     region: content
   masquerade:
     settings: {  }
     third_party_settings: {  }
-    weight: 4
+    weight: 3
     region: content
   member_for:
     settings: {  }
     third_party_settings: {  }
-    weight: 3
+    weight: 2
     region: content
   user_picture:
     type: image
@@ -70,6 +60,7 @@ hidden:
   civicrm_dashboard: true
   civicrm_profiles: true
   civicrm_record: true
+  field_members_wall: true
   langcode: true
   linked_username: true
   name: true
