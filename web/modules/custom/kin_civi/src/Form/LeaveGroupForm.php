@@ -243,7 +243,8 @@ class LeaveGroupForm extends FormBase {
     $member = Html::escape($kin['member_name']);
     $group = Html::escape($kin['group_name']);
 
-    \CRM_Utils_Mail::send([
+    // CiviCRM's send() needs a variable, not an array written inline.
+    $params = [
       'from' => '"' . $fromName . '" <' . $fromEmail . '>',
       'toName' => 'Kin Members',
       'toEmail' => self::NOTIFY_EMAIL,
@@ -252,7 +253,8 @@ class LeaveGroupForm extends FormBase {
         . '<p><strong>' . $member . '</strong> has requested to leave <strong>' . $group . '</strong>.</p>'
         . '<p>Why are you leaving?<br>' . nl2br(Html::escape($reason)) . '</p>'
         . '<p>The group admin(s) have been informed.</p>',
-    ]);
+    ];
+    \CRM_Utils_Mail::send($params);
   }
 
 }
