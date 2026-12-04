@@ -269,7 +269,7 @@ class GroupApplicationForm extends FormBase {
     }
     [, $fromEmail] = \CRM_Core_BAO_Domain::getNameAndEmail(TRUE);
     $groupName = Html::escape($kin['group']['display_name'] ?? '');
-    if(str_contains($newLabel, 'approved')) {
+    if(strrpos($newLabel, 'Approved') !== false) {
       $status = 'approved';
     } else {
       $status = 'declined';
@@ -278,8 +278,10 @@ class GroupApplicationForm extends FormBase {
       ? "Your request to leave the group $groupName has been $status."
       : "Your application to join the group $groupName has been $status.";
 
+    $last = '';
+    
     if(!$kin['leaving'] && $status === 'approved') {
-      $last = '<a href="#">Log in</a> now to visit your new group page.';
+      $last = '<a href="/user/login">Log in</a> now to visit your new group page.';
     }
 
 
