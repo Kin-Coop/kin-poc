@@ -80,6 +80,7 @@ function civiconfig_get_import_directory() {
 function civiconfig_civicrm_config(&$config) {
   _civiconfig_civix_civicrm_config($config);
 }
+
 /**
  * Implements hook_civicrm_install().
  *
@@ -96,19 +97,6 @@ function civiconfig_civicrm_install() {
  */
 function civiconfig_civicrm_enable() {
   _civiconfig_civix_civicrm_enable();
-}
-
-/**
- * Implements hook_civicrm_caseTypes().
- *
- * Generate a list of case-types
- *
- * Note: This hook only runs in CiviCRM 4.4+.
- *
- * @link http://wiki.civicrm.org/confluence/display/CRMDOC/hook_civicrm_caseTypes
- */
-function civiconfig_civicrm_caseTypes(&$caseTypes) {
-  _civiconfig_civix_civicrm_caseTypes($caseTypes);
 }
 
 /**

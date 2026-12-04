@@ -24,12 +24,16 @@ class CRM_Gdpr_SLA_Entity {
   /**
    * Name in the settings to look up whether Terms & Conditions
    * behaviour is globally enabled for this type.
+   *
+   * @var string
    */
   protected $enabledSetting = '';
   protected $urlSetting = '';
 
   /**
    * Default values are provided in the GDPR settings.
+   *
+   * @var array
    */
   protected $settings = [];
 
@@ -234,7 +238,7 @@ class CRM_Gdpr_SLA_Entity {
     $params = [
       'source_contact_id' => $contactId,
       'target_id' => $contactId,
-      'subject' => $this->type . E::ts(' Terms and Conditions accepted'),
+      'subject' => E::ts('%1 Terms and Conditions accepted', [1 => $this->type]),
       'status_id' => 'Completed',
       'activity_type_id' => $this->activityType,
       'custom_' . $fields['Terms_Conditions']['id'] => $url,

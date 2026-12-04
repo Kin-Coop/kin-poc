@@ -23,6 +23,11 @@ use CRM_Civiconfig_ExtensionUtil as E;
 class CaseType extends Definition {
 
   /**
+   * @var bool
+   */
+  protected $isCaseComponentEnabled;
+
+  /**
    * @param array $afterEntities
    * @param array $beforeEntities
    */
@@ -33,8 +38,19 @@ class CaseType extends Definition {
   /**
    * @return bool
    */
-  static function isAvailable() {
-    return in_array('CiviCase', \Civi::settings()->get('enable_components'));
+  public function isAvailable() {
+    if ($this->isCaseComponentEnabled === null) {
+      try {
+        $enabledComponents = civicrm_api3('Setting', 'getvalue', [
+          'return' => "enable_components",
+          'name' => "enable_components",
+        ]);
+        $this->isCaseComponentEnabled = in_array('CiviCase', $enabledComponents);
+      } catch (\CRM_Core_Exception $ex) {
+        $this->isCaseComponentEnabled = false;
+      }
+    }
+    return $this->isCaseComponentEnabled;
   }
 
   /**

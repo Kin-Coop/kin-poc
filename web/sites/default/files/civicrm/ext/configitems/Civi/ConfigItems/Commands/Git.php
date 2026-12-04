@@ -35,12 +35,13 @@ class Git {
    * @throws \RuntimeException
    */
   public static function cloneRepository($repoUrl, $cwd, $name=null, $branch=null) {
-    $cmd = self::gitCommand()." clone --single-branch --no-tags --depth=1 ".$repoUrl;
+    $cmd = [self::gitCommand(), 'clone', '--single-branch', '--no-tags', '--depth=1', $repoUrl];
     if (!empty($name)) {
-      $cmd .= " ".$name;
+      $cmd[] = $name;
     }
     if (!empty($branch)) {
-      $cmd .= " -b ".$branch;
+      $cmd[] = '-b';
+      $cmd[] = $branch;
     }
     CommandRunnerFacade::getRunner()->run($cmd, $cwd);
   }
@@ -54,9 +55,9 @@ class Git {
   public static function checkCommand(): bool {
     $cwd = getcwd();
     $git = self::gitCommand();
-    $cmd = "which ".$git;
+    $cmd = ['which', $git];
     try {
-      $process = new Process([$cmd], $cwd);
+      $process = new Process($cmd, $cwd);
       $process->run();
     } catch (\Exception $ex) {
       $msg = E::ts('%1 command not found. Details: %2', [1=>$git, 2=>$ex->getMessage()]);

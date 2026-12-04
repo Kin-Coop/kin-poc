@@ -1,4 +1,4 @@
-(function (angular, $, _) {
+(function (angular, $) {
 
   angular.module('crmMosaico').factory('crmMosaicoTemplates', function ($q, crmApi, $timeout, CrmMosaicoIframe, crmBlocker, crmStatus) {
     var ts = CRM.ts(null);
@@ -44,15 +44,15 @@
       categories: ['OptionValue', 'get', {sequential: 1, is_active: 1, option_group_id: 'mailing_template_category', options: {sort: 'weight ASC', limit: 0}, return: ['value', 'label']}]
     }).then(function(r){
       cache.categories = r.categories.values;
-      cache.categoriesByValue = _.indexBy(r.categories.values, 'value');
-      cache.basesByName = _.indexBy(r.bases.values, 'name');
-      cache.bases = _.map(r.bases.values, filterBase);
-      cache.configured = _.map(r.templates.values, filterTemplate);
-      cache.all = _.union(cache.bases, cache.configured);
+      cache.categoriesByValue = Object.fromEntries(r.categories.values.map((category) => [category.value, category]));
+      cache.basesByName = Object.fromEntries(r.bases.values.map((base) => [base.name, base]));
+      cache.bases = r.bases.values.map(filterBase);
+      cache.configured = r.templates.values.map(filterTemplate);
+      cache.all = cache.bases.concat(cache.configured);
     });
 
     function arrayDel(array, item) {
-      var p = _.indexOf(array, item);
+      var p = array.indexOf(item);
       if (p >= 0) array.splice(p, 1);
     }
 
@@ -178,4 +178,4 @@
     };
   });
 
-})(angular, CRM.$, CRM._);
+})(angular, CRM.$);

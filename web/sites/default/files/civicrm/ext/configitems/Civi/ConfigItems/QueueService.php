@@ -144,7 +144,7 @@ class QueueService {
    * @param \CRM_Queue_TaskContext $ctx
    * @param $config_item_set
    *
-   * @throws \API_Exception
+   * @throws \CRM_Core_Exception
    * @throws \Civi\API\Exception\NotImplementedException
    */
   public static function finishImport(\CRM_Queue_TaskContext $ctx, $config_item_set) {

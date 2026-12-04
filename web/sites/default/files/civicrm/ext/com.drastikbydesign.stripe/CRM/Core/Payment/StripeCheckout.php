@@ -10,8 +10,6 @@
  */
 
 use Civi\Payment\PropertyBag;
-use Civi\Payment\Exception\PaymentProcessorException;
-use Stripe\PaymentIntent;
 use Civi\Stripe\CheckoutOption\StripeHostedCheckout;
 use CRM_Stripe_ExtensionUtil as E;
 
@@ -141,16 +139,16 @@ class CRM_Core_Payment_StripeCheckout extends CRM_Core_Payment_Stripe {
 
     $this->getIsTestMode() ? $testConnection = $this->_paymentProcessor : $liveConnection = $this->_paymentProcessor;
     $hostedCheckoutOption = new StripeHostedCheckout($liveConnection ?? [], $testConnection ?? []);
-
+    $successUrl = $this->getReturnSuccessUrl($paymentParams['qfKey']);
+    // relative URLs cause Stripe to return an `invalid_url` error, convert to absolute URL.
+    if (!str_starts_with($successUrl, 'http')) {
+      $successUrl = CRM_Utils_System::url($successUrl, [], TRUE, NULL, FALSE);
+    }
     $checkoutSession = $hostedCheckoutOption->createHostedCheckoutSession(
-        $this->getReturnSuccessUrl($paymentParams['qfKey']),
+        $successUrl,
         $this->getCancelUrl($paymentParams['qfKey']),
         $this->getIsTestMode(),
-        $paymentParams['contributionID'],
-        // NOTE: frequency_unit is passed even if not a recurring contribution
-        // so check the presence of contributionRecurID
-        !empty($paymentParams['contributionRecurID']) ? $paymentParams['frequency_unit'] : NULL,
-        $paymentParams['frequency_interval'] ?? 1,
+        $paymentParams['contributionID']
       );
 
     $redirectUrl = $checkoutSession->url;

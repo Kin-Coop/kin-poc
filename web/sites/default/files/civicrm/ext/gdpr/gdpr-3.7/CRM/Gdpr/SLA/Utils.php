@@ -1,6 +1,5 @@
 <?php
 use CRM_Gdpr_ExtensionUtil as E;
-require_once 'CRM/Core/Page.php';
 
 class CRM_Gdpr_SLA_Utils {
 
@@ -20,7 +19,7 @@ class CRM_Gdpr_SLA_Utils {
   /**
    * Getter for promptFlagSessionkey.
    */
-  static function getPromptFlagSessionKey() {
+  public static function getPromptFlagSessionKey() {
     return self::$promptFlagSessionKey;
   }
 
@@ -28,7 +27,7 @@ class CRM_Gdpr_SLA_Utils {
    * Sets a flag in the user session to show the form
    * on the next request.
    */
-  static function flagShowForm() {
+  public static function flagShowForm() {
     $session = CRM_Core_Session::singleton();
     $session->set(self::getPromptFlagSessionKey(), 1);
   }
@@ -36,7 +35,7 @@ class CRM_Gdpr_SLA_Utils {
   /**
    * Sets flag in the user session to not show modal form.
    */
-  static function unflagShowForm() {
+  public static function unflagShowForm() {
     $session = CRM_Core_Session::singleton();
     $session->set(self::getPromptFlagSessionKey(), -1);
   }
@@ -44,7 +43,7 @@ class CRM_Gdpr_SLA_Utils {
   /**
    * Determines whether to show modal form.
    */
-  static function showFormIsFlagged() {
+  public static function showFormIsFlagged() {
     $session = CRM_Core_Session::singleton();
     return $session->get(self::getPromptFlagSessionKey()) == 1;
   }
@@ -53,7 +52,7 @@ class CRM_Gdpr_SLA_Utils {
    * Determines whether the form has been submitted and should not
    * be shown again.
    */
-  static function showFormIsUnflagged() {
+  public static function showFormIsUnflagged() {
     $session = CRM_Core_Session::singleton();
     return $session->get(self::getPromptFlagSessionKey()) == -1;
   }
@@ -61,8 +60,8 @@ class CRM_Gdpr_SLA_Utils {
   /**
    * Displays modal acceptance form via CiviCRM.
    */
-  static function showForm() {
-		$formPath = '/civicrm/sla/accept';
+  public static function showForm() {
+        $formPath = '/civicrm/sla/accept';
     $currPath = $_SERVER['REQUEST_URI'];
     if (FALSE !== strpos($currPath, $formPath)) {
       return;
@@ -75,7 +74,7 @@ if (typeof CRM == 'object') {
   });
 }
 EOT;
-	  CRM_Core_Resources::singleton()->addScript($script);
+      CRM_Core_Resources::singleton()->addScript($script);
   }
 
   /**
@@ -83,7 +82,7 @@ EOT;
    *
    * @return array
    */
-  static function getSettings() {
+  public static function getSettings() {
     static $settings = [];
     if (!$settings) {
       $settings = CRM_Gdpr_Utils::getGDPRSettings();
@@ -98,7 +97,7 @@ EOT;
    *
    * @return bool
    */
-  static function isPromptForAcceptance() {
+  public static function isPromptForAcceptance() {
     $settings = self::getSettings();
     return $settings['sla_prompt'] == 1;
   }
@@ -106,10 +105,10 @@ EOT;
   /**
    * Gets the last Acceptance activity for a contact.
    */
-  static function getContactLastAcceptance($contactId) {
-    static $cache = null;
+  public static function getContactLastAcceptance($contactId) {
+    static $cache = NULL;
     if (is_null($cache)) {
-      $cache = Civi::cache()->get( self::cacheKeySLA, [] );
+      $cache = Civi::cache()->get(self::cacheKeySLA, []);
     }
     if (empty($cache[$contactId]) || $cache[$contactId]['expires'] < time()) {
       $field = CRM_Gdpr_SLA_Utils::getTermsConditionsField();
@@ -135,7 +134,7 @@ EOT;
           'expires' => ($cache[$contactId]['expires'] ?? 0 < time()) ? strtotime('+ 1 day') : $cache[$contactId]['expires'],
         ];
       }
-      Civi::cache()->set( self::cacheKeySLA, $cache, new DateInterval('P1D'));
+      Civi::cache()->set(self::cacheKeySLA, $cache, new DateInterval('P1D'));
     }
     return $cache[$contactId];
   }
@@ -143,7 +142,7 @@ EOT;
   /**
    * Records a contact accepting Terms and Conditions.
    */
-  static function recordSLAAcceptance($contactId = NULL) {
+  public static function recordSLAAcceptance($contactId = NULL) {
     $userID = CRM_Core_Session::singleton()->getLoggedInContactID();
     $contactId = $contactId ? $contactId : $userID;
     if (!$contactId) {
@@ -164,7 +163,7 @@ EOT;
     civicrm_api3('Activity', 'create', $params);
   }
 
-  static function isContactDueAcceptance($contactId = NULL) {
+  public static function isContactDueAcceptance($contactId = NULL) {
     $contactId = $contactId ? $contactId : CRM_Core_Session::singleton()->getLoggedInContactID();
     if (!$contactId) {
       return;
@@ -185,7 +184,7 @@ EOT;
     if ($lastUpdated) {
       $lastUpdatedDate = strtotime($lastUpdated);
       if ($lastUpdatedDate > $acceptanceDate) {
-        return true;
+        return TRUE;
       }
     }
     return $acceptanceDue < time();
@@ -197,13 +196,13 @@ EOT;
    * @param bool $absolute
    *  Whether to include the base url of the site.
    *
-   *  @return string
-   **/
-  static function getTermsConditionsUrl($absolute = FALSE) {
+   * @return string
+   */
+  public static function getTermsConditionsUrl($absolute = FALSE) {
     $url = '';
     $settings = CRM_Gdpr_Utils::getGDPRSettings();
     if (!empty($settings['sla_tc']) || !empty($settings['sla_tc_link'])) {
-      if(array_key_exists('sla_data_policy_option', $settings)){
+      if (array_key_exists('sla_data_policy_option', $settings)) {
         switch ($settings['sla_data_policy_option']) {
           // File uploaded
           case 1:
@@ -234,27 +233,27 @@ EOT;
   /**
    * Gets the Link label for Terms & Conditions file.
    *
-   *  @return string
-   **/
-  static function getLinkLabel() {
+   * @return string
+   */
+  public static function getLinkLabel() {
     return self::getSetting('sla_link_label', 'Terms &amp; Conditions');
   }
 
   /**
    * Gets the checkbox text for agreement.
    *
-   *  @return string
+   * @return string
    */
-  static function getCheckboxText() {
+  public static function getCheckboxText() {
     return self::getSetting('sla_checkbox_text', 'I accept the Data Policy.');
   }
 
   /**
    * Gets the Page title for the Terms & Conditions page.
    *
-   *  @return string
+   * @return string
    */
-  static function getPageTitle() {
+  public static function getPageTitle() {
     return self::getSetting('sla_page_title', 'Terms &amp; Conditions');
   }
 
@@ -264,20 +263,21 @@ EOT;
    *
    * @return string
    */
-  static function getIntro() {
+  public static function getIntro() {
     return self::getSetting('sla_agreement_text', '');
   }
 
   /**
    * Gets the date when the latest version of the  Terms & Conditions was uploaded.
    *
-   * @return
-   *  string date in format: Y-m-d
+   * @return string
+   *   Date in format: Y-m-d
    */
-  static function getLastUpdated() {
+  public static function getLastUpdated() {
     return self::getSetting('sla_tc_updated', '');
 
   }
+
   private static function getSetting($name, $default = NULL) {
     $val = '';
     $settings = CRM_Gdpr_Utils::getGDPRSettings();
@@ -294,18 +294,18 @@ EOT;
    * @param string $fieldName
    * @param string $groupName
    *
-   * @return array
+   * @return array|null
    */
-  static function getCustomField($fieldName, $groupName) {
+  public static function getCustomField($fieldName, $groupName) {
     if (!$fieldName || !$groupName) {
-      return;
+      return NULL;
     }
     $result = civicrm_api3('CustomGroup', 'get', [
-  	  'sequential' => 1,
+      'sequential' => 1,
       'name' => $groupName,
       'api.CustomField.get' => [
         'custom_group_id' => "\$value.id",
-        'name' => $fieldName
+        'name' => $fieldName,
       ],
     ]);
     if (!empty($result['values'][0]['api.CustomField.get']['values'])) {
@@ -316,7 +316,7 @@ EOT;
   /**
    * Get definition for the field holding Terms and Conditions.
    */
-  static function getTermsConditionsField() {
+  public static function getTermsConditionsField() {
     static $field = [];
     if (!$field) {
       $field = self::getCustomField('Terms_Conditions', 'SLA_Acceptance');

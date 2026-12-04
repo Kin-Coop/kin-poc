@@ -24,8 +24,7 @@ class CRM_Gdpr_Upgrader extends CRM_Extension_Upgrader_Base {
    * of your installation depends on accessing an entity that is itself
    * created during the installation (e.g., a setting or a managed entity), do
    * so here to avoid order of operation problems.
-   *
-   **/
+   */
   public function postInstall() {
     $this->executeCustomDataFile('xml/CustomData_v1.xml');
     $this->executeCustomDataFile('xml/CustomGroupData.xml');
@@ -67,14 +66,16 @@ class CRM_Gdpr_Upgrader extends CRM_Extension_Upgrader_Base {
 
     // Delete custom data.
     $result = civicrm_api3('CustomGroup', 'get', [
-      'name' => ['IN' => [
-        'SLA_Acceptance',
-        'Event_terms_and_conditions',
-        'Event_terms_and_conditions_acceptance',
-        'Contribution_Page_terms_and_conditions',
-        'Contribution_terms_and_conditions_acceptance',
-      ]],
-      'return' => ['id']
+      'name' => [
+        'IN' => [
+          'SLA_Acceptance',
+          'Event_terms_and_conditions',
+          'Event_terms_and_conditions_acceptance',
+          'Contribution_Page_terms_and_conditions',
+          'Contribution_terms_and_conditions_acceptance',
+        ],
+      ],
+      'return' => ['id'],
     ]);
     $group_ids = array_keys($result['values'] ?? []);
     if ($group_ids) {
@@ -229,7 +230,7 @@ class CRM_Gdpr_Upgrader extends CRM_Extension_Upgrader_Base {
       'name' => "GDPR_Cancelled",
     ]);
     if ($result['count']) {
-      return ;
+      return;
     }
 
     // Get max weight for membership status
@@ -244,9 +245,11 @@ class CRM_Gdpr_Upgrader extends CRM_Extension_Upgrader_Base {
     CRM_Gdpr_Utils::CiviCRMAPIWrapper('MembershipStatus', 'create', [
       'name' => "GDPR_Cancelled",
       'label' => E::ts("GDPR Cancelled"),
-      'is_admin' => 1, // Is Admin Only
+      // Is Admin Only
+      'is_admin' => 1,
       'is_active' => 1,
-      'is_reserved' => 1, // Is reserved, so that users cannot delete it
+      // Is reserved, so that users cannot delete it
+      'is_reserved' => 1,
       'is_current_member' => 0,
       'weight' => $weight,
     ]);

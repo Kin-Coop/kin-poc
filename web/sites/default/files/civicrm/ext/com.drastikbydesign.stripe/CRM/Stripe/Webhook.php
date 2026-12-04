@@ -50,7 +50,8 @@ class CRM_Stripe_Webhook {
             ->setPaymentProcessorID($paymentProcessor['id'])
             ->execute()
         );
-      } catch (Throwable $e) {
+      }
+      catch (Throwable $e) {
         $error = $e->getMessage();
         $messages[] = new CRM_Utils_Check_Message(
           __FUNCTION__ . $paymentProcessor['id'] . 'stripe_webhook',
@@ -58,7 +59,7 @@ class CRM_Stripe_Webhook {
           $this->getTitle($paymentProcessor),
           \Psr\Log\LogLevel::ERROR,
           'fa-money'
-        );
+              );
         continue;
       }
 
@@ -142,8 +143,8 @@ class CRM_Stripe_Webhook {
             $messages[] = new CRM_Utils_Check_Message(
               __FUNCTION__ . $paymentProcessor['id'] . 'stripe_webhook',
               E::ts('Could not check/update existing webhooks, got error from stripe <em>%1</em>', [
-                  1 => htmlspecialchars($e->getMessage())
-                ]
+                1 => htmlspecialchars($e->getMessage()),
+              ]
               ),
               $this->getTitle($paymentProcessor),
               \Psr\Log\LogLevel::WARNING,
@@ -167,7 +168,7 @@ class CRM_Stripe_Webhook {
             $messages[] = new CRM_Utils_Check_Message(
               __FUNCTION__ . $paymentProcessor['id'] . 'stripe_webhook',
               E::ts('Could not create webhook, got error from stripe <em>%1</em>', [
-                1 => htmlspecialchars($e->getMessage())
+                1 => htmlspecialchars($e->getMessage()),
               ]),
               $this->getTitle($paymentProcessor),
               \Psr\Log\LogLevel::WARNING,
@@ -277,7 +278,8 @@ class CRM_Stripe_Webhook {
   public static function getDefaultEnabledEvents(): array {
     return [
       'invoice.finalized',
-      'invoice.paid', // Ignore this event because it sometimes causes duplicates (it's sent at almost the same time as invoice.payment_succeeded
+    // Ignore this event because it sometimes causes duplicates (it's sent at almost the same time as invoice.payment_succeeded
+      'invoice.paid',
       //   and if they are both processed at the same time the check to see if the payment already exists is missed and it gets created twice.
       'invoice.payment_succeeded',
       'invoice.payment_failed',
@@ -307,7 +309,7 @@ class CRM_Stripe_Webhook {
       // actually due for payment.
       // If we allow it to process whichever gets in first (invoice.finalized or invoice.payment_succeeded) we will get
       //   delays in completing payments/sending receipts until the scheduled job is run.
-      'invoice.finalized'
+      'invoice.finalized',
     ];
   }
 

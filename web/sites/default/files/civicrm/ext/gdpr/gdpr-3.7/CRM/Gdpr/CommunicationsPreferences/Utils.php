@@ -59,7 +59,7 @@ class CRM_Gdpr_CommunicationsPreferences_Utils {
     $defaults = $use_defaults ? self::getSettingsDefaults() : [];
     foreach ([self::SETTING_NAME, self::GROUP_SETTING_NAME] as $setting_name) {
       $serialized = CRM_Gdpr_Utils::getItem(self::SETTING_GROUP, $setting_name);
-      if (!$serialized && $use_defaults)  {
+      if (!$serialized && $use_defaults) {
         $settings[$setting_name] = !empty($defaults[$setting_name]) ? $defaults[$setting_name] : [];
       }
       else {
@@ -90,7 +90,6 @@ class CRM_Gdpr_CommunicationsPreferences_Utils {
     $options = [0 => '-- Please select --'] + $profiles;
     return $options;
   }
-
 
   /**
    * Remove group settings for groups that no longer exist or are no longer
@@ -131,11 +130,11 @@ class CRM_Gdpr_CommunicationsPreferences_Utils {
   public static function getGroups() {
     if (!self::$groups) {
       $params = [
-          'is_active' => 1,
-          'visibility' => "Public Pages",
+        'is_active' => 1,
+        'visibility' => "Public Pages",
           // Key by id for convenience.
-          'serialized' => FALSE,
-          'options' => ['limit' => 0],
+        'serialized' => FALSE,
+        'options' => ['limit' => 0],
       ];
       $result = civicrm_api3('Group', 'get', $params);
       if (!empty($result['values'])) {
@@ -193,7 +192,6 @@ class CRM_Gdpr_CommunicationsPreferences_Utils {
     return $groups;
   }
 
-
   /**
    * Gets details of the last time a contact updated their communications
    * preferences.
@@ -202,7 +200,7 @@ class CRM_Gdpr_CommunicationsPreferences_Utils {
    *  Contact Id.
    *
    * @return array
-   *  Array of activity details or empty array.
+   *   Array of activity details or empty array.
    */
   public static function getLastUpdatedForContact($cid) {
     $return = [];
@@ -241,6 +239,7 @@ class CRM_Gdpr_CommunicationsPreferences_Utils {
       'sms' => ['do_not_sms'],
     ];
   }
+
   public static function getCommunicationPreferenceMapper() {
     return [
       'email' => [
@@ -333,6 +332,7 @@ class CRM_Gdpr_CommunicationsPreferences_Utils {
    *
    * Intended to be used for Event registration and contribution thank-you pages.
    */
+
   /**
    * @param CRM_Gdpr_Form_UpdatePreference|CRM_Core_Form $form
    *
@@ -344,7 +344,8 @@ class CRM_Gdpr_CommunicationsPreferences_Utils {
     $commPrefOpGroup = CRM_Core_DAO::getFieldValue('CRM_Core_DAO_OptionGroup', self::COMM_PREF_OPTIONS, 'id', 'name');
     $commPrefOptions = ['' => E::ts('--Select--')] + CRM_Core_BAO_OptionValue::getOptionValuesAssocArray($commPrefOpGroup);
     // quick hack to translate yes/no options, because are not coming translated from core's function
-    foreach($commPrefOptions as $key => $value){
+    foreach ($commPrefOptions as $key => $value) {
+      // phpcs:ignore CiviCRM.Semantics.FunctionTs.NotLiteralString
       $commPrefOptions[$key] = E::ts($value);
     }
 
@@ -369,6 +370,7 @@ class CRM_Gdpr_CommunicationsPreferences_Utils {
         if ($value) {
           $name  = str_replace($containerPrefix, '', $key);
           $label = ucwords(str_replace('_', ' ', $name));
+          // phpcs:ignore CiviCRM.Semantics.FunctionTs.NotLiteralString
           $form->add('select', $key, E::ts($label), $commPrefOptions, TRUE);
           $form->channelEleNames[] = $key;
 
@@ -444,7 +446,7 @@ class CRM_Gdpr_CommunicationsPreferences_Utils {
     $communicationPreferenceMapperFields = self::getCommunicationPreferenceMapperField();
     $values = [];
     foreach ($fieldSettings['channels'] as $key => $value) {
-      $name  = str_replace('enable_', '', $key);
+      $name = str_replace('enable_', '', $key);
       if (!$lastAcceptance) {
         // No acceptance, and preferences are 0 then, set unknown, otherwise display yes/no
         $values[$key] = '';
@@ -491,9 +493,9 @@ class CRM_Gdpr_CommunicationsPreferences_Utils {
       if (!empty($groupSettings[$container_name]['group_enable'])) {
         $contactGroupDetails = civicrm_api3('GroupContact', 'get', [
           'contact_id' => $contactId,
-           'group_id' => $group['id'],
-           'status' => 'Added',
-          ]
+          'group_id' => $group['id'],
+          'status' => 'Added',
+        ]
         );
 
         if (!empty($contactGroupDetails['id'])) {
@@ -508,7 +510,7 @@ class CRM_Gdpr_CommunicationsPreferences_Utils {
    * This is helper function to update communication preference by form submitted values.
    */
   public static function updateCommsPrefByFormValues($contactId, $submittedValues) {
-    if (empty($submittedValues) OR empty($contactId)) {
+    if (empty($submittedValues) or empty($contactId)) {
       return;
     }
 
@@ -531,13 +533,14 @@ class CRM_Gdpr_CommunicationsPreferences_Utils {
 
       $existingPreferredMethod = $apiResult['preferred_communication_method'];
 
-        if( !is_array( $existingPreferredMethod ) ){
+        if (!is_array($existingPreferredMethod)) {
           // create an empty array to avoid error message
           $existingPreferredMethod = [];
         }
 
       $existingPreferredMethod = array_fill_keys($existingPreferredMethod, 1);
-    } catch (Exception $e) {
+    }
+    catch (Exception $e) {
       CRM_Core_Error::debug_var('updateCommsPrefByFormValues', $e);
     }
 
@@ -547,7 +550,7 @@ class CRM_Gdpr_CommunicationsPreferences_Utils {
     //Update contact communication preference based on channels selected
     $selectedPreferredOptns = $preferredComm = [];
     foreach ($fieldsSettings['channels'] as $key => $value) {
-      $name  = str_replace($containerPrefix, '', $key);
+      $name = str_replace($containerPrefix, '', $key);
       if (!empty($submittedValues[$key])) {
         $channelValue = $submittedValues[$key];
         $commPref = array_merge($commPref, ($commPrefMapper[$name][$channelValue] ?? []));
@@ -601,7 +604,7 @@ class CRM_Gdpr_CommunicationsPreferences_Utils {
 
         //check before Add / Remove from group.
         if ((!empty($existsInGroup['id']) && $status == 'Removed')
-          OR (empty($existsInGroup['id']) && $status == 'Added')
+          or (empty($existsInGroup['id']) && $status == 'Added')
         ) {
           $groupResult = civicrm_api3('GroupContact', 'create', $groupDetails);
         }
@@ -684,4 +687,5 @@ class CRM_Gdpr_CommunicationsPreferences_Utils {
 
     }
   }
+
 }

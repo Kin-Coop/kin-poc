@@ -78,7 +78,7 @@
 {/if}
 
 <div class="crm-section">
-  <p><a href="{crmURL p='civicrm/admin/civiconfig/edit/customgroup' q="action=add&reset=1&id=`$id`&entity=`$entityName`"}" title="{ts}Add custom group{/ts}" class="button"><i class="crm-i fa-plus" aria-hidden="true"></i> {ts}Add custom group{/ts}</a></p>
+  <p><a href="{crmURL p='civicrm/admin/civiconfig/edit/customgroup' q="action=add&reset=1&id=`$id`&entity=`$entityName`"}" title="{ts escape='htmlattribute'}Add custom group{/ts}" class="button"><i class="crm-i fa-plus" aria-hidden="true"></i> {ts}Add custom group{/ts}</a></p>
   <div class="clear"></div>
 </div>
 {/crmScope}

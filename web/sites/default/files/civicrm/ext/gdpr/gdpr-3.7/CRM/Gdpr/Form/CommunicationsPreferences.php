@@ -11,6 +11,8 @@ use CRM_Gdpr_CommunicationsPreferences_Utils as U;
 class CRM_Gdpr_Form_CommunicationsPreferences extends CRM_Core_Form {
   /**
    * API values of public groups.
+   *
+   * @var array
    */
   protected $groups = [];
 
@@ -44,7 +46,7 @@ class CRM_Gdpr_Form_CommunicationsPreferences extends CRM_Core_Form {
       'use_as_mailing_subscribe',
       E::ts('Use as the mailing subscribe page'),
       '',
-      false
+      FALSE
     );
     $descriptions['use_as_mailing_subscribe'] = E::ts('Check to use the Communications Preferences page instead of the default Mailing Subscribe page.');
     $this->add(
@@ -52,7 +54,7 @@ class CRM_Gdpr_Form_CommunicationsPreferences extends CRM_Core_Form {
       'add_captcha',
       E::ts('Include reCAPTCHA?'),
       '',
-      false
+      FALSE
     );
     $recaptchaSettingsUrl = CRM_Utils_System::url('civicrm/admin/setting/misc', 'reset=1');
     $descriptions['add_captcha'] = E::ts('Check to use reCAPTCHA in Communications Preferences page. Make sure you have configured the <a %1>reCAPTCHA keys</a>.', [
@@ -64,7 +66,7 @@ class CRM_Gdpr_Form_CommunicationsPreferences extends CRM_Core_Form {
       'page_intro',
       'profile',
       'use_as_mailing_subscribe',
-      'add_captcha'
+      'add_captcha',
     ];
     $this->assign('page_elements', $page_elements);
     // Comms prefs channels
@@ -73,10 +75,10 @@ class CRM_Gdpr_Form_CommunicationsPreferences extends CRM_Core_Form {
       'enable_channels',
       E::ts('Enable Channels'),
       '',
-      false,
+      FALSE,
       [
         'data-toggle' => '.channels-wrapper',
-        'class' => 'toggle-control'
+        'class' => 'toggle-control',
       ]
     );
     $this->add(
@@ -111,10 +113,10 @@ class CRM_Gdpr_Form_CommunicationsPreferences extends CRM_Core_Form {
       'enable_groups',
       E::ts('Allow users to opt-in to mailing groups.'),
       '',
-      false,
+      FALSE,
       [
         'data-toggle' => '.groups-wrapper',
-        'class' => 'toggle-control'
+        'class' => 'toggle-control',
       ]
     );
     $this->add(
@@ -147,7 +149,7 @@ class CRM_Gdpr_Form_CommunicationsPreferences extends CRM_Core_Form {
         E::ts('Enable'),
         '',
         [
-         'data-group-id' => $group['id'],
+          'data-group-id' => $group['id'],
         ]
       );
       $group_elems[] = HTML_QuickForm::createElement(
@@ -171,7 +173,7 @@ class CRM_Gdpr_Form_CommunicationsPreferences extends CRM_Core_Form {
         'Description',
         [
           'cols' => 30,
-          'rows' => 6
+          'rows' => 6,
         ]
       );
       foreach ($channels as $key => $label) {
@@ -203,7 +205,7 @@ class CRM_Gdpr_Form_CommunicationsPreferences extends CRM_Core_Form {
       E::ts('Completion message'),
       $text_area_attributes
     );
-    $descriptions['completion_message'] = E::ts('A message to display to the user after the form is submitted. ');
+    $descriptions['completion_message'] = E::ts('A message to display to the user after the form is submitted.');
     // Let the template know about which fields belong in the groups section.
     $groups_elements = [
       'groups_heading',
@@ -225,16 +227,16 @@ class CRM_Gdpr_Form_CommunicationsPreferences extends CRM_Core_Form {
       [
         'embed' => E::ts('Embed the Communication Preferences form'),
         'link' => E::ts('Add a link to the form'),
-        'none' => E::ts('Do Nothing')
+        'none' => E::ts('Do Nothing'),
       ],
       [
         'class' => 'toggle-select thank-you-select',
         'data-toggle-mapping' => json_encode(
           [
             'embed' => '.thank-you-embed-wrapper',
-            'link' => '.thank-you-link-wrapper'
+            'link' => '.thank-you-link-wrapper',
           ]
-        )
+        ),
       ]
     );
     $this->add(
@@ -304,7 +306,7 @@ class CRM_Gdpr_Form_CommunicationsPreferences extends CRM_Core_Form {
       'group_title' => 'title',
       'group_description' => 'description',
     ];
-    foreach($groups as $id => $grp) {
+    foreach ($groups as $id => $grp) {
       if (!empty($group_settings['group_' . $id])) {
         $item = $group_settings['group_' . $id];
       }
@@ -313,7 +315,7 @@ class CRM_Gdpr_Form_CommunicationsPreferences extends CRM_Core_Form {
       }
       // If value is missing in the setting, take the corresponding value from the
       // group.
-      foreach($map as $setting_key => $group_key) {
+      foreach ($map as $setting_key => $group_key) {
         $item[$setting_key] = $item[$setting_key] ?? $grp['frontend_' . $group_key] ?? $grp[$group_key] ?? '';
       }
       // Set default weight.
@@ -334,7 +336,7 @@ class CRM_Gdpr_Form_CommunicationsPreferences extends CRM_Core_Form {
   /**
    * Gets public groups.
    */
-  function getGroups() {
+  public function getGroups() {
     if (!$this->groups) {
       $groups = U::getGroups();
       $this->groups = U::sortGroups($groups, [

@@ -10,6 +10,7 @@
  *
  * @NOTE Shoreditch must be installed on the site the extension is being developed at
  */
+/* jshint node: true, esversion: 6 */
 'use strict';
 
 const gulp = require('gulp');

@@ -1,4 +1,4 @@
-(function(angular, $, _) {
+(function(angular, $) {
 
   angular.module('crmMosaico').controller('CrmMosaicoCreateFromBaseTemplate', function($scope, crmStatus, dialogService, crmMosaicoTemplates) {
     var ts = $scope.ts = CRM.ts('mosaico');
@@ -7,7 +7,7 @@
     this.model = {};
 
     crmMosaicoTemplates.whenLoaded().then(function() {
-      ctrl.bases = _.sortBy(crmMosaicoTemplates.getBases(), 'type');
+      ctrl.bases = crmMosaicoTemplates.getBases().sort((a, b) => (a.type > b.type) - (a.type < b.type));
       ctrl.model.base = ctrl.bases[0].baseDetails.name;
     });
 
@@ -22,4 +22,4 @@
     };
   });
 
-})(angular, CRM.$, CRM._);
+})(angular, CRM.$);

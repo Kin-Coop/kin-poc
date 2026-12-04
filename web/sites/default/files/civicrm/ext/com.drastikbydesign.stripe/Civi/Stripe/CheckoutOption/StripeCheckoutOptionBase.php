@@ -48,10 +48,10 @@ abstract class StripeCheckoutOptionBase implements CheckoutOptionInterface {
   }
 
   /**
-   * @throws \CRM_Core_Exception if the configuration is missing
-   *
    * TODO: we should validate all the required connection details are present
-   * somewhere a bit higher up
+   * somewhere a bit higher up.
+   *
+   * @throws \CRM_Core_Exception if the configuration is missing.
    */
   protected function getPublicKey(bool $testMode): string {
     $key = $this->getConnectionDetails($testMode)['user_name'];
@@ -97,12 +97,11 @@ abstract class StripeCheckoutOptionBase implements CheckoutOptionInterface {
    *
    * @return \Stripe\Checkout\Session
    */
+
   /**
    * @param array $uiModeParams
    * @param bool $testMode
    * @param int $contributionId
-   * @param string|null $recurIntervalUnit
-   * @param int $recurIntervalCount
    *
    * @return \Stripe\Checkout\Session
    * @throws \Brick\Money\Exception\UnknownCurrencyException
@@ -110,10 +109,10 @@ abstract class StripeCheckoutOptionBase implements CheckoutOptionInterface {
    * @throws \Civi\API\Exception\UnauthorizedException
    * @throws \Civi\Payment\Exception\PaymentProcessorException
    */
-  protected function createCheckoutSession(array $uiModeParams, bool $testMode, int $contributionId, ?string $recurIntervalUnit = NULL, int $recurIntervalCount = 1): Session {
+  protected function createCheckoutSession(array $uiModeParams, bool $testMode, int $contributionId): Session {
     $contribution = Contribution::get(FALSE)
       ->addWhere('id', '=', $contributionId)
-      ->addSelect('contact_id', 'invoice_id', 'amount', 'currency', 'is_test', 'source')
+      ->addSelect('contact_id', 'invoice_id', 'amount', 'currency', 'is_test', 'source', 'contribution_recur_id', 'contribution_recur_id.frequency_unit', 'contribution_recur_id.frequency_interval')
       ->execute()
       ->single();
 
@@ -130,13 +129,13 @@ abstract class StripeCheckoutOptionBase implements CheckoutOptionInterface {
       // 'submit_type' => one of 'auto', pay, book, donate
       'client_reference_id' => $contribution['invoice_id'],
       'payment_intent_data' => [
-        'description' => E::ts("CiviCRM Contribution %1", [1 => $contribution['invoice_id']]),
+        'description' => $this->getContributionDescription($contribution, $testMode),
         'capture_method' => PaymentIntent::CAPTURE_METHOD_AUTOMATIC,
       ],
     ];
 
-    if ($recurIntervalUnit) {
-      $checkoutSessionParams = $this->alterParamsForRecurring($checkoutSessionParams, $recurIntervalUnit, $recurIntervalCount);
+    if ($contribution['contribution_recur_id']) {
+      $checkoutSessionParams = $this->alterParamsForRecurring($contribution, $checkoutSessionParams);
     }
 
     // Allows you to alter the params passed to StripeCheckout (eg. payment_method_types)
@@ -172,6 +171,39 @@ abstract class StripeCheckoutOptionBase implements CheckoutOptionInterface {
     \CRM_Stripe_BAO_StripeCustomer::updateMetadata(['contact_id' => $contribution['contact_id']], $this->getQuickformProcessor($testMode), $checkoutSession['customer']);
 
     return $checkoutSession;
+  }
+
+  /**
+   * Build the description passed to Stripe for a Checkout payment/subscription.
+   *
+   * Uses the same format as CRM_Core_Payment_Stripe::getDescription() so that
+   * the description recorded against a Stripe charge is consistent regardless
+   * of whether the contribution was taken via Stripe Checkout or via the
+   * quickform/PaymentElement flows.
+   *
+   * @param array $contribution the details on the contribution record (using Api4 keys)
+   * @param bool $testMode
+   *
+   * @return string
+   * @throws \CRM_Core_Exception
+   */
+  protected function getContributionDescription(array $contribution, bool $testMode): string {
+    if (empty($contribution['source']) || empty($contribution['contact_id'])) {
+      // getDescription() requires both a description and a contactID.
+      return E::ts('CiviCRM Contribution %1', [1 => $contribution['invoice_id']]);
+    }
+
+    $propertyBag = new PropertyBag();
+    $propertyBag->setContactID($contribution['contact_id']);
+    $propertyBag->setDescription($contribution['source']);
+    if (!empty($contribution['id'])) {
+      $propertyBag->setContributionID($contribution['id']);
+    }
+    if (!empty($contribution['invoice_id'])) {
+      $propertyBag->setInvoiceID($contribution['invoice_id']);
+    }
+
+    return $this->getQuickformProcessor($testMode)->getDescription($propertyBag);
   }
 
   /**
@@ -273,13 +305,28 @@ abstract class StripeCheckoutOptionBase implements CheckoutOptionInterface {
           ],
         ],
         'quantity' => 1,
-      ]];
+      ],
+      ];
     }
 
     return $stripeLineItems ?? [];
   }
 
-  protected function alterParamsForRecurring(array $checkoutSessionParams, string $recurIntervalUnit, int $recurIntervalCount = 1): array {
+  /**
+   * Switch Checkout Session params to subscription mode for a recurring contribution.
+   *
+   * @param array $contribution
+   *   Needs contribution_recur_id, contribution_recur_id.frequency_unit and
+   *   contribution_recur_id.frequency_interval.
+   * @param array $checkoutSessionParams
+   *
+   * @return array
+   */
+  protected function alterParamsForRecurring(array $contribution, array $checkoutSessionParams): array {
+    $contributionRecurId = $contribution['contribution_recur_id'];
+    $recurIntervalUnit = $contribution['contribution_recur_id.frequency_unit'];
+    $recurIntervalCount = $contribution['contribution_recur_id.frequency_interval'];
+
     // use subscription mode
     $checkoutSessionParams['mode'] = 'subscription';
 
@@ -296,6 +343,15 @@ abstract class StripeCheckoutOptionBase implements CheckoutOptionInterface {
         'interval_count' => $recurIntervalCount,
       ];
     }
+
+    // Stripe creates the subscription when the customer completes Checkout, so
+    // we never know the sub_... ID here to write to processor_id. Send the
+    // recur ID the other way instead: Stripe copies subscription metadata onto
+    // every invoice it generates, letting invoice.paid resolve the recur from
+    // its own payload. Read back in CRM_Stripe_Api::getObjectParam().
+    // Stripe metadata values are strings.
+    $checkoutSessionParams['subscription_data']['metadata'][\CRM_Stripe_Api::METADATA_CONTRIBUTION_RECUR_ID]
+      = (string) $contributionRecurId;
 
     return $checkoutSessionParams;
   }

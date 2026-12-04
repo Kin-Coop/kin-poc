@@ -19,9 +19,6 @@
 namespace Civi\ConfigItems;
 
 use Civi\ConfigItems\Entity\Factory;
-use Civi\ConfigItems\Entity\OptionValue\CampaignTypeDefinition;
-use Civi\ConfigItems\Entity\SimpleEntity\CaseType;
-use Civi\ConfigItems\Entity\SimpleEntity\MembershipType;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
@@ -43,22 +40,9 @@ class CompilerPass implements CompilerPassInterface {
     $factoryDefinition->addMethodCall('addEntityDefinition', [new Definition('\Civi\ConfigItems\Entity\OptionGroup\Definition')]);
     $factoryDefinition->addMethodCall('addEntityDefinition', [new Definition('\Civi\ConfigItems\Entity\OptionValue\Definition', ['event_type'])]);
     $factoryDefinition->addMethodCall('addEntityDefinition', [new Definition('\Civi\ConfigItems\Entity\OptionValue\Definition', ['activity_type'])]);
-    if(CaseType::isAvailable()) {
-      $factoryDefinition->addMethodCall('addEntityDefinition', [
-        new Definition('\Civi\ConfigItems\Entity\SimpleEntity\CaseType', [
-          [
-            'activity_type',
-            'RelationshipType'
-          ]
-        ])
-      ]);
-    }
-    if(CampaignTypeDefinition::isAvailable()) {
-      $factoryDefinition->addMethodCall('addEntityDefinition', [new Definition('\Civi\ConfigItems\Entity\OptionValue\CampaignTypeDefinition')]);
-    }
-    if(MembershipType::isAvailable()) {
-      $factoryDefinition->addMethodCall('addEntityDefinition', [new Definition('\Civi\ConfigItems\Entity\SimpleEntity\MembershipType')]);
-    }
+    $factoryDefinition->addMethodCall('addEntityDefinition', [new Definition('\Civi\ConfigItems\Entity\SimpleEntity\CaseType', [['activity_type', 'RelationshipType']])]);
+    $factoryDefinition->addMethodCall('addEntityDefinition', [new Definition('\Civi\ConfigItems\Entity\OptionValue\CampaignTypeDefinition')]);
+    $factoryDefinition->addMethodCall('addEntityDefinition', [new Definition('\Civi\ConfigItems\Entity\SimpleEntity\MembershipType')]);
     $factoryDefinition->addMethodCall('addEntityDefinition', [new Definition('\Civi\ConfigItems\Entity\SimpleEntity\LocationType')]);
     $factoryDefinition->addMethodCall('addEntityDefinition', [new Definition('\Civi\ConfigItems\Entity\SimpleEntity\MessageTemplate')]);
     $factoryDefinition->addMethodCall('addEntityDefinition', [new Definition('\Civi\ConfigItems\Entity\CustomGroup\Definition', [['OptionGroup']])]);

@@ -21,7 +21,7 @@ class CRM_CivirulesCronTrigger_Form_EventDate extends CRM_CivirulesTrigger_Form_
   public function buildQuickForm() {
     $this->add('hidden', 'rule_id');
 
-    $this->add('select', 'event_type_id', E::ts('Event Type'), [E::ts(' - any -')] + $this->getEventType(), TRUE);
+    $this->add('select', 'event_type_id', E::ts('Event Type'), [E::ts('- any -')] + $this->getEventType(), TRUE);
     $this->add('select', 'date_field', E::ts('Date Field'), [
       'start_date' => E::ts('Start date'),
       'end_date' => E::ts('End date'),
@@ -57,7 +57,7 @@ class CRM_CivirulesCronTrigger_Form_EventDate extends CRM_CivirulesTrigger_Form_
   public function setDefaultValues() {
     $defaultValues = parent::setDefaultValues();
     // Deprecated compatibility check - remove once all data migrated to array storage
-    $data = is_array($this->rule->trigger_params) ? $this->rule->trigger_params : unserialize($this->rule->trigger_params);
+    $data = CRM_Core_DAO::unSerializeField($this->rule->trigger_params, CRM_Core_DAO::SERIALIZE_PHP);
     if (!empty($data['event_type_id'])) {
       $defaultValues['event_type_id'] = $data['event_type_id'];
     }

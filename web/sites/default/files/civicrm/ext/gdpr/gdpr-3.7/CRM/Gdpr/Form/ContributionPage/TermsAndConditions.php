@@ -13,6 +13,8 @@ class CRM_Gdpr_Form_ContributionPage_TermsAndConditions extends CRM_Contribute_F
 
   /**
    * We use a custom field group to store values for this event.
+   *
+   * @var int|null
    */
   private $groupId = NULL;
 
@@ -32,11 +34,12 @@ class CRM_Gdpr_Form_ContributionPage_TermsAndConditions extends CRM_Contribute_F
    * Get the Id of the custom group for terms and conditions.
    */
   private function getGroupId() {
-    if (!$this->groupId)
+    if (!$this->groupId) {
       $result = civicrm_api3('CustomGroup', 'get', [
         'sequential' => 1,
         'name' => 'Contribution_Page_terms_and_conditions',
       ]);
+    }
     if (!empty($result['values'][0])) {
       $this->groupId = $result['values'][0]['id'];
     }
@@ -172,6 +175,7 @@ class CRM_Gdpr_Form_ContributionPage_TermsAndConditions extends CRM_Contribute_F
   private function versionIs($version) {
     return 0 === strpos(CRM_Utils_System::version(), $version);
   }
+
   public function postProcess() {
     $this->saveValues();
 
@@ -221,7 +225,7 @@ class CRM_Gdpr_Form_ContributionPage_TermsAndConditions extends CRM_Contribute_F
     $descriptions = [];
     if (!empty($group['fields'])) {
       foreach ($group['fields'] as $fid => $field) {
-        $descriptions[$field['element_name']] = !empty($field['help_pre']) ?  $field['help_pre'] : '';
+        $descriptions[$field['element_name']] = !empty($field['help_pre']) ? $field['help_pre'] : '';
       }
     }
     $this->assign('descriptions', $descriptions);
@@ -250,8 +254,9 @@ class CRM_Gdpr_Form_ContributionPage_TermsAndConditions extends CRM_Contribute_F
 
   /**
    * Save an uploaded Terms and Conditions file.
-   *  @return string
-   *    Path of the saved file.
+   *
+   * @return string|null
+   *   Path of the saved file.
    */
   private function saveTCFile() {
     $fileElement = $this->getElement($this->uploadElement);
@@ -263,7 +268,7 @@ class CRM_Gdpr_Form_ContributionPage_TermsAndConditions extends CRM_Contribute_F
       $fileInfo = $fileElement->_value;
       $pathInfo = pathinfo($fileElement->_value['name']);
       if (empty($pathInfo['filename'])) {
-        return;
+        return NULL;
       }
       // If necessary add a delta to the file name to avoid writing over an existing file.
       $delta = 0;
@@ -300,4 +305,5 @@ class CRM_Gdpr_Form_ContributionPage_TermsAndConditions extends CRM_Contribute_F
       return $url;
     }
   }
+
 }

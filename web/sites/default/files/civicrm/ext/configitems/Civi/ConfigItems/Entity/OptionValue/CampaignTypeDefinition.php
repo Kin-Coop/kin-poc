@@ -28,11 +28,6 @@ class CampaignTypeDefinition extends SimpleEntityDefinition {
    */
   protected $option_group;
 
-  /**
-   * @var bool
-   */
-  static protected $isCampaignComponentEnabled;
-
   public function __construct($afterEntities = [], $beforeEntities = []) {
     $option_group_name = 'campaign_type';
     parent::__construct($option_group_name, 'OptionValue', $afterEntities, $beforeEntities);
@@ -106,8 +101,19 @@ class CampaignTypeDefinition extends SimpleEntityDefinition {
   /**
    * @return bool
    */
-  public static function isAvailable() {
-    return in_array('CiviCampaign', \Civi::settings()->get('enable_components'));
+  public function isAvailable() {
+    if ($this->isMembershipComponentEnabled === null) {
+      try {
+        $enabledComponents = civicrm_api3('Setting', 'getvalue', [
+          'return' => "enable_components",
+          'name' => "enable_components",
+        ]);
+        $this->isMembershipComponentEnabled = in_array('CiviCampaign', $enabledComponents);
+      } catch (\CRM_Core_Exception $ex) {
+        $this->isMembershipComponentEnabled = false;
+      }
+    }
+    return $this->isMembershipComponentEnabled;
   }
 
 

@@ -34,7 +34,7 @@ class Update extends BasicCreateAction {
    * round-trip to Stripe when the caller already has it. If not provided,
    * it will be fetched.
    *
-   * @var \Stripe\WebhookEndpoint[]|null
+   * @var array|null
    */
   protected ?array $webhooks = NULL;
 

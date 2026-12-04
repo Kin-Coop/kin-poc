@@ -6,7 +6,8 @@ use CRM_Gdpr_ExtensionUtil as E;
  * A custom contact search
  */
 class CRM_Gdpr_Form_Search_ActivityContact extends CRM_Contact_Form_Search_Custom_Base implements CRM_Contact_Form_Search_Interface {
-  function __construct(&$formValues) {
+
+  public function __construct(&$formValues) {
     parent::__construct($formValues);
   }
 
@@ -16,7 +17,7 @@ class CRM_Gdpr_Form_Search_ActivityContact extends CRM_Contact_Form_Search_Custo
    * @param CRM_Core_Form $form modifiable
    * @return void
    */
-  function buildForm(&$form) {
+  public function buildForm(&$form) {
     CRM_Utils_System::setTitle(E::ts('GDPR - Contacts without Activities'));
 
     $form->add('text',
@@ -50,11 +51,12 @@ class CRM_Gdpr_Form_Search_ActivityContact extends CRM_Contact_Form_Search_Custo
   /**
    * Get a list of summary data points
    *
-   * @return mixed; NULL or array with keys:
-   *  - summary: string
-   *  - total: numeric
+   * @return array|null
+   *   NULL or array with keys:
+   *   - summary: string
+   *   - total: numeric
    */
-  function summary() {
+  public function summary() {
     return NULL;
   }
 
@@ -63,7 +65,7 @@ class CRM_Gdpr_Form_Search_ActivityContact extends CRM_Contact_Form_Search_Custo
    *
    * @return array, keys are printable column headers and values are SQL column names
    */
-  function &columns() {
+  public function &columns() {
     // return by reference
     $columns = [
       E::ts('Contact Id') => 'contact_id',
@@ -83,7 +85,7 @@ class CRM_Gdpr_Form_Search_ActivityContact extends CRM_Contact_Form_Search_Custo
    * @param bool $justIDs
    * @return string, sql
    */
-  function all($offset = 0, $rowcount = 0, $sort = NULL, $includeContactIDs = FALSE, $justIDs = FALSE) {
+  public function all($offset = 0, $rowcount = 0, $sort = NULL, $includeContactIDs = FALSE, $justIDs = FALSE) {
     // delegate to $this->sql(), $this->select(), $this->from(), $this->where(), etc.
     return $this->sql($this->select(), $offset, $rowcount, $sort, $includeContactIDs, NULL);
   }
@@ -93,7 +95,7 @@ class CRM_Gdpr_Form_Search_ActivityContact extends CRM_Contact_Form_Search_Custo
    *
    * @return string, sql fragment with SELECT arguments
    */
-  function select() {
+  public function select() {
     return "
       contact_a.id           as contact_id  ,
       contact_a.contact_type as contact_type,
@@ -106,7 +108,7 @@ class CRM_Gdpr_Form_Search_ActivityContact extends CRM_Contact_Form_Search_Custo
    *
    * @return string, sql fragment with FROM and JOIN clauses
    */
-  function from() {
+  public function from() {
     return "
       FROM civicrm_contact contact_a
     ";
@@ -118,7 +120,7 @@ class CRM_Gdpr_Form_Search_ActivityContact extends CRM_Contact_Form_Search_Custo
    * @param bool $includeContactIDs
    * @return string, sql fragment with conditional expressions
    */
-  function where($includeContactIDs = FALSE) {
+  public function where($includeContactIDs = FALSE) {
     $params = $gdprParams = [];
 
     $count  = 1;
@@ -142,7 +144,7 @@ class CRM_Gdpr_Form_Search_ActivityContact extends CRM_Contact_Form_Search_Custo
    *
    * @return string, template path (findable through Smarty template path)
    */
-  function templateFile() {
+  public function templateFile() {
     return 'CRM/Gdpr/Form/Search/ActivityContact.tpl';
   }
 
@@ -168,9 +170,8 @@ class CRM_Gdpr_Form_Search_ActivityContact extends CRM_Contact_Form_Search_Custo
   public function count() {
     $sql = $this->all();
 
-    $dao = CRM_Core_DAO::executeQuery($sql,
-      CRM_Core_DAO::$_nullArray
-    );
+    $dao = CRM_Core_DAO::executeQuery($sql);
     return $dao->N;
   }
+
 }

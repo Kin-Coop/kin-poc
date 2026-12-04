@@ -11,6 +11,7 @@
  */
 
 namespace Civi\Stripe;
+
 use Civi\Payment\Exception\PaymentProcessorException;
 use CRM_Stripe_ExtensionUtil as E;
 
@@ -26,6 +27,7 @@ class Api {
    * @param string $name The key of the required value
    * @param string $dataType The datatype of the required value (eg. String)
    * @param \Stripe\StripeObject $stripeObject
+   * @param bool $allowOverride
    *
    * @return int|mixed|null
    * @throws \CRM_Core_Exception
@@ -231,6 +233,5 @@ class Api {
     }
     return $result;
   }
-
 
 }

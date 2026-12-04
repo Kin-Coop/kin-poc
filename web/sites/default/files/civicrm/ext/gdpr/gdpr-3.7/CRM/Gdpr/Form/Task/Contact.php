@@ -22,7 +22,7 @@ class CRM_Gdpr_Form_Task_Contact extends CRM_Contact_Form_Task {
   }
 
   public function postProcess() {
-    foreach($this->_contactIds as $contactId) {
+    foreach ($this->_contactIds as $contactId) {
       $this->anonymize($contactId);
     }
   }
@@ -40,4 +40,5 @@ class CRM_Gdpr_Form_Task_Contact extends CRM_Contact_Form_Task {
     // Anonymize the contact record
     $form->postProcess();
   }
+
 }

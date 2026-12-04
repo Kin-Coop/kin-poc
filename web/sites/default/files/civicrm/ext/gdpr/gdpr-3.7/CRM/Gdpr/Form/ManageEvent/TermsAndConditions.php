@@ -12,6 +12,8 @@ class CRM_Gdpr_Form_ManageEvent_TermsAndConditions extends CRM_Event_Form_Manage
 
   /**
    * We use a custom field group to store values for this event.
+   *
+   * @var int|null
    */
   private $groupId = NULL;
 
@@ -34,11 +36,12 @@ class CRM_Gdpr_Form_ManageEvent_TermsAndConditions extends CRM_Event_Form_Manage
    * Get the Id of the custom group for Event terms and conditions.
    */
   private function getGroupId() {
-    if (!$this->groupId)
+    if (!$this->groupId) {
       $result = civicrm_api3('CustomGroup', 'get', [
         'sequential' => 1,
         'name' => 'Event_terms_and_conditions',
       ]);
+    }
     if (!empty($result['values'][0])) {
       $this->groupId = $result['values'][0]['id'];
     }
@@ -92,7 +95,6 @@ class CRM_Gdpr_Form_ManageEvent_TermsAndConditions extends CRM_Event_Form_Manage
     }
     return isset($fields[$field_id]) ? $fields[$field_id] : [];
   }
-
 
   /**
    * Gets the element for a custom field by the name of the field.
@@ -217,7 +219,7 @@ class CRM_Gdpr_Form_ManageEvent_TermsAndConditions extends CRM_Event_Form_Manage
     $descriptions = [];
     if (!empty($group['fields'])) {
       foreach ($group['fields'] as $fid => $field) {
-        $descriptions[$field['element_name']] = !empty($field['help_pre']) ?  $field['help_pre'] : '';
+        $descriptions[$field['element_name']] = !empty($field['help_pre']) ? $field['help_pre'] : '';
       }
     }
     $this->assign('descriptions', $descriptions);
@@ -246,8 +248,9 @@ class CRM_Gdpr_Form_ManageEvent_TermsAndConditions extends CRM_Event_Form_Manage
 
   /**
    * Save an uploaded Terms and Conditions file.
-   *  @return string
-   *    Path of the saved file.
+   *
+   * @return string|null
+   *   Path of the saved file.
    */
   private function saveTCFile() {
     $fileElement = $this->getElement($this->uploadElement);
@@ -259,7 +262,7 @@ class CRM_Gdpr_Form_ManageEvent_TermsAndConditions extends CRM_Event_Form_Manage
       $fileInfo = $fileElement->_value;
       $pathInfo = pathinfo($fileElement->_value['name']);
       if (empty($pathInfo['filename'])) {
-        return;
+        return NULL;
       }
       // If necessary add a delta to the file name to avoid writing over an existing file.
       $delta = 0;
@@ -296,4 +299,5 @@ class CRM_Gdpr_Form_ManageEvent_TermsAndConditions extends CRM_Event_Form_Manage
       return $url;
     }
   }
+
 }

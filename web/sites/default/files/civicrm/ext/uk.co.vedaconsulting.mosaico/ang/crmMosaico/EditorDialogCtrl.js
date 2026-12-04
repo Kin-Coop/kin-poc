@@ -1,4 +1,4 @@
-(function(angular, $, _) {
+(function(angular, $) {
 
   // Controller for editing mail-content with Mosaico in a popup dialog
   // Scope members:
@@ -8,4 +8,4 @@
     var ts = $scope.ts = CRM.ts(null);
   });
 
-})(angular, CRM.$, CRM._);
+})(angular, CRM.$);

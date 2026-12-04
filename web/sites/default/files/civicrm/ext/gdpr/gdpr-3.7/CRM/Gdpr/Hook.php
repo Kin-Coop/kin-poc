@@ -39,10 +39,10 @@ class CRM_Gdpr_Hook {
    *
    * @return mixed
    */
-  static function alterAnonymizeContactParams(&$params) {
+  public static function alterAnonymizeContactParams(&$params) {
+    $null = NULL;
     return CRM_Utils_Hook::singleton()
-      ->invoke(['params'], $params, CRM_Utils_Hook::$_nullObject, CRM_Utils_Hook::$_nullObject, CRM_Utils_Hook::$_nullObject,
-        CRM_Utils_Hook::$_nullObject, CRM_Utils_Hook::$_nullObject, 'civicrm_gdpr_alterAnonymizeContactParams');
+      ->invoke(['params'], $params, $null, $null, $null, $null, $null, 'civicrm_gdpr_alterAnonymizeContactParams');
   }
 
 }

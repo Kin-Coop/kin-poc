@@ -1,18 +1,20 @@
 <?php
 
 use CRM_Gdpr_ExtensionUtil as E;
-//require_once 'CRM/Gdpr/Utils.php';
 
+/**
+ * GDPR tab on the contact summary.
+ */
 class CRM_Gdpr_Page_Tab extends CRM_Core_Page {
 
   public function run() {
-  	// Retrieve contact id from url
-  	$contactId = CRM_Utils_Request::retrieve('cid', 'Positive', CRM_Core_DAO::$_nullObject, TRUE);
+      // Retrieve contact id from url
+      $contactId = CRM_Utils_Request::retrieve('cid', 'Positive', NULL, TRUE);
 
-  	// Get all group subscription
-  	$groupSubscriptions = CRM_Gdpr_Utils::getallGroupSubscription($contactId);
-  	$this->assign('groupSubscriptions', $groupSubscriptions);
-  	$this->assign('contactId', $contactId);
+      // Get all group subscription
+      $groupSubscriptions = CRM_Gdpr_Utils::getallGroupSubscription($contactId);
+      $this->assign('groupSubscriptions', $groupSubscriptions);
+      $this->assign('contactId', $contactId);
 
     $summary['communications_preferences'] = $this->getCommunicationsPreferencesDetails($contactId);
     $summary['data_policy'] = $this->getDataPolicyDetails($contactId);
@@ -43,7 +45,7 @@ class CRM_Gdpr_Page_Tab extends CRM_Core_Page {
       if ($url) {
         $path = parse_url($url, PHP_URL_PATH);
         $label = pathinfo($path, PATHINFO_FILENAME);
-        $details['details']  .= $separator . '<a target="blank" href="' . $url . '">' . $label  .'</a>' . $separator . $dueMsg;
+        $details['details']  .= $separator . '<a target="blank" href="' . $url . '">' . $label . '</a>' . $separator . $dueMsg;
       }
     }
     return $details;
@@ -61,4 +63,5 @@ class CRM_Gdpr_Page_Tab extends CRM_Core_Page {
     }
     return $details;
   }
+
 }

@@ -51,7 +51,7 @@ class CRM_Gdpr_Form_UpdatePreference extends CRM_Core_Form {
     //Retrieve contact id from URL
     if (empty($this->getContactID())) {
       // Do nothing as we need anonymous users to be able to "update" their details
-    };
+    }
 
     //Add Gdpr CSS file
     CRM_Core_Resources::singleton()->addStyleFile('uk.co.vedaconsulting.gdpr', 'css/gdpr.css');
@@ -75,6 +75,7 @@ class CRM_Gdpr_Form_UpdatePreference extends CRM_Core_Form {
 
     //Display Page Title from settings
     if ($pageTitle = $this->commPrefSettings['page_title']) {
+      // phpcs:ignore CiviCRM.Semantics.FunctionTs.NotLiteralString
       $this->setTitle(E::ts($pageTitle));
     }
 
@@ -107,7 +108,7 @@ class CRM_Gdpr_Form_UpdatePreference extends CRM_Core_Form {
 
     //GDPR Terms and conditions
     //if already accepted then we dont this link at all
-    $isContactDueAcceptance = empty($this->_cid) ?  TRUE : CRM_Gdpr_SLA_Utils::isContactDueAcceptance($this->_cid);
+    $isContactDueAcceptance = empty($this->_cid) ? TRUE : CRM_Gdpr_SLA_Utils::isContactDueAcceptance($this->_cid);
     if ($gdprTermsConditionsUrl = CRM_Gdpr_SLA_Utils::getTermsConditionsUrl()) {
       $this->assign('gdprTcURL', $gdprTermsConditionsUrl);
     }
@@ -117,7 +118,7 @@ class CRM_Gdpr_Form_UpdatePreference extends CRM_Core_Form {
     if ($isContactDueAcceptance) {
       $termsConditionsField = $this->getTermsAndConditionFieldId();
 
-      $tcFieldName  = 'custom_'.$termsConditionsField;
+      $tcFieldName  = 'custom_' . $termsConditionsField;
       $tcLink = E::ts("<a href='%1' target='_blank'>%2</a>", [1 => $gdprTermsConditionsUrl, 2 => $gdprTermsConditionslabel]);
       $this->assign('tcLink', $tcLink);
       $this->assign('tcIntro', CRM_Gdpr_SLA_Utils::getIntro());
@@ -187,7 +188,6 @@ class CRM_Gdpr_Form_UpdatePreference extends CRM_Core_Form {
    *
    * @param int $ufGroupID
    * @param string $name
-   * @param bool $viewOnly
    */
   public function buildCustom($ufGroupID, $name = 'custom_pre') {
     if ($ufGroupID) {
@@ -196,7 +196,8 @@ class CRM_Gdpr_Form_UpdatePreference extends CRM_Core_Form {
       $dao = new CRM_Core_DAO_UFGroup();
       $dao->id = $ufGroupID;
       if ($dao->find(TRUE)) {
-        $this->_isUpdateDupe = $dao->is_update_dupe; // Profile duplicate match option
+        // Profile duplicate match option
+        $this->_isUpdateDupe = $dao->is_update_dupe;
         $this->_ufGroup = (array) $dao;
       }
 
@@ -213,7 +214,8 @@ class CRM_Gdpr_Form_UpdatePreference extends CRM_Core_Form {
           FALSE, NULL, CRM_Core_Permission::CREATE,
           'field_name', TRUE
         );
-      } catch (Exception $e) {
+      }
+      catch (Exception $e) {
         CRM_Core_Error::debug_var('CRM_Gdpr_Form_UpdatePreference buildCustom', $e->getMessage());
         CRM_Core_Error::debug_log_message('Error in retrieving the profile fields');
         CRM_Core_Error::debug_log_message('Please ensure that the Profile you have selected in the GDPR settings page exists and is enabled');
@@ -242,7 +244,7 @@ class CRM_Gdpr_Form_UpdatePreference extends CRM_Core_Form {
     if (!empty($form->groupEleNames)) {
       foreach ($form->groupEleNames as $groupName => $groupEleName) {
         //get the channel array and group channel array
-        $channelArray = [] ;
+        $channelArray = [];
         $groupChannelArray = [];
         foreach ($form->channelEleNames as $channel) {
           $groupChannel = str_replace($form->containerPrefix, '', $channel);
@@ -254,14 +256,13 @@ class CRM_Gdpr_Form_UpdatePreference extends CRM_Core_Form {
           }
         }
 
-        
-        if( !is_array( $channelArray ) ){
+        if (!is_array($channelArray)) {
           // create an empty array to avoid error message
           $channelArray = [];
         }
-        
+
         //check any difference then return as error
-        if(!empty($fields[$groupEleName]) && ($diff = array_diff_assoc($groupChannelArray, $channelArray))){
+        if (!empty($fields[$groupEleName]) && ($diff = array_diff_assoc($groupChannelArray, $channelArray))) {
           //do something here.
           $diff = implode(', ', array_keys($diff));
           $errors[$groupEleName] = E::ts("Communication Preferences %1 has to be selected for this group", [1 => $diff]);
@@ -278,7 +279,6 @@ class CRM_Gdpr_Form_UpdatePreference extends CRM_Core_Form {
       $channelPrefs = U::getChannelPrefsForContact($this->_cid);
       $groupPrefs = U::getGroupSelectionsForContact($this->_cid);
       $defaults = array_merge($channelPrefs, $groupPrefs);
-
 
       //Set Profile defaults
       $fields = [];
@@ -305,7 +305,7 @@ class CRM_Gdpr_Form_UpdatePreference extends CRM_Core_Form {
       }
     }
     //#7955 params from URL
-    $emailPrimary = CRM_Utils_Request::retrieve('field_email', 'String', CRM_Core_DAO::$_nullObject);
+    $emailPrimary = CRM_Utils_Request::retrieve('field_email', 'String', NULL);
     if ($emailPrimary) {
       $defaults['email-Primary'] = $emailPrimary;
     }
@@ -313,7 +313,7 @@ class CRM_Gdpr_Form_UpdatePreference extends CRM_Core_Form {
   }
 
   public function getTermsAndConditionFieldId() {
-    $termsConditionsField =  CRM_Gdpr_SLA_Utils::getTermsConditionsField();
+    $termsConditionsField = CRM_Gdpr_SLA_Utils::getTermsConditionsField();
     return $termsConditionsField['id'];
   }
 
@@ -336,7 +336,7 @@ class CRM_Gdpr_Form_UpdatePreference extends CRM_Core_Form {
     );
      //Terms and condition Record SLA acceptance
     $termsConditionsField = $this->getTermsAndConditionFieldId();
-    $tcFieldName  = 'custom_'.$termsConditionsField;
+    $tcFieldName  = 'custom_' . $termsConditionsField;
     if (!empty($submittedValues[$tcFieldName])) {
       CRM_Gdpr_SLA_Utils::recordSLAAcceptance($contactID);
     }
@@ -360,7 +360,7 @@ class CRM_Gdpr_Form_UpdatePreference extends CRM_Core_Form {
       //check URL is not absolute and no leading slash then add leading slash before redirect.
       $parseURL = parse_url($destinationURL);
       if (empty($parseURL['host']) && (strpos($destinationURL, '/') !== 0)) {
-        $destinationURL = '/'.$destinationURL;
+        $destinationURL = '/' . $destinationURL;
       }
       CRM_Utils_System::redirect($destinationURL);
     }
@@ -397,7 +397,6 @@ class CRM_Gdpr_Form_UpdatePreference extends CRM_Core_Form {
     $sendTemplateParams['bcc'] = $this->commPrefSettings['bcc_confirm'] ?? NULL;
     CRM_Core_BAO_MessageTemplate::sendTemplate($sendTemplateParams);
   }
-
 
   /**
    * Get the fields/elements defined in this form.

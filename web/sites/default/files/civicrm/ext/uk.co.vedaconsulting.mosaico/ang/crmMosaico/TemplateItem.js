@@ -1,4 +1,4 @@
-(function(angular, $, _) {
+(function(angular, $) {
   // "crmMosaicoTemplateItem" displays an actionable thumbnail.
   // To specify action handlers, use `on-item-click`, `on-item-preview`, etal.
   // To conditionally enable/disable actions, use `check-item-click`, `check-item-preview`, etal.
@@ -48,4 +48,4 @@
       }
     };
   });
-})(angular, CRM.$, CRM._);
+})(angular, CRM.$);

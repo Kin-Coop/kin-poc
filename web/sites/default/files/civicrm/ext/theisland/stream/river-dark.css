@@ -1,0 +1,113 @@
+:root {
+  /* Our variables */
+  --crm-theisland-page-bg-color: #18171d;
+  --crm-theisland-hover-bg-color: #444;
+  /* crm-paper = "most light background" */
+  --crm-paper: #20212d;
+
+  /* Links (more light) */
+  --crm-link-color: #428fdc;
+  --crm-link-hover-color: #9dc7f1;
+  /* Main background and colours */
+  --crm-page-bg-color: var(--crm-theisland-page-bg-color);
+  --crm-container-bg-color: var(--crm-paper);
+  --crm-text-dark-color: #fff;
+  /* Forms */
+  --crm-form-block-bg-color: var(--crm-theisland-page-bg-color);
+  --crm-input-border-color: #3a383f; /* grey-ish */
+  --crm-input-bg-color: var(--crm-theisland-page-bg-color);
+  /* Tabs */
+  --crm-tab-bg-active: inherit;
+  --crm-tab-bg-color: var(--crm-theisland-page-bg-color);
+  --crm-tabs-bg-color: var(--crm-theisland-page-bg-color);
+  --crm-tab-hover-bg-color: var(--crm-paper);
+  /* Contact blocks */
+  --crm-contact-label-color: #fff;
+  --crm-contact-label-bg-color: var(--crm-paper);
+  --crm-contact-block-bg-color: var(--crm-paper);
+  /* Tables */
+  --crm-table-row-hover-color: var(--crm-paper);
+  --crm-table-row-border: none;
+  /* Accordions */
+  --crm-accordion-header-color: #fff;
+  --crm-accordion-header-bg-color: var(--crm-paper);
+  --crm-accordion-header-bg-active-color: hsla(from var(--crm-paper) h s l / 75%);
+  --crm-accordion-body-bg-color: var(--crm-paper);
+  --crm-accordion-border: none;
+  /* Dialog popups */
+  --crm-dialog-body-bg-color: var(--crm-theisland-page-bg-color);
+  /* Background of a text/wysiwyg editor */
+  --crm-wysiwyg-bg: #232f3e;
+
+  /* Cancel button */
+  .crm-button-type-cancel,
+  .crm-button-type-back {
+    background: #3a383f !important;
+    border: solid 1px #4d4d69 !important;
+    color: white !important;
+  }
+  .crm-button-type-cancel:hover,
+  .crm-button-type-back:hover {
+    background: #59585d !important;
+  }
+  /* SearchKit actions button (avoid big blue button, ugly quickfix) */
+  .crm-container .btn.crm-search-task-menu {
+    background: var(--crm-paper) !important;
+    color: white !important;
+  }
+
+  /**
+   * Dropdown menus for row actions, which have both a menu and caret icon
+   * ex: Scheduled Jobs
+   */
+  .crm-container button.dropdown-toggle.btn-xs .caret {
+    color: #fff !important;
+  }
+
+  /* Tabs (ex: Manage Event) */
+  .crm-container .ui-tabs ul.ui-tabs-nav .ui-corner-all,
+  .crm-container .ui-tabs ul.ui-tabs-nav .ui-corner-top {
+    background-color: var(--crm-theisland-page-bg-color) !important;
+  }
+  .crm-container .ui-tabs ul.ui-tabs-nav li.ui-tabs-selected,
+  .crm-container .ui-tabs ul.ui-tabs-nav .ui-corner-all.ui-tabs-active,
+  .crm-container .ui-tabs ul.ui-tabs-nav .ui-corner-top.ui-tabs-active {
+    background-color: var(--crm-theisland-page-bg-color) !important;
+  }
+  .crm-container .ui-tabs ul.ui-tabs-nav {
+    background-color: var(--crm-theisland-page-bg-color) !important;
+  }
+  .crm-container .ui-tabs .ui-tabs-panel {
+    background-color: var(--crm-theisland-page-bg-color) !important;
+  }
+  .crm-container .ui-tabs .ui-tabs-nav .ui-tabs-tab:hover,
+  .crm-container .ui-tabs .ui-tabs-nav .ui-tabs-tab:focus,
+  .crm-container .ui-tabs .ui-tabs-nav .ui-tabs-tab:hover > a,
+  .crm-container .ui-tabs .ui-tabs-nav .ui-tabs-tab:focus > a,
+  .crm-container .ui-tabs .ui-tabs-nav .ui-tabs-tab > a:hover,
+  .crm-container .ui-tabs .ui-tabs-nav .ui-tabs-tab > a:focus {
+    background-color: inherit !important;
+  }
+
+  /**
+   * Contact - Main blocks
+   */
+  .crm-container #contact-summary {
+    background-color: inherit !important;
+  }
+
+  /**
+   * Contact inline edit
+   */
+  .crm-container .crm-inline-edit.form {
+    box-shadow: rgba(0, 0, 0, 0.65) 0 0 0 99999px;
+  }
+
+  /**
+   * FormBuilder
+   */
+  .crm-container af-form {
+    /* todo : variable for color? */
+    border: 0.05rem solid #3d444d;
+  }
+}

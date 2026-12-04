@@ -131,7 +131,7 @@ class CRM_Gdpr_Export {
           'activity_date_time' => date('YmdHis'),
           'status_id' => self::getActivityStatus(),
           'subject' => $dao->financial_name . " (" . $dao->contribution_status . ") at " . $dao->contribution_date
-            . " for " . $dao->total_amount . " " . $dao->currency,
+          . " for " . $dao->total_amount . " " . $dao->currency,
           'api.ActivityContact.create' => [
             'activity_id' => '$value.id',
             'contact_id' => $dao->contact_id,
@@ -154,7 +154,7 @@ class CRM_Gdpr_Export {
     \Civi\Api4\Activity::create(FALSE)
       ->addValue('source_contact_id', 'user_contact_id')
       ->addValue('activity_type_id', $activityTypeId)
-      ->addValue('activity_date_time', date('YmdHis') )
+      ->addValue('activity_date_time', date('YmdHis'))
       ->addValue('status_id:name', self::getActivityStatus())
       ->addValue('target_contact_id', $contactIds)
       ->execute();

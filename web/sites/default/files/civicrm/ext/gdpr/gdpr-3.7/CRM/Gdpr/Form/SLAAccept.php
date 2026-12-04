@@ -9,10 +9,11 @@ use CRM_Gdpr_SLA_Utils as U;
  * @see https://wiki.civicrm.org/confluence/display/CRMDOC/QuickForm+Reference
  */
 class CRM_Gdpr_Form_SLAAccept extends CRM_Core_Form {
+
   public function buildQuickForm() {
 
     $settings = CRM_Gdpr_Utils::getGDPRSettings();
-    $title = U::getPageTitle(); 
+    $title = U::getPageTitle();
     CRM_Utils_System::setTitle($title);
     $tc = U::getTermsConditionsUrl();
     $checkbox_text = U::getCheckboxText();
@@ -42,7 +43,7 @@ class CRM_Gdpr_Form_SLAAccept extends CRM_Core_Form {
   }
 
   public function postProcess() {
-    // Remove the flag to display the form. 
+    // Remove the flag to display the form.
     CRM_Gdpr_SLA_Utils::unflagShowForm();
     $values = $this->exportValues();
     if (!empty($values['accept_tc'])) {
@@ -50,7 +51,7 @@ class CRM_Gdpr_Form_SLAAccept extends CRM_Core_Form {
     }
     parent::postProcess();
   }
-  
+
   /**
    * Get the fields/elements defined in this form.
    *

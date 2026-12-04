@@ -6,11 +6,11 @@
 use CRM_Gdpr_ExtensionUtil as E;
 
 return [
-  0 => 
+  0 =>
   [
     'name' => 'CRM_Gdpr_Form_Search_ActivityContact',
     'entity' => 'CustomSearch',
-    'params' => 
+    'params' =>
     [
       'version' => 3,
       'label' => 'ActivityContact',

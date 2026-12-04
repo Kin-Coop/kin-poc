@@ -9,15 +9,24 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/veda-consulting-company/uk.co.vedaconsulting.mosaico.git"
+    "url": "git+https://lab.civicrm.org/extensions/mosaico.git"
   },
   "author": "",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/veda-consulting-company/uk.co.vedaconsulting.mosaico/issues"
+    "url": "https://lab.civicrm.org/extensions/mosaico/-/work_items"
   },
-  "homepage": "https://github.com/veda-consulting-company/uk.co.vedaconsulting.mosaico#readme",
+  "homepage": "https://lab.civicrm.org/extensions/mosaico#readme",
   "devDependencies": {
-    "sass": "^1.70.0"
+    "angular": "1.8.3",
+    "angular-mocks": "1.8.3",
+    "jasmine-core": "^5.1.0",
+    "jquery": "^3.7.1",
+    "karma": "^6.4.4",
+    "karma-chrome-launcher": "^3.2.0",
+    "karma-jasmine": "^5.1.0"
+  },
+  "scripts": {
+    "test": "karma start tests/karma/karma.conf.cjs --single-run"
   }
 }

@@ -1,4 +1,4 @@
-(function(angular, $, _) {
+(function(angular, $) {
 
   /**
    * The class CrmMosaicoSyncMonitor monitors the Mosaico IFRAME and decides when to fire synchronization events.
@@ -105,4 +105,4 @@
     };
   });
 
-})(angular, CRM.$, CRM._);
+})(angular, CRM.$);

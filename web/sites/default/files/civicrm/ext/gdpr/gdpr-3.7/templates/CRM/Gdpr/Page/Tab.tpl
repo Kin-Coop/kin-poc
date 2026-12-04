@@ -66,20 +66,20 @@
 
 {literal}
 <script>
-cj(document).ready( function() {
-  cj('#GroupSubscriptionListTable').DataTable({
+CRM.$(function($) {
+  $('#GroupSubscriptionListTable').DataTable({
     "order": [[ 2, "desc" ]],
   });
 
-  cj('#display_public_group').prop('checked', true);
-  cj('#GroupSubscriptionListTable .display_all_groups').hide();
+  $('#display_public_group').prop('checked', true);
+  $('#GroupSubscriptionListTable .display_all_groups').hide();
 
-  cj('#display_public_group').click(function(){
-    if (cj(this).prop('checked')) {
-      cj('#GroupSubscriptionListTable .display_all_groups').hide();
+  $('#display_public_group').click(function(){
+    if ($(this).prop('checked')) {
+      $('#GroupSubscriptionListTable .display_all_groups').hide();
     }
     else{
-      cj('#GroupSubscriptionListTable .display_all_groups').show();
+      $('#GroupSubscriptionListTable .display_all_groups').show();
     }
   });
 });

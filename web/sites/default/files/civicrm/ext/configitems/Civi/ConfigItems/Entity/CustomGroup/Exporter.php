@@ -149,7 +149,7 @@ class Exporter implements EntityExporter {
    * @param $option_group_id
    *
    * @return mixed
-   * @throws \API_Exception
+   * @throws \CRM_Core_Exception
    * @throws \Civi\API\Exception\UnauthorizedException
    */
   protected function optionGroupIdToName($option_group_id) {

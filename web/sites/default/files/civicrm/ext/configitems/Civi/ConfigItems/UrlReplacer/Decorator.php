@@ -141,9 +141,6 @@ class Decorator implements BaseDecorator {
    * @return \Civi\ConfigItems\UrlReplacer\Url[]
    */
   public function getUrlsForImport($config_item_set, $reset=FALSE, $loadAll=FALSE) {
-    if(empty($config_item_set)){
-      return [];
-    }
     $id = $config_item_set['id'];
     if (!isset($this->importUrls[$id]) || $reset) {
       $this->importUrls[$id] = [];

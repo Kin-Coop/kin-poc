@@ -21,6 +21,11 @@ namespace Civi\ConfigItems\Entity\SimpleEntity;
 class MembershipType extends Definition {
 
   /**
+   * @var bool
+   */
+  protected $isMembershipComponentEnabled;
+
+  /**
    * @param array $afterEntities
    * @param array $beforeEntities
    */
@@ -32,8 +37,19 @@ class MembershipType extends Definition {
   /**
    * @return bool
    */
-  static public function isAvailable() {
-    return in_array('CiviMember', \Civi::settings()->get('enable_components'));
+  public function isAvailable() {
+    if ($this->isMembershipComponentEnabled === null) {
+      try {
+        $enabledComponents = civicrm_api3('Setting', 'getvalue', [
+          'return' => "enable_components",
+          'name' => "enable_components",
+        ]);
+        $this->isMembershipComponentEnabled = in_array('CiviMember', $enabledComponents);
+      } catch (\CRM_Core_Exception $ex) {
+        $this->isMembershipComponentEnabled = false;
+      }
+    }
+    return $this->isMembershipComponentEnabled;
   }
 
 }

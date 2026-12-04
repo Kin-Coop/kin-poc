@@ -127,7 +127,7 @@ class ProcessPublic extends \Civi\Api4\Generic\AbstractAction {
       $moneyAmount = Money::of((string) $this->amount, $this->currency, new DefaultContext(), RoundingMode::CEILING);
       $moneyMinAmount = Money::of((string) $minAmount, $this->currency, new DefaultContext(), RoundingMode::CEILING);
       if ($moneyAmount->isLessThan($moneyMinAmount)) {
-        \Civi::log('stripe')->error('StripeProcessintent: ' . 'amount: ' . $this->amount . ' is less than min_amount: ' . $minAmount);
+        \Civi::log('stripe')->error('StripeProcessintent: amount: ' . $this->amount . ' is less than min_amount: ' . $minAmount);
         throw new \CRM_Core_Exception('Bad request');
       }
     }

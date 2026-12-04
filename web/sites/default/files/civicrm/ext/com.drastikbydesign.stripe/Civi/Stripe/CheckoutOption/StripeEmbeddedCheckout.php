@@ -77,6 +77,10 @@ class StripeEmbeddedCheckout extends StripeCheckoutOptionBase {
 
     $session->setResponseItem('stripe_embedded_checkout', [
       'client_secret' => $stripeSession->client_secret,
+      // For the client's onComplete handler, used for non-redirect payment
+      // methods (eg. cards) - see createEmbeddedCheckoutSession()'s
+      // redirect_on_completion setting.
+      'return_url' => $returnUrl,
     ]);
 
     // override any default message that might interrupt the embedded widget
@@ -149,7 +153,7 @@ class StripeEmbeddedCheckout extends StripeCheckoutOptionBase {
   /**
    * Wrapper for createCheckoutSession with params needed for Embedded Checkout
    */
-  protected function createEmbeddedCheckoutSession(string $returnUrl, bool $testMode, int $contributionId, ?string $recurIntervalUnit = NULL, int $recurIntervalCount = 1): Session {
+  protected function createEmbeddedCheckoutSession(string $returnUrl, bool $testMode, int $contributionId): Session {
     $uiModeParams = [
       'ui_mode' => 'embedded',
       // NOTE: embedded checkout takes a single url, regular takes two
@@ -157,8 +161,17 @@ class StripeEmbeddedCheckout extends StripeCheckoutOptionBase {
       // generated value, which allows checking the checkout status
       // in continueCheckout
       'return_url' => $returnUrl . '&session_id={CHECKOUT_SESSION_ID}',
+      // "if_required" only redirects for payment methods that genuinely
+      // need it (eg. bank-redirect methods like Bancontact/iDEAL) - for
+      // everything else (eg. cards) Stripe calls our onComplete handler
+      // in-page instead, which we use to navigate back to CiviCRM
+      // ourselves rather than relying solely on Stripe's own redirect,
+      // which has no client-side fallback if it silently fails to fire
+      // (eg. a backgrounded/suspended tab). "never" isn't usable here as
+      // it would break redirect-based payment methods entirely.
+      'redirect_on_completion' => 'if_required',
     ];
-    return $this->createCheckoutSession($uiModeParams, $testMode, $contributionId, $recurIntervalUnit, $recurIntervalCount);
+    return $this->createCheckoutSession($uiModeParams, $testMode, $contributionId);
   }
 
 }

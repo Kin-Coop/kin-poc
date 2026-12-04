@@ -1,9 +1,13 @@
-(function(angular, $, _) {
+(function(angular, $) {
 
   // This provides additional actions for editing a Mosaico mailing.
   // It coexists with crmMailing's EditMailingCtrl.
   angular.module('crmMosaico').controller('CrmMosaicoMixinCtrl', function CrmMosaicoMixinCtrl($scope, dialogService, crmMosaicoVariants) {
     const ts = $scope.ts = CRM.ts('mosaico');
+
+    if ($scope.mailing && (!$scope.mailing.template_options || typeof $scope.mailing.template_options !== 'object' || Array.isArray($scope.mailing.template_options))) {
+      $scope.mailing.template_options = {nonce: 1};
+    }
 
     const singleDesign = [
       {title: ts('Design'), vid: null, action: 'split'}
@@ -16,7 +20,7 @@
     $scope.getDesigns = function(mailing) {
       if (!mailing) return [];
       return crmMosaicoVariants.isSplit(mailing, 'body_html') ? abDesign : singleDesign;
-    }
+    };
     $scope.unsplitDesign = function(mailing, vid) {
       crmMosaicoVariants.remove(mailing, ['mosaicoTemplate', 'mosaicoMetadata', 'mosaicoContent', 'body_html'], vid);
     };
@@ -53,4 +57,4 @@
 
   });
 
-})(angular, CRM.$, CRM._);
+})(angular, CRM.$);

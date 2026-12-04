@@ -100,7 +100,7 @@ class Importer implements EntityImporter {
    * @param $entityData
    *
    * @return array
-   * @throws \API_Exception
+   * @throws \CRM_Core_Exception
    * @throws \Civi\API\Exception\UnauthorizedException
    */
   protected function checkEntityDataForExistence($entityData) {
@@ -224,7 +224,7 @@ class Importer implements EntityImporter {
    * @param $config_item_set
    * @param \CRM_Queue_TaskContext $ctx
    *
-   * @throws \API_Exception
+   * @throws \CRM_Core_Exception
    * @throws \Civi\API\Exception\NotImplementedException
    * @throws \Civi\ConfigItems\FileFormat\EntityImportDataException
    */
@@ -243,7 +243,7 @@ class Importer implements EntityImporter {
             $params = $this->getApiParams($group, $data, $configuration[$group][$data[$nameAttribute]]);
             try {
               civicrm_api4($entityName, $apiAction, $params);
-            } catch (\API_Exception $ex) {
+            } catch (\CRM_Core_Exception $ex) {
               \CRM_Core_Session::setStatus($ex->getMessage(), E::ts("Could not %1 '%2' %3", [1=>$apiAction, 2=>$data[$titleAttribute], 3=>$this->entityDefinition->getTitleSingle()]), 'error');
             }
           }

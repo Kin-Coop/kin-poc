@@ -149,7 +149,7 @@ abstract class EntityDefinition {
   /**
    * @return bool
    */
-  static function isAvailable() {
+  public function isAvailable() {
     return TRUE;
   }
 

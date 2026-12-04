@@ -96,7 +96,7 @@ class Importer implements EntityImporter {
    * @param $config_item_set
    * @param \CRM_Queue_TaskContext $ctx
    *
-   * @throws \API_Exception
+   * @throws \CRM_Core_Exception
    * @throws \Civi\API\Exception\NotImplementedException
    * @throws \Civi\ConfigItems\FileFormat\EntityImportDataException
    */
@@ -114,7 +114,7 @@ class Importer implements EntityImporter {
         $params['where'][] = ['id', '=', $custom_group_id];
         try {
           civicrm_api4('CustomGroup', 'update', $params);
-        } catch (\API_Exception $ex) {
+        } catch (\CRM_Core_Exception $ex) {
           \CRM_Core_Session::setStatus($ex->getMessage(), E::ts("Could not update custom group %1", [1=>$entityData[$customGroupName]['title']]), 'error');
         }
       } elseif ($toInclude) {
@@ -126,7 +126,7 @@ class Importer implements EntityImporter {
         try {
           $result = civicrm_api4('CustomGroup', 'create', $params);
           $custom_group_id = $result->first()['id'];
-        } catch (\API_Exception $ex) {
+        } catch (\CRM_Core_Exception $ex) {
           \CRM_Core_Session::setStatus($ex->getMessage(), E::ts("Could not add custom group %1", [1=>$entityData[$customGroupName]['title']]), 'error');
         }
       }
@@ -143,7 +143,7 @@ class Importer implements EntityImporter {
           $params['where'][] = ['id', '=', $entityData[$customGroupName]['fields'][$customFieldName]['id']];
           try {
             civicrm_api4('CustomField', 'update', $params);
-          } catch (\API_Exception $ex) {
+          } catch (\CRM_Core_Exception $ex) {
             \CRM_Core_Session::setStatus($ex->getMessage(), E::ts("Could not update custom field %1 in custom group %2", [1=>$entityData[$customGroupName]['values'][$customFieldName]['title'], 2=>$entityData[$customGroupName]['title']]), 'error');
           }
         } elseif ($custom_group_id && $toIncludeValue) {
@@ -157,7 +157,7 @@ class Importer implements EntityImporter {
           $params['values']['custom_group_id'] = $custom_group_id;
           try {
             civicrm_api4('CustomField', 'create', $params);
-          } catch (\API_Exception $ex) {
+          } catch (\CRM_Core_Exception $ex) {
             \CRM_Core_Session::setStatus($ex->getMessage(), E::ts("Could not add custom field %1 in custom group %2", [1=>$entityData[$customGroupName]['values'][$customFieldName]['title'], 2=>$entityData[$customGroupName]['title']]), 'error');
           }
         }
@@ -169,7 +169,7 @@ class Importer implements EntityImporter {
           $params['where'][] = ['id', '=', $entityData[$customGroupName]['existing_fields'][$customFieldName]['id']];
           try {
             civicrm_api4('CustomField', 'delete', $params);
-          } catch (\API_Exception $ex) {
+          } catch (\CRM_Core_Exception $ex) {
             \CRM_Core_Session::setStatus($ex->getMessage(), E::ts("Could not delete custom field %1 in custom group %2", [1=>$entityData[$customGroupName]['fields'][$customFieldName]['title'], 2=>$entityData[$customGroupName]['title']]), 'error');
           }
         }
@@ -179,7 +179,7 @@ class Importer implements EntityImporter {
       if ($toBeRemoved && isset($entityData[$customGroupName]['id'])) {
         try {
           civicrm_api4('CustomGroup', 'delete', ['where' => [['id', '=', $entityData[$customGroupName]['id']]]]);
-        } catch (\API_Exception $ex) {
+        } catch (\CRM_Core_Exception $ex) {
           \CRM_Core_Session::setStatus($ex->getMessage(), E::ts("Could not delete custom group %1", [1=>$entityData[$customGroupName]['title']]), 'error');
         }
       }
@@ -256,7 +256,7 @@ class Importer implements EntityImporter {
    * @param $entityData
    *
    * @return array
-   * @throws \API_Exception
+   * @throws \CRM_Core_Exception
    * @throws \Civi\API\Exception\UnauthorizedException
    */
   protected function checkIfCustomGroupsExists($entityData, $exportConfig) {
@@ -298,7 +298,7 @@ class Importer implements EntityImporter {
    * @param $option_group_name
    *
    * @return mixed
-   * @throws \API_Exception
+   * @throws \CRM_Core_Exception
    * @throws \Civi\API\Exception\UnauthorizedException
    */
   protected function optionGroupNameToId($option_group_name) {

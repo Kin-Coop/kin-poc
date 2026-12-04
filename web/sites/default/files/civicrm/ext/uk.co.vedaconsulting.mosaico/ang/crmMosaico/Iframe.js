@@ -1,4 +1,4 @@
-(function(angular, $, _) {
+(function(angular, $) {
 
   /**
    * The class CrmMosaicoIframe allows you to instantiate and manage a
@@ -24,16 +24,26 @@
         url: CRM.url('civicrm/mosaico/iframe', 'snippet=1'),
         dimensions: function resize() {
           var c = CRM.crmMosaico || {};
-          var top = 0, left = 0, width = $(window).width(), height = $(window).height();
-          if (c.topNav && $(c.topNav).length > 0) {
-            top = $(c.topNav).outerHeight() + $(c.topNav).position().top;
-            height -= top;
+          var top = 0, left = 0;
+          // Account for top navigation bars (e.g. CiviCRM menu, Joomla header, Drupal toolbar)
+          var topNavSelectors = [c.topNav, c.topNav2];
+          for (var i = 0; i < topNavSelectors.length; i++) {
+            var sel = topNavSelectors[i];
+            if (sel && $(sel).length > 0 && $(sel).is(':visible')) {
+              // The iframe is position:fixed, so what matters is the navbar's
+              // viewport-relative bottom; a fixed navbar's document offset grows
+              // with the scroll position.
+              var navBottom = $(sel)[0].getBoundingClientRect().bottom;
+              if (navBottom > top) top = navBottom;
+            }
           }
-          if (c.leftNav && $(c.leftNav).length > 0) {
-            left = $(c.leftNav).width();
-            width -= left;
+          // Account for left navigation sidebar (e.g. WordPress adminmenu, Joomla sidebar)
+          if (c.leftNav && $(c.leftNav).length > 0 && $(c.leftNav).is(':visible')) {
+            left = $(c.leftNav).outerWidth();
           }
-          return {position: 'fixed', left: left + 'px', top: top + 'px', width: width + 'px', height: height + 'px'};
+          // z-index layers the editor above Joomla 4/5 Atum's fixed sidebar
+          // (z-index 1010). Harmless on other CMSes, which don't overlap it. See #611.
+          return {position: 'fixed', left: left + 'px', top: top + 'px', width: 'calc(100% - ' + left + 'px)', height: 'calc(100% - ' + top + 'px)', 'z-index': 1020};
         }
       };
       angular.extend(cfg, options);
@@ -67,11 +77,33 @@
         if ($iframe) $iframe.css(cfg.dimensions());
       }
 
+      // Debounced resize for smooth sidebar transition handling
+      var resizeTimer = null;
+      function onResizeDelayed() {
+        onResize();
+        // Also recalculate after CSS transition completes (Joomla Atum: 300ms)
+        if (resizeTimer) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(onResize, 350);
+      }
+
       this.render = function render() {
+        var c = CRM.crmMosaico || {};
         $iframe = $('<iframe id="crm-mosaico" frameborder="0" class="ui-front">');
         $('body').append($iframe);
         onResize();
         $(window).on('resize', onResize);
+
+        // Watch for sidebar width changes (e.g. Joomla Atum collapse/expand).
+        // Observe class changes on the sidebar's parent, which typically
+        // controls the collapsed state via a CSS class.
+        if (c.leftNav && window.MutationObserver) {
+          var leftNavEl = $(c.leftNav)[0];
+          var observeTarget = leftNavEl ? leftNavEl.parentElement : null;
+          if (observeTarget) {
+            this._sidebarObserver = new MutationObserver(onResizeDelayed);
+            this._sidebarObserver.observe(observeTarget, {attributes: true, attributeFilter: ['class']});
+          }
+        }
 
         iframe = $iframe[0];
         iframe.setAttribute('src', cfg.url);
@@ -138,6 +170,11 @@
       this.destroy = function destroy() {
         this.hide();
         $(window).off('resize', onResize);
+        if (this._sidebarObserver) {
+          this._sidebarObserver.disconnect();
+          this._sidebarObserver = null;
+        }
+        if (resizeTimer) clearTimeout(resizeTimer);
         if ($iframe) $iframe.remove();
         iframe = $iframe = null;
         return this;
@@ -183,4 +220,4 @@
   });
 
 
-})(angular, CRM.$, CRM._);
+})(angular, CRM.$);

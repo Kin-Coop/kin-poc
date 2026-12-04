@@ -1,7 +1,6 @@
 <?php
 
 use CRM_Gdpr_ExtensionUtil as E;
-require_once 'CRM/Core/Form.php';
 
 /**
  * Form controller class
@@ -10,7 +9,7 @@ require_once 'CRM/Core/Form.php';
  */
 class CRM_Gdpr_Form_Settings extends CRM_Core_Form {
 
-  function preProcess() {
+  public function preProcess() {
     //check all custom datas are being installed properly
     CRM_Core_Resources::singleton()->addStyleFile('uk.co.vedaconsulting.gdpr', 'css/gdpr.css');
     $status = CRM_Gdpr_Utils::checkIntallationIssues();
@@ -19,13 +18,13 @@ class CRM_Gdpr_Form_Settings extends CRM_Core_Form {
     parent::preProcess();
   }
 
-  function buildQuickForm() {
+  public function buildQuickForm() {
     CRM_Utils_System::setTitle(E::ts('GDPR - Settings'));
 
     $this->addEntityRef('data_officer', E::ts('Point of Contact'), [
-        'create' => TRUE,
-        'api' => ['extra' => ['email']],
-      ], TRUE);
+      'create' => TRUE,
+      'api' => ['extra' => ['email']],
+    ], TRUE);
 
     // Get all activity types
     $actTypes = CRM_Gdpr_Utils::getAllActivityTypes();
@@ -35,9 +34,10 @@ class CRM_Gdpr_Form_Settings extends CRM_Core_Form {
       'select',
       'activity_type',
       E::ts('Activity Types'),
-      ['' => E::ts('- select -')] + $actTypes, // list of options
+      // list of options
+      ['' => E::ts('- select -')] + $actTypes,
       TRUE,
-      ['class' => 'crm-select2 huge', 'multiple' => 'multiple',]
+      ['class' => 'crm-select2 huge', 'multiple' => 'multiple']
     );
 
     //Track Exports
@@ -54,9 +54,10 @@ class CRM_Gdpr_Form_Settings extends CRM_Core_Form {
       'select',
       'export_activity_status',
       E::ts('Export activity status'),
-      ['' => E::ts('- select -')] + $actStatuses, // list of options
+      // list of options
+      ['' => E::ts('- select -')] + $actStatuses,
       FALSE,
-      ['class' => 'crm-select2' ]
+      ['class' => 'crm-select2']
     );
 
     // Get all contact types
@@ -65,9 +66,10 @@ class CRM_Gdpr_Form_Settings extends CRM_Core_Form {
       'select',
       'contact_type',
       E::ts('Contact Types'),
-      ['' => E::ts('- select -')] + $contactTypes, // list of options
+      // list of options
+      ['' => E::ts('- select -')] + $contactTypes,
       TRUE,
-      ['class' => 'crm-select2 huge', 'multiple' => 'multiple',]
+      ['class' => 'crm-select2 huge', 'multiple' => 'multiple']
     );
 
     // Forget me action
@@ -79,9 +81,10 @@ class CRM_Gdpr_Form_Settings extends CRM_Core_Form {
       'select',
       'forgetme_activity_type',
       E::ts('Delete Activities of Types'),
-      ['' => E::ts('- select -')] + $actTypes, // list of options
+      // list of options
+      ['' => E::ts('- select -')] + $actTypes,
       FALSE,
-      ['class' => 'crm-select2 huge', 'multiple' => 'multiple',]
+      ['class' => 'crm-select2 huge', 'multiple' => 'multiple']
     );
 
     $customGroups = CRM_Gdpr_Utils::getCustomGroups();
@@ -91,7 +94,7 @@ class CRM_Gdpr_Form_Settings extends CRM_Core_Form {
       E::ts('Custom groups'),
       ['' => E::ts('- select -')] + $customGroups,
       FALSE,
-      ['class' => 'crm-select2 huge', 'multiple' => 'multiple',]
+      ['class' => 'crm-select2 huge', 'multiple' => 'multiple']
     );
 
     //Email to Point of Contact/DPO when someone access forget me.
@@ -118,7 +121,8 @@ class CRM_Gdpr_Form_Settings extends CRM_Core_Form {
       'select',
       'sla_period',
       E::ts('Acceptance period (months)'),
-      ['' => E::ts('- select -')] + $slaPeriodOptions, // list of options
+      // list of options
+      ['' => E::ts('- select -')] + $slaPeriodOptions,
       TRUE,
       ['class' => 'crm-select2']
     );
@@ -193,7 +197,7 @@ class CRM_Gdpr_Form_Settings extends CRM_Core_Form {
         'customPre' => E::ts('Top profile'),
         'customPost' => E::ts('Bottom profile'),
         'formTop' => E::ts('Top of form'),
-        'formBottom' => E::ts('Bottom of form')
+        'formBottom' => E::ts('Bottom of form'),
       ]
     );
     $this->add(
@@ -314,7 +318,7 @@ class CRM_Gdpr_Form_Settings extends CRM_Core_Form {
     parent::buildQuickForm();
   }
 
-  function postProcess() {
+  public function postProcess() {
     $values = $this->exportValues();
 
     $settings = [];
@@ -359,7 +363,8 @@ class CRM_Gdpr_Form_Settings extends CRM_Core_Form {
       $uploadFile = $this->saveTCFile($elem);
       if ($uploadFile) {
         $settings[$setting] = $uploadFile;
-      } else {
+      }
+      else {
         $settings[$setting] = !empty($values[$setting]) ? $values[$setting] : NULL;
       }
     }
@@ -375,12 +380,12 @@ class CRM_Gdpr_Form_Settings extends CRM_Core_Form {
     // Save the settings
     CRM_Gdpr_Utils::setItem($settingsStr, CRM_Gdpr_Constants::GDPR_SETTING_GROUP, CRM_Gdpr_Constants::GDPR_SETTING_NAME);
     $trackExports = NULL;
-    if(isset($values['track_exports'])){
+    if (isset($values['track_exports'])) {
       $trackExports = $values['track_exports'];
     }
-    CRM_Gdpr_Utils::setItem($trackExports, CRM_Gdpr_Constants::GDPR_SETTING_GROUP,'track_exports');
-    CRM_Gdpr_Utils::setItem($values['single_export_activity'] ?? NULL, CRM_Gdpr_Constants::GDPR_SETTING_GROUP,'single_export_activity');
-    CRM_Gdpr_Utils::setItem($values['export_activity_status'] ?? NULL, CRM_Gdpr_Constants::GDPR_SETTING_GROUP,'export_activity_status');
+    CRM_Gdpr_Utils::setItem($trackExports, CRM_Gdpr_Constants::GDPR_SETTING_GROUP, 'track_exports');
+    CRM_Gdpr_Utils::setItem($values['single_export_activity'] ?? NULL, CRM_Gdpr_Constants::GDPR_SETTING_GROUP, 'single_export_activity');
+    CRM_Gdpr_Utils::setItem($values['export_activity_status'] ?? NULL, CRM_Gdpr_Constants::GDPR_SETTING_GROUP, 'export_activity_status');
 
     $message = "GDPR settings saved.";
     $url = CRM_Utils_System::url('civicrm/gdpr/dashboard', 'reset=1');
@@ -395,8 +400,8 @@ class CRM_Gdpr_Form_Settings extends CRM_Core_Form {
 
   /**
    * Save an uploaded Terms and Conditions file.
-   *  @return string
-   *    Path of the saved file.
+   * @return string
+   *   Path of the saved file.
    */
   private function saveTCFile($element_name) {
     if (empty($this->_elementIndex[$element_name])) {
@@ -449,4 +454,5 @@ class CRM_Gdpr_Form_Settings extends CRM_Core_Form {
       return $url;
     }
   }
+
 }

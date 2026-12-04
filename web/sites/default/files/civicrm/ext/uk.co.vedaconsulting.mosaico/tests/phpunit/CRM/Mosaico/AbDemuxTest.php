@@ -49,7 +49,7 @@ class CRM_Mosaico_AbDemuxTest extends CRM_Mosaico_TestCase implements \Civi\Test
   }
 
   public function getVariantExamples(): array {
-    $cases = array();
+    $cases = [];
 
     // array($field, $inputValue, $expectRegex).
 
@@ -138,12 +138,12 @@ class CRM_Mosaico_AbDemuxTest extends CRM_Mosaico_TestCase implements \Civi\Test
    */
   public function groupPctProvider() {
     // array(int $totalSize, int $groupPct, int $expectedCountA, $expectedCountB, $expectedCountC)
-    $cases = array();
-    $cases[] = array(1, 10, 1, 0, 0);
-    $cases[] = array(2, 10, 1, 1, 0);
-    $cases[] = array(3, 10, 1, 1, 1);
-    $cases[] = array(50, 10, 5, 5, 40);
-    $cases[] = array(50, 20, 10, 10, 30);
+    $cases = [];
+    $cases[] = [1, 10, 1, 0, 0];
+    $cases[] = [2, 10, 1, 1, 0];
+    $cases[] = [3, 10, 1, 1, 1];
+    $cases[] = [50, 10, 5, 5, 40];
+    $cases[] = [50, 20, 10, 10, 30];
     return $cases;
   }
 

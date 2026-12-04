@@ -55,4 +55,5 @@ trait CRM_Gdpr_Form_GroupTreeTrait {
       return [$this, $groupTree];
     }
   }
+
 }

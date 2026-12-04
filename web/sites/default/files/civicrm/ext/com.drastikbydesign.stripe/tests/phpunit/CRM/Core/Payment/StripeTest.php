@@ -32,7 +32,7 @@
  *
  * @group headless
  */
-require_once(__DIR__ . '/../../Stripe/TestBase.php');
+require_once __DIR__ . '/../../Stripe/TestBase.php';
 
 class CRM_Core_Payment_StripeTest extends CRM_Stripe_TestBase {
 
@@ -256,7 +256,7 @@ class CRM_Core_Payment_StripeTest extends CRM_Stripe_TestBase {
     $mockPaymentMethod = $this->createMock('Stripe\\PaymentMethod');
     $mockPaymentMethod->method('__get')
       ->will($this->returnValueMap([
-        [ 'id', 'pm_mock']
+        ['id', 'pm_mock'],
       ]));
     $stripeClient->paymentMethods = $this->createMock('Stripe\\Service\\PaymentMethodService');
     $stripeClient->paymentMethods
@@ -316,10 +316,10 @@ class CRM_Core_Payment_StripeTest extends CRM_Stripe_TestBase {
 
     $mockPlan = $this->createMock('Stripe\\Plan');
     $mockPlan
-    ->method('__get')
-    ->will($this->returnValueMap([
-      ['id', 'every-1-month-' . ($this->total * 100) . '-usd']
-    ]));
+      ->method('__get')
+      ->will($this->returnValueMap([
+      ['id', 'every-1-month-' . ($this->total * 100) . '-usd'],
+      ]));
 
     $stripeClient->plans = $this->createMock('Stripe\\Service\\PlanService');
 
@@ -330,8 +330,9 @@ class CRM_Core_Payment_StripeTest extends CRM_Stripe_TestBase {
     else {
       // For testing what happens when the plan does not exist.
       $planNotFoundException = \Stripe\Exception\InvalidRequestException::factory(
-          'mock message unused untested'); // , null, null, null, null,
-          // 'resource_missing');
+      // , null, null, null, null,
+          'mock message unused untested');
+      // 'resource_missing');
       $planNotFoundException->setStripeCode('resource_missing');
       $stripeClient->plans->method('retrieve')->willThrowException($planNotFoundException);
       $stripeClient->plans->method('create')->willReturn($mockPlan);
@@ -341,7 +342,7 @@ class CRM_Core_Payment_StripeTest extends CRM_Stripe_TestBase {
       // we cannot mock static methods. Bad bad.
       // $stripeClient->products = $this->createMock(\Stripe\Product::class);
       // $stripeClient->products->method('create')->willReturn((object) ['id' => 'mock_product_id']);
-//      $stripeClient->products = new mockProducts();
+      //      $stripeClient->products = new mockProducts();
     }
 
     // Need a mock intent with id and status
@@ -363,7 +364,7 @@ class CRM_Core_Payment_StripeTest extends CRM_Stripe_TestBase {
       'currency' => 'usd',
       'status' => 'succeeded',
       'balance_transaction' => 'txn_mock',
-      'invoice' => 'in_mock'
+      'invoice' => 'in_mock',
     ]);
     $stripeClient->charges = $this->createMock('Stripe\\Service\\ChargeService');
     $stripeClient->charges
@@ -374,7 +375,7 @@ class CRM_Core_Payment_StripeTest extends CRM_Stripe_TestBase {
     $mockPaymentIntent = \Stripe\PaymentIntent::constructFrom([
       'id' => 'pi_mock',
       'status' => 'succeeded',
-      'latest_charge' => 'ch_mock'
+      'latest_charge' => 'ch_mock',
     ]);
     $stripeClient->paymentIntents = $this->createMock('Stripe\\Service\\PaymentIntentService');
     $stripeClient->paymentIntents
@@ -396,7 +397,7 @@ class CRM_Core_Payment_StripeTest extends CRM_Stripe_TestBase {
     $mockSubscription = \Stripe\Subscription::constructFrom([
       'id' => 'sub_mock',
       'object' => 'subscription',
-      'current_period_end' => time()+60*60*24,
+      'current_period_end' => time() + 60 * 60 * 24,
       'pending_setup_intent' => '',
       'latest_invoice' => [
         'id' => 'in_mock',
@@ -429,8 +430,9 @@ class CRM_Core_Payment_StripeTest extends CRM_Stripe_TestBase {
     //$stripeClient->paymentIntents ->method('update') ->willReturn();
 
     $mockInvoice = \Stripe\Invoice::constructFrom([
-      'amount_due' => $this->total*100,
-      'charge_id' => 'ch_mock', //xxx
+      'amount_due' => $this->total * 100,
+    //xxx
+      'charge_id' => 'ch_mock',
       'created' => time(),
       'currency' => 'usd',
       'customer' => 'cus_mock',
@@ -473,6 +475,7 @@ class CRM_Core_Payment_StripeTest extends CRM_Stripe_TestBase {
     $this->contributionRecurID = $contributionRecur['id'];
     $this->contributionID = $contributionRecur['values']['0']['api.contribution.create']['id'];
   }
+
 }
 
 /**
@@ -480,8 +483,9 @@ class CRM_Core_Payment_StripeTest extends CRM_Stripe_TestBase {
  * code includes static methods which are untestable.
  */
 class mockProducts {
+
   public static function create() {
     return (object) ['id' => 'mock_product_id'];
   }
-}
 
+}

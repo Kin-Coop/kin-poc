@@ -1,4 +1,4 @@
-(function(angular, $, _) {
+(function(angular, $) {
   angular.module('crmMosaico').directive('crmMosaicoBlockDesign', function($q, crmUiHelp, dialogService, crmMosaicoTemplates, crmStatus, CrmMosaicoIframe, $timeout) {
 
     return {
@@ -25,7 +25,9 @@
 
         function _object(prop) {
           const mailing = scope.mailing;
-          mailing.template_options = mailing.template_options || {};
+          if (!mailing.template_options || typeof mailing.template_options !== 'object' || Array.isArray(mailing.template_options)) {
+            mailing.template_options = {nonce: 1};
+          }
 
           if (scope.variantId !== null) return mailing.template_options.variants[scope.variantId];
           return prop.match(/^mosaico/) ? mailing.template_options : mailing;
@@ -61,10 +63,8 @@
             if (!mailing || !getProp('mosaicoTemplate')) {
               return null;
             }
-            var matches = _.where($scope.mosaicoCtrl.templates, {
-              id: getProp('mosaicoTemplate')
-            });
-            return matches.length > 0 ? matches[0] : null;
+            const id = getProp('mosaicoTemplate');
+            return $scope.mosaicoCtrl.templates.find((template) => template.id === id) || null;
           },
           // Reset all Mosaico data in a "mailing'.
           reset: function() {
@@ -73,6 +73,9 @@
             deleteProp('mosaicoTemplate');
             deleteProp('mosaicoMetadata');
             deleteProp('mosaicoContent');
+            if (scope.variantId === null && Object.keys(scope.mailing.template_options).length === 0) {
+              scope.mailing.template_options.nonce = 1;
+            }
             setProp('body_html', '');
           },
           // Edit a mailing in Mosaico.
@@ -130,9 +133,10 @@
 
         crmMosaicoTemplates.whenLoaded().then(function(){
           $scope.mosaicoCtrl.templates = crmMosaicoTemplates.getAll();
-          $scope.mosaicoCtrl.categoryFilters = _.transform(crmMosaicoTemplates.getCategories(), function(filters, category) {
-            filters.push({id: filters.length, text: category.label, filter: {category_id: category.value}});
-          }, [{id: 0, text: ts('Base Template'), filter: {isBase: true}}]);
+          $scope.mosaicoCtrl.categoryFilters = [
+            {id: 0, text: ts('Base Template'), filter: {isBase: true}},
+            ...crmMosaicoTemplates.getCategories().map((category, i) => ({id: i + 1, text: category.label, filter: {category_id: category.value}})),
+          ];
         });
 
         $scope.$on("$destroy", function() {
@@ -149,4 +153,4 @@
       }
     };
   });
-})(angular, CRM.$, CRM._);
+})(angular, CRM.$);

@@ -20,14 +20,14 @@
     <url desc="Main Extension Page">https://civicrm.org/extensions/email-template-builder</url>
     <url desc="Documentation">https://docs.civicrm.org/mosaico/en/latest</url>
     <url desc="Release Notes">https://docs.civicrm.org/mosaico/en/latest/releasenotes/</url>
-    <url desc="Support">https://github.com/veda-consulting-company/uk.co.vedaconsulting.mosaico/issues</url>
+    <url desc="Support">https://lab.civicrm.org/extensions/mosaico/-/work_items</url>
     <url desc="Licensing">http://www.gnu.org/licenses/agpl-3.0.html</url>
   </urls>
-  <releaseDate>2026-03-19</releaseDate>
-  <version>3.12.1773937815</version>
+  <releaseDate>2026-12-02</releaseDate>
+  <version>3.15.0</version>
   <develStage>stable</develStage>
   <compatibility>
-    <ver>6.9</ver>
+    <ver>6.16</ver>
   </compatibility>
   <smarty_compatibility>
     <ver>5</ver>
@@ -38,7 +38,6 @@
     <ver>8.3</ver>
     <ver>8.4</ver>
   </php_compatibility>
-  <comments>To help contribute please contact us on support@vedaconsulting.co.uk or initiate a conversation / issue on github.</comments>
   <civix>
     <namespace>CRM/Mosaico</namespace>
     <format>25.10.2</format>

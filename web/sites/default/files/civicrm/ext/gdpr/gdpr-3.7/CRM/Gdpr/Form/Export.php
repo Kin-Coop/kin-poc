@@ -38,14 +38,14 @@ class CRM_Gdpr_Form_Export extends CRM_Core_Form {
   public function buildQuickForm() {
 
     if (!$this->_contactID) {
-      CRM_Core_Error::fatal(E::ts("Something went wrong. Please contact Admin."));
+      throw new CRM_Core_Exception(E::ts("Something went wrong. Please contact Admin."));
     }
 
     //Using API to update contact
     $contact = CRM_Gdpr_Utils::CiviCRMAPIWrapper('Contact', 'getsingle', ['id' => $this->_contactID]);
     $this->_contactName = $contact['display_name'];
 
-    CRM_Utils_System::setTitle(E::ts('Export Data - ').$this->_contactName);
+    CRM_Utils_System::setTitle(E::ts('Export Data - %1', [1 => $this->_contactName]));
 
     $entities = self::getDataExportEntities();
 
@@ -113,7 +113,7 @@ class CRM_Gdpr_Form_Export extends CRM_Core_Form {
   public function postProcess() {
 
     if (!$this->_contactID) {
-      CRM_Core_Error::fatal(E::ts("Something went wrong. Please contact Admin."));
+      throw new CRM_Core_Exception(E::ts("Something went wrong. Please contact Admin."));
     }
 
     $entities = self::getDataExportEntities();
@@ -133,7 +133,7 @@ class CRM_Gdpr_Form_Export extends CRM_Core_Form {
 
       // get exportable fields for core entity
       if (isset($entities[$entity]['bao']) && method_exists($entities[$entity]['bao'], $entities[$entity]['method'])) {
-        $exportableFields = call_user_func($entities[$entity]['bao'].'::'.$entities[$entity]['method']);
+        $exportableFields = call_user_func($entities[$entity]['bao'] . '::' . $entities[$entity]['method']);
       }
 
       // get exportable fields for custom group
@@ -207,7 +207,8 @@ class CRM_Gdpr_Form_Export extends CRM_Core_Form {
       if (isset($entities[$entity]['is_custom_group']) && isset($entities[$entity]['custom_group_id'])) {
         $customDataColumns = array_filter($customDataColumns);
         $entityData = self::getCustomDataForEntity($entities[$entity], $this->_contactID, $entityFields, $customDataColumns);
-      } else { // Get Core Data via API
+      }
+      else {
         // Get data for the entity via API
         $entityParams = [
           'sequential' => 1,
@@ -274,7 +275,8 @@ class CRM_Gdpr_Form_Export extends CRM_Core_Form {
           if ($row_value['contact_id_a'] == $this->_contactID) {
             $row_value['contact_id_a'] = $this->_contactName;
             $row_value['contact_id_b'] = $row_value['display_name'];
-          } else {
+          }
+          else {
             $row_value['contact_id_a'] = $row_value['display_name'];
             $row_value['contact_id_b'] = $this->_contactName;
           }
@@ -308,17 +310,19 @@ class CRM_Gdpr_Form_Export extends CRM_Core_Form {
                 }
               }
               $exportRow[$entity_field_key] = @implode(CRM_Core_DAO::VALUE_SEPARATOR, $multivalue_data);
-            } else if (isset($options[$entity_field_value])){
+            }
+            elseif (isset($options[$entity_field_value])) {
               // Single value select/checkbox/radio, etc
               //$exportRow[$entity_field_key] = $options[$entity_field_value];
               if ($values['export_format'] == 1) {
-                $exportRow[$entity_field_key] = '"'.$options[$entity_field_value].'"';
+                $exportRow[$entity_field_key] = '"' . $options[$entity_field_value] . '"';
               }
               else {
                 $exportRow[$entity_field_key] = $options[$entity_field_value];
               }
             }
-          } else {
+          }
+          else {
             // This is text field or similar
             // FIXME: If this is array, convert it into string
             if (is_array($entity_field_value)) {
@@ -329,7 +333,7 @@ class CRM_Gdpr_Form_Export extends CRM_Core_Form {
             // Enclose text string in quotes if CSV
             // as data with comma will break CSV format
             if ($values['export_format'] == 1) {
-              $exportRow[$entity_field_key] = '"'.$entity_field_value.'"';
+              $exportRow[$entity_field_key] = '"' . $entity_field_value . '"';
             }
             else {
               $exportRow[$entity_field_key] = $entity_field_value;
@@ -354,7 +358,7 @@ class CRM_Gdpr_Form_Export extends CRM_Core_Form {
 
     // Show message, if no data to print
     if (empty($exportData)) {
-      $url = CRM_Utils_System::url('civicrm/gdpr/export', 'reset=1&cid='.$this->_contactID);
+      $url = CRM_Utils_System::url('civicrm/gdpr/export', 'reset=1&cid=' . $this->_contactID);
       CRM_Core_Session::setStatus(E::ts('No data available to export.'), E::ts('Export Data'), 'warning');
       CRM_Utils_System::redirect($url);
       CRM_Utils_System::civiExit();
@@ -364,17 +368,17 @@ class CRM_Gdpr_Form_Export extends CRM_Core_Form {
     //print_r ($exportData);exit;
     $contactName = CRM_Utils_String::munge($this->_contactName, '_', 64);
     switch ($values['export_format']) {
-      case 1: // CSV
+      // CSV
+      case 1:
         self::export2csv($exportData, $contactName);
         break;
 
-      case 2: // PDF
+      // PDF
+      case 2:
       default:
         self::export2pdf($exportData, $contactName, $pdfColumn);
         break;
     }
-
-    return;
   }
 
   /**
@@ -402,7 +406,7 @@ class CRM_Gdpr_Form_Export extends CRM_Core_Form {
    *
    * Make CSV file content and return as string.
    *
-   * @param array $rows
+   * @param array $data
    *
    * @return string
    */
@@ -423,7 +427,9 @@ class CRM_Gdpr_Form_Export extends CRM_Core_Form {
 
   /**
    * Export to CSV
-   * @param $rows
+   *
+   * @param array $rows
+   * @param string $name
    */
   private function export2csv(&$rows, $name) {
     //Mark as a CSV file.
@@ -438,7 +444,10 @@ class CRM_Gdpr_Form_Export extends CRM_Core_Form {
 
   /**
    * Export to PDF
-   * @param $rows
+   *
+   * @param array $data
+   * @param string $name
+   * @param array $pdfColumn
    */
   private function export2pdf(&$data, $name, $pdfColumn) {
 
@@ -560,7 +569,7 @@ class CRM_Gdpr_Form_Export extends CRM_Core_Form {
     }
 
     // Check if GA extension is installed
-    if(CRM_Extension_System::singleton()->getMapper()->isActiveModule('civigiftaid')) {
+    if (CRM_Extension_System::singleton()->getMapper()->isActiveModule('civigiftaid')) {
       // Get custom group id
       $CGResult = civicrm_api3('CustomGroup', 'getsingle', [
         'sequential' => 1,
@@ -607,7 +616,7 @@ class CRM_Gdpr_Form_Export extends CRM_Core_Form {
     foreach ($result['values'] as $key => $value) {
       $field = [
         'custom_field_id' => $value['id'],
-        'name' => 'custom_'.$value['id'],
+        'name' => 'custom_' . $value['id'],
         'column_name' => $value['column_name'],
         'title' => $value['label'],
       ];
@@ -625,11 +634,11 @@ class CRM_Gdpr_Form_Export extends CRM_Core_Form {
    * Using SQL to get custom data
    * as API does not return multi-row custom daya
    *
-   * @return array
+   * @return array|null
    */
   public static function getCustomDataForEntity($entity, $entityId, $entityFields, $columns) {
     if (empty($entity) || empty($entityId)) {
-      return;
+      return NULL;
     }
 
     $selectColumns = implode(',', array_values($columns));
@@ -638,10 +647,10 @@ class CRM_Gdpr_Form_Export extends CRM_Core_Form {
     // as multi-row custom data are not returned via API
     $tableName = $entity['table_name'];
     $sql = "SELECT {$selectColumns} FROM {$tableName} WHERE entity_id = %1";
-    $params = array(1 => array($entityId, 'Integer'));
+    $params = [1 => [$entityId, 'Integer']];
     $dao = CRM_Core_DAO::executeQuery($sql, $params);
     $customData = [];
-    while($dao->fetch()) {
+    while ($dao->fetch()) {
       $customRow = [];
       foreach ($columns as $key => $value) {
         $customRow[$key] = $dao->{$value};
@@ -649,23 +658,24 @@ class CRM_Gdpr_Form_Export extends CRM_Core_Form {
       $customData[] = $customRow;
     }
 
-    return['values' => $customData];
+    return ['values' => $customData];
   }
 
   /**
    * GDPR data for export
    * We will process this separately as GDPR data needs to be computed
    *
-   * @return array
+   * @return array|null
    */
   public static function getGDPRData($contactId, $exportFormat, &$exportData, &$pdfColumn) {
     if (empty($contactId)) {
-      return;
+      return NULL;
     }
 
     if ($exportFormat == 2) {
       $pdfColumn['gdpr'] = ['title' => 'Subject', 'details' => 'Status', 'date' => 'Date'];
-    } else {
+    }
+    else {
       $exportData['gdpr'][] = ['GDPR'];
       $exportData['gdpr'][] = ['title' => 'Subject', 'details' => 'Status', 'date' => 'Date'];
     }
@@ -706,4 +716,5 @@ class CRM_Gdpr_Form_Export extends CRM_Core_Form {
 
     return $extraFieldsMapping;
   }
+
 }

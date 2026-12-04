@@ -184,37 +184,32 @@ class CRM_Civiconfig_Form_Import extends CRM_Core_Form {
     ];
 
     $factory = civiconfig_get_entity_factory();
-    if(empty($this->configItemSet)){
-      foreach ($factory->getEntityListForConfigItemSet($this->configItemSet) as $entityName) {
-        $entityClass = $factory->getEntityDefinition($entityName);
-        if (!$entityClass->getImporterClass() || !$entityClass->getImporterClass()
-            ->getImportConfigurationForm()) {
-          continue;
-        }
-        if (empty($this->configItemSet) || !$entityClass->getImporterClass()
-            ->entityImportDataExists($this->configItemSet)) {
-          continue;
-        }
-        $entityImportForm = $entityClass->getImporterClass()
-          ->getImportConfigurationForm();
-        if ($entityImportForm instanceof Tab) {
-          $entityConfiguration = [];
-          if (isset($this->configItemSet['configuration']) && isset($this->configItemSet['configuration'][$entityName])) {
-            $entityConfiguration = $this->configItemSet['configuration'][$entityName];
-          }
-          $tabs = $entityImportForm->getTabs($tabs, $entityConfiguration, $this->configItemSet, $reset);
-        }
+    foreach($factory->getEntityListForConfigItemSet($this->configItemSet) as $entityName) {
+      $entityClass = $factory->getEntityDefinition($entityName);
+      if (!$entityClass->getImporterClass() || !$entityClass->getImporterClass()->getImportConfigurationForm()) {
+        continue;
       }
-      foreach ($factory->getDecorators() as $decorator) {
-        $decoratorName = $decorator->getName();
-        $decoratorImportForm = $decorator->getImportConfigurationForm();
-        if ($decoratorImportForm && $decoratorImportForm instanceof Tab) {
-          $decoratorConfiguration = [];
-          if (isset($this->configItemSet['configuration']) && isset($this->configItemSet['configuration'][$decoratorName])) {
-            $decoratorConfiguration = $this->configItemSet['configuration'][$decoratorName];
-          }
-          $tabs = $decoratorImportForm->getTabs($tabs, $decoratorConfiguration, $this->configItemSet, $reset);
+      if (empty($this->configItemSet) || !$entityClass->getImporterClass()->entityImportDataExists($this->configItemSet)) {
+        continue;
+      }
+      $entityImportForm = $entityClass->getImporterClass()->getImportConfigurationForm();
+      if ($entityImportForm instanceof Tab) {
+        $entityConfiguration = [];
+        if (isset($this->configItemSet['configuration']) && isset($this->configItemSet['configuration'][$entityName])) {
+          $entityConfiguration = $this->configItemSet['configuration'][$entityName];
         }
+        $tabs = $entityImportForm->getTabs($tabs, $entityConfiguration, $this->configItemSet, $reset);
+      }
+    }
+    foreach($factory->getDecorators() as $decorator) {
+      $decoratorName = $decorator->getName();
+      $decoratorImportForm = $decorator->getImportConfigurationForm();
+      if ($decoratorImportForm && $decoratorImportForm instanceof Tab) {
+        $decoratorConfiguration = [];
+        if (isset($this->configItemSet['configuration']) && isset($this->configItemSet['configuration'][$decoratorName])) {
+          $decoratorConfiguration = $this->configItemSet['configuration'][$decoratorName];
+        }
+        $tabs = $decoratorImportForm->getTabs($tabs, $decoratorConfiguration, $this->configItemSet, $reset);
       }
     }
     if ($this->getCurrentTabName()) {
@@ -245,7 +240,7 @@ class CRM_Civiconfig_Form_Import extends CRM_Core_Form {
 
   /**
    * Load the config item set.
-   * @throws \API_Exception
+   * @throws \CRM_Core_Exception
    * @throws \CRM_Civiconfig_EntityException
    * @throws \Civi\API\Exception\UnauthorizedException
    */

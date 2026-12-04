@@ -1,0 +1,848 @@
+/* Main container padding: reduce on width, add to the bottom */
+html.crm-standalone {
+  --crm-page-padding: 1px 1.25vw 2rem;
+  /* the 800px width only applies to desktop and was a previous River behaviour */
+  /* only apply to Standalone since Drupal/WP usually have their own paddings */
+  --crm-f-form-width: 800px;
+}
+
+/* Drupal10 with Claro theme on the backend: remove the huge padding around the main block content */
+/* This overrides the variable set by Riverlea in _cms.css, which overrides our var in :root below */
+#block-claro-content {
+  --crm-page-padding: 1px 1.25vw 2rem;
+}
+body.page-civicrm > .page-wrapper > main > header > .layout-container {
+  /* match the above padding, with a very specific selector to avoid breaking other things */
+  margin-left: 1.25vw;
+}
+
+/* Note to devs: if you define new variables, please prefix them with --theisland-crm-[...] */
+
+:root {
+  /* Reduce the padding around the main container (standalone) */
+  --crm-page-padding: 1px 1.25vw 2rem;
+  /* Links */
+  --crm-link-color: #005c99;
+  /* Buttons */
+  --crm-primary-color: #0071bd;
+  --crm-primary-text-color: white;
+  /* avoid red delete buttons, they are not a CTA */
+  --crm-dropdown-danger-bg-color: inherit;
+  /* This is the background color for actions dropdown menus, but also for the Contact actions buttons, which we will override later below */
+  --crm-secondary-color: #4d4d69;
+  --crm-btn-padding-block: 0.75rem;
+  --crm-btn-icon-spacing: 0.5rem;
+  --crm-btn-icon-padding: 0.5rem;
+  --crm-btn-padding-inline: 1rem;
+  /* space between buttons */
+  --crm-btn-margin: 0.5rem;
+  /* Toggles */
+  --crm-input-toggle-height: 1.25rem;
+  --crm-input-toggle-enabled-bg: #0071bd;
+  /* Forms */
+  --crm-form-block-bg-color: white;
+  --crm-input-label-weight: normal;
+  /* Main colours and background */
+  --crm-page-bg-color: #f8f8f8;
+  --crm-text-dark-color: #000;
+  /* Tabs */
+  --crm-tabs-padding: 10px 10px 0 10px;
+  --crm-tabs-bg-color: #e8eef0;
+  --crm-tabs-border: none;
+  --crm-tab-active-border: 1px solid #d3dee2;
+  --crm-tab-padding: 10px 20px;
+  --crm-tab-bg-color: inherit;
+  --crm-tab-bg-active: #fff;
+  --crm-tab-hover-bg-color: #f3f6f7;
+  /* Vertical contact tabs, h/t Thames */
+  --crm-contact-direction: grid;
+  --crm-contact-side-tabs-width: 220px;
+  --crm-contact-tabs-flow: column;
+  /* Headers */
+  /* we avoid left-right padding for h3 headers so that blocks align vertically */
+  --crm-heading-padding: var(--crm-l-small-1) 0;
+  /* View Contact (increase a bit) */
+  --crm-contact-header-size: 1.5rem;
+  /* Contact blocks */
+  /* Grey-ish, and 7:1 contrast for AAA accessibility */
+  --crm-contact-label-color: #595959;
+  --crm-contact-label-bg-color: white;
+  --crm-container-bg-color: white;
+  /* Tables */
+  --crm-table-row-border: none;
+  --crm-table-outside-border: none;
+  --crm-table-row-border: 1px solid #D3D7DE;
+  --crm-table-header-border-bottom: 2px solid #D3D7DE;
+  /* Blocks */
+  --crm-form-block-padding: 1rem;
+  --crm-form-block-box-shadow: 0 3px 18px 0 rgba(48,40,40,.25);
+  /* Dashboard dashlets */
+  --crm-dashlet-padding: 0;
+  --crm-dashlet-content-padding: 0.5rem;
+  --crm-dashlet-header-color: #fff;
+  /* Accordions */
+  --crm-accordion-header-bg-color: #f3f6f7;
+  --crm-accordion-header-color: #464354;
+  --crm-accordion-header-bg-active-color: #f3f6f7;
+  --crm-accordion-header-padding: 0.5rem 0.75rem;
+  --crm-accordion-active-color: #cfe2ff;
+  --crm-accordion-border-color: #dee2e6;
+  --crm-accordion-active-bg-color: #cfe2ff;
+  --crm-accordion-icon: '\f107';
+  --crm-accordion-transform: rotate(0deg);
+  --crm-accordion-transform-before: rotate(-90deg);
+  /* Dialog popups */
+  --crm-dialog-body-bg-color: #fff;
+  --crm-dialog-inner-shadow: none;
+  /* Alerts */
+  --crm-alert-success-bg-color: #fbf0e2;
+  --crm-alert-success-text-color: #111;
+  --crm-alert-margin: 0;
+  --crm-alert-padding: 16px 20px;
+  --crm-alert-margin: 0 0 1rem;
+  --theisland-crm-alert-notyou-color: var(--crm-alert-success-text-color);
+  --theisland-crm-alert-notyou-bg-color: #f9a825;
+  /* Frontend Forms (based from Walbrook) */
+  --crm-f-fieldset-padding: var(--crm-padding-reg);
+  --crm-f-fieldset-bg-color: var(--crm-container-bg-color);
+  --crm-f-legend-size: var(--crm-l-reg-2);
+  --crm-f-label-position: unset; /* 'unset' = stacked, 'left' = left align, in combination with width below */
+  --crm-f-label-align: left;
+  --crm-f-label-margin: 0;
+  --crm-f-label-width: unset;
+  /* Ex: contribution page blocks */
+  --crm-f-box-shadow: 0 1px 4px 0 rgba(48,40,40,.25);
+  /* Background of a text/wysiwyg editor */
+  --crm-wysiwyg-bg: #f8f8f8;
+}
+
+/* White cancel button */
+.crm-button-type-cancel,
+.crm-button-type-back {
+  background: white !important;
+  border: solid 1px #4d4d69 !important;
+  color: #363342 !important;
+}
+.crm-button_qf_Delete_done {
+  background: #FF3F3D !important;
+  border: solid 1px #FF3F3D !important;
+}
+/* Most buttons without an icon, ex: check for matching contacts on Edit Contact */
+.crm-container button,
+.crm-container .crm-button {
+  /* increase vertical padding */
+  padding: 1.25rem;
+}
+/* Most normal buttons with icons */
+.crm-container button:has(i.crm-i),
+.crm-container .crm-button:has(i.crm-i) {
+  /* increase vertical padding */
+  padding: 1.25rem 1.5rem 1.25rem 0;
+}
+/* Contact Actions/Edit buttons */
+.crm-container .crm-actions-ribbon a.button,
+.crm-container .crm-actions-ribbon a.button:link,
+.crm-container .crm-actions-ribbon a.button:visited {
+  background-color: #0071bd !important;
+}
+#crm-contact-actions-list {
+  /* quickfix for the Contact actions button */
+  top: 45px !important;
+}
+/* Ex: Pager buttons shown on the advanced search */
+.crm-container .crm-pager-nav a.crm-hover-button {
+  background: inherit !important;
+  color: inherit !important;
+}
+/* SearchKit actions button (avoid big blue button, ugly quickfix) */
+.crm-container .btn.crm-search-task-menu {
+  background: white !important;
+  color: black !important;
+  border: 1px solid var(--crm-input-border-color) !important;
+}
+/* Fix button height in dialogs/popups */
+.crm-container.ui-dialog .ui-dialog-buttonset button {
+  min-height: 35px;
+}
+/* Ex: CiviCase Action buttons (timetrack) */
+.crm-container .crm-buttons > a.button:first-child {
+  /* avoid left margin for the first button to make sure things align vertically with other elements */
+  margin-left: 0;
+}
+
+/**
+ * Dropdown menus for row actions, which have both a menu and caret icon
+ * ex: Scheduled Jobs
+ */
+.crm-container table button.dropdown-toggle:has(i.crm-i) {
+  padding: 0.25rem !important;
+  background: inherit !important;
+  color: inherit !important;
+}
+/* Hide the caret+hamburger combo icons (Ex: row-actions dropdowns) */
+.crm-container button.dropdown-toggle:has(.caret) i.crm-i.fa-bars {
+  display: none !important;
+}
+.crm-container button.dropdown-toggle .caret {
+  border-top: 6px dashed !important;
+  border-right: 6px solid transparent !important;
+  border-left: 6px solid transparent !important;
+}
+.crm-container table > tbody > tr > td:last-child > .btn-group {
+  border-left: 1px solid #777;
+  padding-left: 1.25rem;
+}
+
+/* Remove distracting color emphasis on help texts at the top of the screen */
+.crm-container .help,
+.crm-container #help {
+  border: 0;
+  padding: 1.5rem 0.25rem;
+  background-color: inherit;
+  color: inherit;
+}
+.crm-container .help p,
+.crm-container #help p,
+.crm-container .messages p {
+  color: inherit;
+}
+
+/* Form help icons (lighter) */
+.crm-container a.helpicon {
+  color: #76797e;
+  font-size: 80%;
+}
+
+/* Tabs (ex: Manage Event) */
+.crm-container .ui-tabs {
+  background-color: var(--crm-paper);
+  border: 0 !important;
+}
+.crm-container .ui-tabs ul.ui-tabs-nav {
+  background-color: #f3f6f7 !important;
+  border: 0 !important;
+  border-bottom: 1px solid #d3dee2 !important;
+}
+.crm-container .ui-tabs ul.ui-tabs-nav .ui-corner-all,
+.crm-container .ui-tabs ul.ui-tabs-nav .ui-corner-top {
+  border-radius: 2px 2px 0 0;
+  /* border-bottom: inherit; */
+  border-bottom: 1px solid #d3dee2 !important;
+  font-family: "Open Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+  font-size: 14px;
+  margin-bottom: -1px;
+  background-color: #f3f6f7 !important;
+}
+.crm-container .ui-tabs ul.ui-tabs-nav li.ui-tabs-selected,
+.crm-container .ui-tabs ul.ui-tabs-nav .ui-corner-all.ui-tabs-active,
+.crm-container .ui-tabs ul.ui-tabs-nav .ui-corner-top.ui-tabs-active {
+  background-color: #fff !important;
+  border: 1px solid #d3dee2 !important;
+  /* overlap on the bottom border to hide it */
+  border-bottom: 1px solid rgba(0,0,0,0) !important;
+  margin-bottom: -1px;
+}
+.crm-container .ui-tabs .ui-tabs-nav .ui-tabs-tab:hover,
+.crm-container .ui-tabs .ui-tabs-nav .ui-tabs-tab:focus,
+.crm-container .ui-tabs .ui-tabs-nav .ui-tabs-tab > a:hover,
+.crm-container .ui-tabs .ui-tabs-nav .ui-tabs-tab > a:focus {
+  background-color: inherit !important;
+}
+.crm-contact-page #mainTabContainer .ui-tabs-nav.crm-contact-tabs-list li.ui-tabs-active a {
+  background-color: inherit !important;
+  cursor:default;
+}
+.crm-container .ui-tabs .ui-tabs-panel {
+  background-color: white !important;
+}
+.crm-container .ui-tabs ul.ui-tabs-nav .crm-count-0 a em,
+.crm-container #mainTabContainer ul.ui-tabs-nav .crm-count-0 a em {
+  background: var(--crm-contact-tab-count-bg-color);
+  color: var(--crm-contact-tab-count-color);
+}
+.crm-container #mainTabContainer ul.ui-tabs-nav a em {
+  background: var(--crm-primary-color);
+  color: var(--crm-primary-text-color);
+}
+/* Contact vertical tabs */
+.crm-container .ui-tabs ul.ui-tabs-nav.crm-contact-tabs-list {
+  border: none !important;
+  padding: 0 !important;
+}
+.crm-container .ui-tabs ul.ui-tabs-nav.crm-contact-tabs-list .ui-corner-all,
+.crm-container .ui-tabs ul.ui-tabs-nav.crm-contact-tabs-list .ui-corner-top {
+  padding: 7px 0px;
+  border-bottom: none !important;
+  border-right: none !important;
+}
+
+/* Initially fo the Getting Started dashlet, but probably used elsewhere? */
+.crm-container h3, #bootstrap-theme h3:not(.crm-dashlet-header h3) {
+  background: inherit;
+  color: inherit;
+}
+
+/**
+ * Accordions
+ */
+.crm-container details > summary::before {
+  /* smaller toggles */
+  font-size: 75%;
+}
+.crm-container .btn-slide::after {
+  transform: rotate(90deg);
+  transform-origin:center center;
+  display:inline-block;
+  padding:1ch 0.5ch;
+  font-size: 75%;
+  /* avoid italic, causes weird rotation effect */
+  font-style: normal;
+}
+.crm-container tr.crm-child-row > td {
+  box-shadow:none;
+  background:var(--crm-striped-bg-color) !important;
+  border: var(--crm-table-nested-border);
+}
+.crm-container details > summary::before,
+.crm-container .crm-accordion-header::before,
+details.af-collapsible > .af-title::before,
+.crm-container .crm-master-accordion-header::before,
+.crm-container .expanded::before,
+.crm-container a.collapsed::before,
+.crm-container .crm-collapsible .collapsible-title::before,
+.crm-container a.crm-expand-row:not(.expanded)::before,
+.crm-container .civicrm-community-messages .crm-collapsible .collapsible-title::before,
+.crm-container .show-children.collapsed::before, .crm-container .ui-tabs-collapsible > ul.ui-tabs-nav::before {
+  transform:var(--crm-accordion-transform-before);
+}
+.crm-container table.dataTable:is(.stripe, .display) tbody tr.odd:not(.disabled):has(.expanded),
+.crm-container table tbody:has(.odd, .even, .even-row, .odd-row) tr:not(.disabled):has(.expanded),
+.crm-container .table-striped > tbody > tr:not(.disabled):has(.expanded) {
+  color: var(--crm-accordion-active-color);
+  background-color: var(--crm-accordion-active-bg-color)!important;
+  box-shadow: inset 0 calc(-1 0 var(--crm-accordion-border-color));
+}
+
+/**
+ * Tables
+ * see also CiviCase tables, some fixes could be more global
+ */
+.crm-container table th {
+  /* reverts css from Seven on drupal7 */
+  text-transform: none;
+}
+
+/* Classic search filters (same selectors as in River) */
+.crm-container .crm-group-search-form-block,
+.CRM_Contact_Form_Search_Advanced .crm-form-block,
+.CRM_Contact_Form_Search_Basic .crm-form-block,
+.CRM_Case_Form_Search .crm-form-block,
+.CRM_Contribute_Form_Search .crm-form-block,
+.CRM_Contribute_Form_SearchContribution .crm-form-block,
+.CRM_Member_Form_Search .crm-form-block,
+.CRM_Event_Form_Search .crm-form-block,
+.CRM_Pledge_Form_Search .crm-form-block,
+.CRM_Activity_Form_Search .crm-form-block,
+.crm-container .crm-report-instanceList-form-block,
+.CRM_Financial_Form_Search .crm-form-block,
+.CRM_Event_Form_SearchEvent .crm-form-block {
+  /* Avoid padding - the CSS variable used by River seemed too generic */
+  padding: 0 !important;
+  margin-bottom: 1rem !important;
+}
+.crm-container .crm-group-search-form-block .crm-form-block,
+.CRM_Contact_Form_Search_Advanced .crm-form-block .crm-form-block,
+.CRM_Contact_Form_Search_Basic .crm-form-block .crm-form-block,
+.CRM_Case_Form_Search .crm-form-block .crm-form-block,
+.CRM_Contribute_Form_Search .crm-form-block .crm-form-block,
+.CRM_Contribute_Form_SearchContribution .crm-form-block .crm-form-block,
+.CRM_Member_Form_Search .crm-form-block .crm-form-block,
+.CRM_Event_Form_Search .crm-form-block .crm-form-block,
+.CRM_Pledge_Form_Search .crm-form-block .crm-form-block,
+.CRM_Activity_Form_Search .crm-form-block .crm-form-block,
+.crm-container .crm-report-instanceList-form-block .crm-form-block,
+.CRM_Financial_Form_Search .crm-form-block .crm-form-block,
+.CRM_Event_Form_SearchEvent .crm-form-block .crm-form-block {
+  /* avoid shadow within shadow */
+  background: inherit;
+  box-shadow: none !important;
+}
+.CRM_Contact_Form_Search_Advanced .crm-form-block button,
+.CRM_Contact_Form_Search_Basic .crm-form-block button,
+.CRM_Case_Form_Search .crm-form-block button,
+.CRM_Contribute_Form_Search .crm-form-block button,
+.CRM_Contribute_Form_SearchContribution .crm-form-block button,
+.CRM_Member_Form_Search .crm-form-block button,
+.CRM_Event_Form_Search .crm-form-block button,
+.CRM_Pledge_Form_Search .crm-form-block button,
+.CRM_Activity_Form_Search .crm-form-block button,
+.crm-container .crm-report-instanceList-form-block button,
+.CRM_Financial_Form_Search .crm-form-block button,
+.CRM_Event_Form_SearchEvent .crm-form-block button {
+  /* Avoid adding more vertical padding, buttons are usually on their own line or float */
+  margin-top: 0;
+  margin-bottom: 0;
+}
+.CRM_Contact_Form_Search_Advanced .crm-form-block .search-field,
+.CRM_Contact_Form_Search_Basic .crm-form-block .search-field,
+.CRM_Case_Form_Search .crm-form-block .search-field,
+.CRM_Contribute_Form_Search .crm-form-block .search-field,
+.CRM_Contribute_Form_SearchContribution .crm-form-block .search-field,
+.CRM_Member_Form_Search .crm-form-block .search-field,
+.CRM_Event_Form_Search .crm-form-block .search-field,
+.CRM_Pledge_Form_Search .crm-form-block .search-field,
+.CRM_Activity_Form_Search .crm-form-block .search-field,
+.crm-container .crm-report-instanceList-form-block .search-field,
+.CRM_Financial_Form_Search .crm-form-block .search-field,
+.CRM_Event_Form_SearchEvent .crm-form-block .search-field {
+  /* add space between rows */
+  padding-bottom: 1rem;
+}
+
+/**
+ * Quicksearch
+ */
+#civicrm-menu input#crm-qsearch-input {
+  /* do not hide search by default, people often do not see it */
+  width: 150px !important;
+}
+.ui-widget.crm-quickSearch-results {
+  /* var $box-shadow in scss */
+  box-shadow: 0 3px 18px 0 rgba(48, 40, 40, 0.25);
+}
+.crm-quickSearch-results li a {
+  text-decoration: none !important;
+}
+.crm-quickSearch-results .ui-menu-item-uiMenuItemWrapper,
+.crm-quickSearch-results .ui-menu-item-wrapper {
+  padding: 7px 5px;
+}
+
+/**
+ * View Contact (mostly copied from scss as-is)
+ */
+/* Contact header */
+#crm-container div.crm-summary-contactname-block {
+  display: flex;
+  /* mobile */
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #222831;
+  color: #fff;
+  padding-bottom: 10px;
+  padding-top: 20px;
+  position: relative;
+}
+@media (min-width: 400px) {
+  #crm-container div.crm-summary-contactname-block {
+    /* desktop */
+    flex-direction: row;
+  }
+}
+/* Contact name */
+#crm-container div.crm-summary-contactname-block {
+  background: #222831;
+  color: #fff;
+  padding: 10px 0;
+  /* reset (for mobile) */
+  width: inherit;
+  position: relative;
+}
+@media (min-width: 400px) {
+  #crm-container div.crm-summary-contactname-block #crm-contactname-content {
+    /* only on desktop, because on mobile names are centered */
+    padding-left: 1rem;
+  }
+}
+#crm-container div.crm-summary-contactname-block #crm-contactname-content > .crm-inline-block-content {
+  /* for mobile */
+  display: inherit;
+  text-align: center;
+}
+@media (min-width: 400px) {
+  #crm-container div.crm-summary-contactname-block #crm-contactname-content > .crm-inline-block-content {
+    text-align: left;
+  }
+}
+.page-civicrm-contact-view:not([class*="page-civicrm-contact-view-"]) #crm-container #crm-contactname-content .crm-summary-display_name {
+  padding: 22px 0;
+}
+.page-civicrm-contact-view:not([class*="page-civicrm-contact-view-"]) #crm-container #crm-contactname-content:has(.crm-theisland-header-extra) .crm-summary-display_name {
+  padding-bottom: 5px;
+}
+/* Contact thumbnail */
+.page-civicrm-contact-view:not([class*="page-civicrm-contact-view-"]) #contactname-block {
+  float: none;
+}
+.page-civicrm-contact-view:not([class*="page-civicrm-contact-view-"]) #crm-contact-thumbnail {
+  float: none;
+  margin: 0 45px;
+}
+.page-civicrm-contact-view:not([class*="page-civicrm-contact-view-"]) .crm-image-popup {
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  border-radius: 50%;
+  display: block;
+  height: 90px;
+  width: 90px;
+}
+.page-civicrm-contact-view:not([class*="page-civicrm-contact-view-"]) .crm-container .crm-actions-ribbon {
+  background: #393e46;
+  color: #fff;
+  margin-bottom: 0 !important;
+  padding: 0.5rem 1rem;
+}
+#crm-container .crm-actions-ribbon ul {
+  margin: 0;
+  padding: 0;
+}
+/* Contact - Main blocks */
+.crm-container #contact-summary {
+  /* grey-ish background, fixme: remove important (c.f. tabs?) */
+  background-color: #e8eef0 !important;
+}
+.crm-container .crm-contact-page .crm-summary-block {
+  background-color: var(--crm-form-block-bg-color);
+  /* fixme: too much shadow */
+  /* box-shadow: var(--crm-form-block-box-shadow); */
+  box-shadow: 0 2px 2px 0 rgba(48,40,40,.25);
+}
+.crm-container .crm-summary-row {
+  background-color: var(--crm-form-block-bg-color);
+}
+.crm-container .crm-summary-row > .crm-label {
+  color: var(--crm-contact-label-color);
+}
+.crm-container .crm-summary-row > .crm-content {
+  color: var(--crm-text-dark-color);
+}
+
+/**
+ * Manage Extensions
+ */
+/* Always set a white background */
+.crm-container #extensions-main tr.crm-extension-row,
+.crm-container #extensions-addnew tr.crm-extension-row {
+  background: inherit !important;
+}
+/* Paddings */
+.crm-container tr.crm-extension-row .crm-accordion-light > summary {
+  padding: 16px 20px !important;
+}
+/* Enabled extension */
+.crm-container tr.crm-extension-row.extension-installed td:first-child {
+  border-left: 3px solid green;
+}
+.crm-container tr.crm-extension-row.extension-installed td:last-child {
+  border-right: 3px solid green;
+}
+/* Avoid italic text for disabled extensions */
+.crm-container #extensions-main tr.crm-extension-row.disabled td,
+.crm-container #extensions-main tr.crm-extension-row.disabled td summary,
+.crm-container #extensions-main tr.crm-extension-row.disabled td span {
+  font-style: normal;
+}
+/* Disabled extension */
+.crm-container #extensions-main tr.crm-extension-row.disabled td:first-child {
+  /* orange */
+  border-left: 3px solid #ffa500;
+}
+.crm-container #extensions-main tr.crm-extension-row.disabled td:last-child {
+  /* orange */
+  border-right: 3px solid #ffa500;
+}
+/* Not really useful, too much color-coding */
+.crm-extensions-stage.fa-check-circle,
+.crm-extensions-stage.fa-flask {
+  display: none;
+}
+.crm-container #extensions-main tr.disabled td.crm-extensions-status::before {
+  content: unset;
+}
+
+/**
+ * Dashboard: Community Messages
+ */
+div.civicrm-community-messages {
+  /* Same orange as the Status Check warnings */
+  background-color: #e6ab5e !important;
+  color: #333 !important;
+  /* Avoid orange at the bottom when the fieldset is uncollapsed */
+  padding: 0.25rem !important;
+  margin-bottom: 2rem !important;
+}
+div.civicrm-community-messages summary {
+  color: #333 !important;
+}
+div.civicrm-community-messages > details > .crm-accordion-body {
+  padding: 1rem !important;
+}
+div.civicrm-community-messages a.civicrm-community-message-dismiss::before,
+div.civicrm-community-messages a.fa-times {
+  /* grey-ish, not blue */
+  color: #333 !important;
+  margin-right: 0.5rem !important;
+}
+
+/**
+ * Dashboard: dashlet header
+ */
+.crm-container #civicrm-dashboard .crm-dashlet-header {
+  background: #4d4d69;
+  border-radius: 4px 4px 0 0;
+  padding: 0.6rem 0.5rem;
+}
+.crm-container #civicrm-dashboard .crm-dashlet-header h3 {
+  background: #4d4d69;
+  color: white;
+  font-weight: normal;
+}
+#civicrm-news-feed .crm-news-feed-item-preview {
+  /* clutter */
+  display: none !important;
+}
+#civicrm-news-feed .crm-news-feed-item-title {
+  font-weight: normal;
+}
+
+/**
+ * System Status
+ */
+#crm-status-list {
+ /*
+  background: $crm-white;
+  border-radius: $border-radius-base;
+  */
+}
+#crm-status-list .ui-tabs .ui-tabs-panel {
+  padding: 0.75rem;
+}
+#crm-status-list .crm-status-item {
+  padding-bottom: 1rem;
+}
+#crm-status-list .crm-status-item h3 {
+  opacity: 100% !important;
+  /* make sure all titles are of the same height, including those without a hush button */
+  height: 3rem !important;
+}
+#crm-status-list .crm-status-item h3.crm-severity-alert,
+#crm-status-list .crm-status-item h3.crm-severity-critical,
+#crm-status-list .crm-status-item h3.crm-severity-emergency,
+#crm-status-list .crm-status-item h3.crm-severity-error {
+  background: #cf3458;
+  color: #fff;
+}
+#crm-status-list .crm-status-item h3.crm-severity-warning {
+  /* orange */
+  background: #ffa500;
+  color: #333;
+}
+
+#crm-status-list .crm-status-item h3.crm-severity-info,
+#crm-status-list .crm-status-item h3.crm-severity-debug {
+  /* green */
+  background: #0ca833;
+  color: #fff;
+}
+#crm-status-list .crm-status-item h3.crm-severity-notice {
+  background: #0071bd;
+  color: #fff;
+}
+#crm-status-list .hush-menu button {
+  /* more opaque */
+  background-color: rgba(256,256,256,0.9);
+}
+
+/**
+ * CiviCase
+ */
+.crm-container .CRM_Case_Form_CaseView table.case-summary td,
+.crm-container .CRM_Case_Form_CaseView .crm-info-panel td {
+  /* should probably be more global to all tables? */
+  vertical-align: top;
+}
+.crm-container .CRM_Case_Form_CaseView table.case-summary td,
+.crm-container .CRM_Case_Form_CaseView table.case-summary tr,
+.crm-container .CRM_Case_Form_CaseView .crm-info-panel tr {
+  /* todo: consider removing borders on all tables using the RL variable */
+  border: 0;
+}
+/* Mostly targets custom fields and case summary */
+.crm-container .CRM_Case_Form_CaseView .crm-info-panel tr {
+  /* todo: consider removing borders on all tables using the RL variable */
+  border: 0;
+}
+.crm-container .CRM_Case_Form_CaseView .crm-info-panel tr td,
+.crm-container .CRM_Case_Form_CaseView .crm-info-panel tr td:last-child {
+  /* the border might be from the Seven Drupal theme */
+  border: 0;
+}
+.crm-container .CRM_Case_Form_CaseView .crm-info-panel tr {
+  border: none;
+}
+.crm-container .CRM_Case_Form_CaseView .crm-info-panel tr td.label {
+  /* otherwise the case custom fields are all aligned differently */
+  /* todo: create a variable? */
+  width: 250px;
+}
+/* Buttons shown at the top */
+.crm-container .CRM_Case_Form_CaseView .case-control-panel > div:last-child {
+  padding-top: 1rem;
+  /* Ex: "print report" etc are not daily actions, clutter-ish imo */
+  float: right;
+}
+
+/**
+ * Footer
+ */
+#access.footer {
+  margin-top: 2rem;
+}
+#civicrm-footer {
+  /* reduce margin because we added it to the access keys */
+  margin-top: 1rem;
+}
+
+/**
+ * Contact Layout Editor ext
+ * Hide the button on View Contact (clutter)
+ */
+#actions li.crm-contact-summary-edit-layout {
+  display: none;
+}
+.crm-container .crm-inline-edit-container .crm-contact_image {
+  position: inherit;
+}
+
+/**
+ * Frontend - "not you" message is often not noticed, but very important
+ */
+.crm-container .status.crm-not-you-message {
+  color: var(--theisland-crm-alert-notyou-color);
+  background-color: var(--theisland-crm-alert-notyou-bg-color);
+  padding: 2em;
+}
+
+/**
+ * Frontend - ex: contribution page
+ */
+/* have the priceset section behave similar to a fieldset (todo: upstream?) */
+.crm-container.crm-public #priceset-div {
+  /* copied from River's .crm-container.crm-public fieldset:not(.collapsed, .crm-inactive-dashlet-fieldset */
+  background-color: var(--crm-f-fieldset-bg-color);
+  margin: var(--crm-f-fieldset-margin);
+  padding: var(--crm-f-fieldset-padding);
+  border: var(--crm-f-fieldset-border);
+  box-shadow: var(--crm-f-fieldset-box-shadow);
+}
+.crm-container.crm-public #priceset {
+  margin: 0 !important;
+}
+.crm-container.crm-public #priceset-div .crm-section:has(> .label) {
+  /* avoid left-right padding */
+  padding: 1rem 0 !important;
+  margin: 0 !important;
+}
+.crm-container.crm-public #priceset-div .crm-section.is_recur_radio-section {
+  /* avoid excessive padding with the amount field */
+  padding: 0 !important;
+}
+.crm-container.crm-public #intro_text {
+  padding-bottom: 1.5rem;
+}
+
+/**
+ * FormBuilder (afform)
+ */
+.crm-container af-form {
+  background: var(--crm-form-block-bg-color);
+  padding: 0.5rem 1rem;
+}
+.crm-container af-form af-field {
+  display: block;
+  padding-bottom: 1rem;
+}
+.crm-container af-form button.af-repeat-copy-btn {
+  /* hide the copy button for now - clutter */
+  display: none !important;
+}
+.crm-container af-form fieldset.af-container {
+  border: none;
+  padding-left: 0;
+  /* no need for padding and margin */
+  margin-bottom: 0;
+}
+.crm-container af-form fieldset.af-container > legend {
+  padding-left: 0;
+  /* causes too much spacing with fields inside the fieldset */
+  margin: 0;
+}
+
+/**
+ * Summernote Text editor
+ */
+.note-btn-group .note-btn {
+  background: var(--crm-form-block-bg-color);
+  color: var(--crm-text-color);
+  padding: 0.5rem/*var(--crm-s2) var(--crm-m1)*/;
+  margin: 1px;
+  font-size: var(--crm-m2);
+  line-height: 1.5;
+  border-radius: var(--crm-btn-radius);
+  border: 2px solid transparent;
+  border-bottom: 3px solid var(--crm-form-block-bg-color);
+  box-shadow: var(--crm-block-shadow) !important;
+  height: 2rem;
+}
+.note-btn .dropdown-toggle {
+  border-left: 0px !important;
+}
+.note-btn-group .note-btn:hover, .note-btn-group .note-btn.active {
+  border-bottom-color: var(--crm-primary-hover-color);
+}
+.note-editing-area, .note-editing-area .note-editable {
+  background: var(--crm-form-block-bg-color);
+  color: var(--crm-text-color);
+}
+.note-editor, .note-toolbar, .note-statusbar, .note-dropdown-menu, .note-modal-content, .note-popover {
+  background-color: var(--crm-wysiwyg-bg);
+}
+
+/**
+ * SearchKit Admin
+ */
+.crm-container crm-search-admin-search-listing table .crm-search-admin-search-listing-buttons a.btn-primary:has(.fa-pencil) {
+  /* avoid primary color on pencil icon (too much primary on the screen) */
+  background: inherit !important;
+  color: inherit !important;
+}
+/* Avoid blue (primary) background on displays/forms dropdowns */
+.crm-container crm-search-admin-search-listing table td:nth-child(5) button.dropdown-toggle,
+.crm-container crm-search-admin-search-listing table td:nth-child(6) button.dropdown-toggle {
+  color: black !important;
+  background: white !important;
+  border: 1px solid var(--crm-input-border-color) !important;
+}
+
+/**
+ * Landing Pages extension
+ */
+.landing_page_wrapper {
+  padding: 0 1rem;
+}
+.landing_page_wrapper h3 {
+  padding-left: 0;
+}
+.landing_page_wrapper ul {
+  list-style: inherit;
+}
+
+/**
+ * Hide SearchKit gears in some areas where it is rarely used
+ */
+/* CiviRules - Manage */
+.crm-container .CRM_Civirules_Form_Rule .crm-admin-block-context-dropdown {
+  display: none !important;
+}

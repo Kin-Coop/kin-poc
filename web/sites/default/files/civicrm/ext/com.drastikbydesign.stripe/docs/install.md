@@ -35,11 +35,10 @@ Add a payment processor, select "Stripe" as the type and enter your
 Add a payment processor, select "Stripe Checkout" as the type and enter your
 *Publishable* and *Secret* keys and your *webhook secret* from the Stripe Dashboard.
 
-## Permissions
+### Permissions
 
-To accept payments the user must have the following permissions as a minimum:
-* `access Ajax API`
-* `make online contributions`
+To accept payments using Stripe you must have "make online contributions" permission enabled.
+No other permissions are required.
 
 This applies to both unauthenticated (anonymous) and authenticated users.
 

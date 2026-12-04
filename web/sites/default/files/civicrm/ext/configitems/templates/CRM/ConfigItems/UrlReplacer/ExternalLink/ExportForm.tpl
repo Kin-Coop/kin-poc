@@ -2,12 +2,12 @@
 {assign var=replace_url_element value='replace_url_'|cat:$urlKey}
 {assign var=replace_method_element value='replace_method_'|cat:$urlKey}
   <div class="crm-section">
-    <div class="label">{$form.$replace_method_element.label} <span class="crm-marker" title="{ts}This field is required.{/ts}">*</span></div>
+    <div class="label">{$form.$replace_method_element.label} <span class="crm-marker" title="{ts escape='htmlattribute'}This field is required.{/ts}">*</span></div>
     <div class="content">{$form.$replace_method_element.html}</div>
     <div class="clear"></div>
   </div>
   <div class="crm-section" id="{$urlKey|cat:'_replace_container'}">
-    <div class="label">{$form.$replace_url_element.label} <span class="crm-marker" title="{ts}This field is required.{/ts}">*</span></div>
+    <div class="label">{$form.$replace_url_element.label} <span class="crm-marker" title="{ts escape='htmlattribute'}This field is required.{/ts}">*</span></div>
     <div class="content">{$form.$replace_url_element.html}</div>
   <div class="clear"></div>
 </div>

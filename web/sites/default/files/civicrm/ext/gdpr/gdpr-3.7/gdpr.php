@@ -43,12 +43,12 @@ function gdpr_civicrm_enable() {
 }
 
 /**
- * Implementation of hook_civicrm_alterContent
+ * Implements hook_civicrm_alterContent().
  *
  * @link http://wiki.civicrm.org/confluence/display/CRMDOC/hook_civicrm_alterContent
  */
 function gdpr_civicrm_alterContent(&$content, $context, $tplName, &$object) {
-  if ($context  == 'page' && $tplName == 'CRM/Contact/Page/View/Summary.tpl') {
+  if ($context == 'page' && $tplName == 'CRM/Contact/Page/View/Summary.tpl') {
     // Do not add content in AJAX generated page/form
     // as they be inline page/form
     if (isset($_GET['snippet'])) {
@@ -61,11 +61,9 @@ function gdpr_civicrm_alterContent(&$content, $context, $tplName, &$object) {
     if (empty($contactId)) {
       return;
     }
-
-    require_once "CRM/Logging/Schema.php";
     $config = CRM_Core_Config::singleton();
     if ($config->logging) {
-      $addressHistoryAjaxUrl = CRM_Utils_System::url('civicrm/ajax/rest', 'className=CRM_Gdpr_Page_AJAX&fnName=getAddressHistory&json=1');
+      $addressHistoryAjaxUrl = CRM_Utils_System::url('civicrm/ajax/gdpraddresshistory');
 
       $addressHistoryContent = <<<EOD
 <script type="text/javascript">
@@ -124,7 +122,7 @@ function gdpr_civicrm_alterContent(&$content, $context, $tplName, &$object) {
   </script>
 EOD;
       $addressHistoryContent = str_replace('&amp;', '&', $addressHistoryContent);
-      $content = $content.$addressHistoryContent;
+      $content = $content . $addressHistoryContent;
     }
   }
 }
@@ -144,9 +142,9 @@ function gdpr_civicrm_buildForm($formName, $form) {
     }
   }
   if ($formName == 'CRM_Event_Form_Registration_ThankYou') {
-    $cid = $form->_values['participant']['contact_id'];
+    $cid = $form->getParticipantValue('contact_id');
     if (!empty($cid)) {
-      $templatePath = realpath(dirname(__FILE__).'/templates');
+      $templatePath = realpath(dirname(__FILE__) . '/templates');
       CRM_Core_Region::instance('page-body')->add(
         [
           'template' => "{$templatePath}/CRM/Gdpr/Event/ThankYou.tpl",
@@ -240,8 +238,10 @@ function gdpr_civicrm_post($op, $objectName, $objectId, &$objectRef) {
   }
 }
 
-/*
+/**
+ *
  * Implements hook_civicrm_tabset().
+ *
  */
 function gdpr_civicrm_tabset($tabsetName, &$tabs, $context) {
   //check if the tabset is Contact Summary Page
@@ -284,14 +284,14 @@ function gdpr_civicrm_export($exportTempTable, $headerRows, $sqlColumns, $export
  */
 function _gdpr_addTermsConditionsTab(&$tabs, $entityType, $id) {
   switch ($entityType) {
-    case 'event' :
+    case 'event':
       $urlParams = [
         'path' => 'civicrm/event/manage/terms_conditions',
         'qs' => 'reset=1&id=' . $id,
       ];
       break;
 
-    case 'contribution_page' :
+    case 'contribution_page':
       $urlParams = [
         'path' => 'civicrm/admin/contribute/terms_conditions',
         'qs' => 'reset=1&action=update&id=' . $id,
@@ -363,8 +363,6 @@ function gdpr_civicrm_navigationMenu(&$menu) {
     'operator' => NULL,
     'separator' => NULL,
   ]);
-  _gdpr_civix_navigationMenu($menu);
-
 }
 
 function gdpr_civicrm_register_tokens(TokenRegisterEvent $e) {
@@ -391,7 +389,7 @@ function gdpr_civicrm_evaluate_tokens(TokenValueEvent $e) {
       continue;
     }
     $commPrefURL = CRM_Gdpr_CommunicationsPreferences_Utils::getCommPreferenceURLForContact($row->context['contactId']);
-    $link = sprintf("<a href='%s' target='_blank'>%s</a>",$commPrefURL, E::ts('Communication Preferences'));
+    $link = sprintf("<a href='%s' target='_blank'>%s</a>", $commPrefURL, E::ts('Communication Preferences'));
     $row->format('text/html')
       ->tokens('CommunicationPreferences', 'comm_pref_supporter_url', $commPrefURL);
     $row->format('text/html')
@@ -408,7 +406,7 @@ function gdpr_civicrm_evaluate_tokens(TokenValueEvent $e) {
 }
 
 /**
- * implementation of hook_civicrm_summaryActions
+ * Implements hook_civicrm_summaryActions().
  */
 function gdpr_civicrm_summaryActions(&$actions, $contactID) {
   $actions['comm_pref'] = [
@@ -422,6 +420,7 @@ function gdpr_civicrm_summaryActions(&$actions, $contactID) {
 }
 
 function gdpr_civicrm_permission(&$permissions) {
+  // phpcs:ignore CiviCRM.Semantics.FunctionTs.ConcatString
   $prefix = E::ts('CiviGDPR') . ': ';
   $permissions += [
     'access GDPR' => [
@@ -440,8 +439,8 @@ function gdpr_civicrm_permission(&$permissions) {
 }
 
 function gdpr_civicrm_searchTasks($objectName, &$tasks) {
-  if($objectName == 'contact'){
-    if(CRM_Core_Permission::check('forget contact')) {
+  if ($objectName == 'contact') {
+    if (CRM_Core_Permission::check('forget contact')) {
       $tasks[] = [
         'title' => E::ts('GDPR forget'),
         'class' => 'CRM_Gdpr_Form_Task_Contact',
@@ -451,13 +450,13 @@ function gdpr_civicrm_searchTasks($objectName, &$tasks) {
 }
 
 /**
- * Implements hook_civicrm_pageRun()
+ * Implements hook_civicrm_pageRun().
  */
 function gdpr_civicrm_pageRun(&$page) {
   $pageName = $page->getVar('_name');
-  if($pageName == 'CRM_Contact_Page_View_Summary') {
+  if ($pageName == 'CRM_Contact_Page_View_Summary') {
     $cid = $page->getVar('_contactId');
-    $templatePath = realpath(dirname(__FILE__).'/templates');
+    $templatePath = realpath(dirname(__FILE__) . '/templates');
     CRM_Core_Region::instance('page-body')->add(
       [
         'template' => "{$templatePath}/CRM/Gdpr/Page/ContactSummary.tpl",
@@ -505,8 +504,7 @@ function gdpr_includeShoreditchStylingIfEnabled() {
     return;
   }
 
-  CRM_Core_Resources::singleton()->
-  addStyleFile('uk.co.vedaconsulting.gdpr', 'css/shoreditch-only.min.css', 10);
+  CRM_Core_Resources::singleton()->addStyleFile('uk.co.vedaconsulting.gdpr', 'css/shoreditch-only.min.css', 10);
 }
 
 /**

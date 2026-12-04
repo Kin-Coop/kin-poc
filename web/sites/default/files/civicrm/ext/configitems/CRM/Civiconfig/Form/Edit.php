@@ -257,7 +257,7 @@ class CRM_Civiconfig_Form_Edit extends CRM_Core_Form {
 
   /**
    * Load the config item set.
-   * @throws \API_Exception
+   * @throws \CRM_Core_Exception
    * @throws \CRM_Civiconfig_EntityException
    * @throws \Civi\API\Exception\UnauthorizedException
    */
@@ -270,8 +270,6 @@ class CRM_Civiconfig_Form_Edit extends CRM_Core_Form {
         ->execute()
         ->first();
       $this->assign('config_item_set', $this->configItemSet);
-    } else {
-      $this->assign('config_item_set',FALSE);
     }
     $this->tabs = $this->getTabs(TRUE);
     $this->assign('tabHeader', $this->tabs);
@@ -332,12 +330,12 @@ class CRM_Civiconfig_Form_Edit extends CRM_Core_Form {
     if (!empty($fields['id'])) {
       $id = $fields['id'];
     }
-    if (empty($fields['name']) && !empty($fields['name'])) {
+    if (empty($fields['name'])) {
       $fields['name'] = CRM_Civiconfig_BAO_ConfigItemSet::checkName($fields['title'], $id);
-      if (!CRM_Civiconfig_BAO_ConfigItemSet::isNameValid($fields['name'], $id)) {
-        $errors['name'] = E::ts('There is already a config item set with this name');
-        return $errors;
-      }
+    }
+    if (!CRM_Civiconfig_BAO_ConfigItemSet::isNameValid($fields['name'], $id)) {
+      $errors['name'] = E::ts('There is already a config item set with this name');
+      return $errors;
     }
     return TRUE;
   }

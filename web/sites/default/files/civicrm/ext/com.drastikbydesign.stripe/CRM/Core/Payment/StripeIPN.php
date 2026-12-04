@@ -9,7 +9,6 @@
  +--------------------------------------------------------------------+
  */
 
-use Civi\Api4\ContributionRecur;
 use Civi\Api4\PaymentprocessorWebhook;
 use Civi\Payment\Exception\PaymentProcessorException;
 
@@ -21,7 +20,18 @@ class CRM_Core_Payment_StripeIPN {
   use CRM_Core_Payment_MJWIPNTrait;
 
   /**
-   * @var \CRM_Core_Payment_Stripe Payment processor
+   * How long a webhook event may keep being returned to the queue because its
+   * contribution lock is contended, measured from when the event was received.
+   *
+   * A strtotime() interval: an event created longer ago than this is no
+   * longer retried.
+   *
+   * @var string
+   */
+  private const RETRY_WINDOW = '1 hour';
+
+  /**
+   * @var \CRM_Core_Payment_StripePaymentprocessor
    */
   protected $_paymentProcessor;
 
@@ -43,47 +53,47 @@ class CRM_Core_Payment_StripeIPN {
   // Properties of the event.
 
   /**
-   * @var string The Stripe Subscription ID
+   * @var stringTheStripeSubscriptionID
    */
   protected $subscription_id = NULL;
 
   /**
-   * @var string The Stripe Customer ID
+   * @var stringTheStripeCustomerID
    */
   protected $customer_id = NULL;
 
   /**
-   * @var string The Stripe PaymentIntent ID
+   * @var stringTheStripePaymentIntentID
    */
   protected $payment_intent_id = NULL;
 
   /**
-   * @var string The Stripe Charge ID
+   * @var stringTheStripeChargeID
    */
   protected $charge_id = NULL;
 
   /**
-   * @var string The stripe Invoice ID (mapped to trxn_id on a contribution for recurring contributions)
+   * @var stringThestripeInvoiceIDmappedtotrxn_idonacontributionforrecurringcontributions
    */
   protected $invoice_id = NULL;
 
   /**
-   * @var string The date/time the charge was made
+   * @var stringThedatetimethechargewasmade
    */
   protected $receive_date = NULL;
 
   /**
-   * @var float The amount paid
+   * @var floatTheamountpaid
    */
   protected $amount = 0.0;
 
   /**
-   * @var float The fee charged by Stripe
+   * @var floatThefeechargedbyStripe
    */
   protected $fee = 0.0;
 
   /**
-   * @var array The current contribution (linked to Stripe charge(single)/invoice(subscription)
+   * @var arrayThecurrentcontributionlinkedtoStripechargesingleinvoicesubscription
    */
   protected $contribution = NULL;
 
@@ -98,7 +108,7 @@ class CRM_Core_Payment_StripeIPN {
    *
    * In a test environment it is often helpful for it to throw the exception instead.
    *
-   * @var bool.
+   * @var bool
    */
   public $exceptionOnFailure = FALSE;
 
@@ -426,14 +436,14 @@ class CRM_Core_Payment_StripeIPN {
 
     // Check the number of webhooks to be processed does not exceed connection-limit
     $toBeProcessedWebhook = PaymentprocessorWebhook::get(FALSE)
-        ->addWhere('payment_processor_id', '=', $this->getPaymentProcessor()->getID())
-        ->addWhere('processed_date', 'IS NULL')
-        ->execute();
+      ->addWhere('payment_processor_id', '=', $this->getPaymentProcessor()->getID())
+      ->addWhere('processed_date', 'IS NULL')
+      ->execute();
 
     // Limit on webhooks that will be processed immediately. Otherwise we delay execution.
-    $webhookProcessingLimit = (int)\Civi::settings()->get('stripe_webhook_processing_limit');
+    $webhookProcessingLimit = (int) \Civi::settings()->get('stripe_webhook_processing_limit');
     if (!$processWebhook || ($toBeProcessedWebhook->rowCount > $webhookProcessingLimit)) {
-        return TRUE;
+      return TRUE;
     }
 
     return $this->processQueuedWebhookEvent($newWebhookEvent);
@@ -458,15 +468,67 @@ class CRM_Core_Payment_StripeIPN {
     $this->setExceptionMode(FALSE);
 
     $processingResult = $this->processWebhookEvent();
+
+    // A handler that could not obtain its lock has neither processed the event
+    // nor failed it, and wants another attempt. Retrying indefinitely would
+    // fail silently, so stop once the event has been queued for too long: it
+    // is then recorded as an error, which is visible at
+    // civicrm/paymentprocessorwebhooks and can be marked for retry by hand.
+    $retry = !empty($processingResult->retry);
+    if ($retry && $this->hasExceededRetryWindow($webhookEvent['id'])) {
+      $retry = FALSE;
+      $processingResult->message = 'Gave up after ' . self::RETRY_WINDOW . ': ' . $processingResult->message;
+      \Civi::log('stripe')->error("StripeIPN: giving up on webhook event {$webhookEvent['event_id']} after " . self::RETRY_WINDOW . ' of lock contention. Investigate the contention, then mark the event for retry.');
+    }
+
     // Update the stored webhook event.
-    PaymentprocessorWebhook::update(FALSE)
+    $update = PaymentprocessorWebhook::update(FALSE)
       ->addWhere('id', '=', $webhookEvent['id'])
+      ->addValue('message', preg_replace('/^(.{250}).*/su', '$1 ...', $processingResult->message));
+
+    if ($retry) {
+      // Neither success nor error: put it back for the next run. The queue
+      // selects on status and processed_date together, so both must be reset.
+      $update
+        ->addValue('status', 'new')
+        ->addValue('processed_date', NULL)
+        ->execute();
+      return FALSE;
+    }
+
+    $update
       ->addValue('status', $processingResult->ok ? 'success' : 'error')
-      ->addValue('message', preg_replace('/^(.{250}).*/su', '$1 ...', $processingResult->message))
       ->addValue('processed_date', 'now')
       ->execute();
 
     return $processingResult->ok;
+  }
+
+  /**
+   * Has this event been waiting for a lock for longer than we are willing to
+   * keep retrying it?
+   *
+   * The age is read from the database rather than taken from the queue row we
+   * were handed, because that row does not necessarily carry created_date.
+   *
+   * @param int $webhookEventID
+   *
+   * @return bool
+   */
+  private function hasExceededRetryWindow(int $webhookEventID): bool {
+    $createdDate = PaymentprocessorWebhook::get(FALSE)
+      ->addSelect('created_date')
+      ->addWhere('id', '=', $webhookEventID)
+      ->execute()
+      ->first()['created_date'] ?? NULL;
+
+    if (empty($createdDate)) {
+      // We cannot tell how long this has been retrying, and retrying forever
+      // is the silent failure we are trying to avoid, so stop here.
+      return TRUE;
+    }
+
+    return strtotime($createdDate) < strtotime('-' . self::RETRY_WINDOW);
   }
 
   /**
@@ -477,7 +539,7 @@ class CRM_Core_Payment_StripeIPN {
    * @throws \Civi\API\Exception\UnauthorizedException
    */
   public function processWebhookEvent() :stdClass {
-    $return = (object) ['message' => '', 'ok' => FALSE, 'exception' => NULL];
+    $return = (object) ['message' => '', 'ok' => FALSE, 'exception' => NULL, 'retry' => FALSE];
 
     try {
       $this->setInputParameters();

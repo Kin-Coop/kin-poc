@@ -129,7 +129,9 @@ TABLE;
   }
 
   public static function getAddressHistory() {
-    $iContactId = $_POST['contactId'];
+    $iContactId = CRM_Utils_Request::retrieveValue('contactId', 'Positive');
+    $aGetAddressHistory = [];
+    $table = NULL;
     if (!empty($iContactId)) {
       $aGetAddressHistory = self::get_address_logs($iContactId);
       $table = self::get_address_history_table($aGetAddressHistory);
@@ -143,7 +145,7 @@ TABLE;
       $return = $countHistory . '|' . $table;
     }
     echo $return;
-    exit;
+    CRM_Utils_System::civiExit();
   }
 
   /**
@@ -196,13 +198,13 @@ TABLE;
    * To handle the comms preference submission from Thank you page Event/Contribution page.
    */
   public static function commPreferenceSubmission() {
-    $iContactId = $_POST['contactId'];
-    $checksum = $_POST['contact_cs'];
-    $submittedValues = $_POST['preference'];
+    $iContactId = CRM_Utils_Request::retrieveValue('contactId', 'Positive', NULL, FALSE, 'POST');
+    $checksum = CRM_Utils_Request::retrieveValue('contact_cs', 'String', NULL, FALSE, 'POST');
+    $submittedValues = $_POST['preference'] ?? [];
 
-    if (empty($iContactId) || !CRM_Contact_BAO_Contact_Utils::validChecksum($iContactId, $checksum)) {
-      echo "Failed to Update communication preferences." . $checksum;
-      CRM_Utils_System::civiExit();
+    if (empty($iContactId) || empty($checksum) || !CRM_Contact_BAO_Contact_Utils::validChecksum($iContactId, $checksum)) {
+      // Public route: never echo request data back in the response.
+      CRM_Utils_System::sendResponse(new \GuzzleHttp\Psr7\Response(403, ['Content-Type' => 'text/plain; charset=utf-8'], E::ts('Failed to update communication preferences.')));
     }
 
     //Update preferences

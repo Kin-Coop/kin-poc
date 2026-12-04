@@ -23,16 +23,16 @@ use Symfony\Component\Process\Process;
 class SymfonyProcess implements CommandRunnerInterface {
 
   /**
-   * @param string $cmd
+   * @param array $cmd
    *  the command to run
-   * @param string $cwd
+   * @param string|null $cwd
    *  the current working directory
-   * @param array $env
+   * @param array|null $env
    *  extra environment variables (optional)
    * @return void
    * @throws \RuntimeException
    */
-  public function run($cmd, $cwd, array $env = null) {
+  public function run(array $cmd, ?string $cwd, ?array $env = null): void {
     $process = new Process($cmd, $cwd, $env);
     $process->run();
     if (!$process->isSuccessful()) {

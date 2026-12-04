@@ -27,7 +27,7 @@ class Composer {
 
   public static function install($path, $composerHome=null) {
     if (file_exists($path . DIRECTORY_SEPARATOR . "composer.json")) {
-      $cmd = self::composerCommand() . " install --no-interaction";
+      $cmd = [self::composerCommand(), 'install', '--no-interaction'];
       $env = [
         'COMPOSER_HOME' => $path
       ];
@@ -47,9 +47,9 @@ class Composer {
   public static function checkCommand(): bool {
     $cwd = getcwd();
     $composer = self::composerCommand();
-    $cmd = "which ".$composer;
+    $cmd = ['which', $composer];
     try {
-      $process = new Process([$cmd], $cwd);
+      $process = new Process($cmd, $cwd);
       $process->run();
     } catch (\Exception $ex) {
       $msg = E::ts('%1 command not found. Details: %2', [1=>$composer, 2=>$ex->getMessage()]);

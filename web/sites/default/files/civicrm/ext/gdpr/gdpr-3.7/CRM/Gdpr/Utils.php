@@ -1,9 +1,8 @@
 <?php
 use CRM_Gdpr_ExtensionUtil as E;
 
-require_once 'CRM/Core/Page.php';
-
 class CRM_Gdpr_Utils {
+
   /**
    * CiviCRM API wrapper
    *
@@ -49,7 +48,7 @@ class CRM_Gdpr_Utils {
     ]);
 
     if (!empty($result['values'])) {
-      foreach($result['values'] as $key => $value) {
+      foreach ($result['values'] as $key => $value) {
         $actTypes[$value['value']] = $value['label'];
       }
     }
@@ -76,7 +75,7 @@ class CRM_Gdpr_Utils {
 
     if (!empty($result['values'])) {
       foreach ($result['values'] as $value) {
-        $actStatuses [$value['name']] = $value['label'];
+        $actStatuses[$value['name']] = $value['label'];
       }
     }
 
@@ -106,7 +105,7 @@ class CRM_Gdpr_Utils {
     $result = self::CiviCRMAPIWrapper('ContactType', 'get', $contactTypeParams);
 
     if (!empty($result['values'])) {
-      foreach($result['values'] as $key => $value) {
+      foreach ($result['values'] as $key => $value) {
         $contactTypes[$value['name']] = $value['label'];
       }
     }
@@ -117,11 +116,11 @@ class CRM_Gdpr_Utils {
   /**
    * Function to get all group subscription
    *
-   * @return []
+   * @return array|null
    */
   public static function getallGroupSubscription($contactId) {
     if (empty($contactId)) {
-      return;
+      return NULL;
     }
 
     $groupSubscriptions = [];
@@ -130,7 +129,7 @@ civicrm_subscription_history s
 INNER JOIN civicrm_contact c ON s.contact_id = c.id
 INNER JOIN civicrm_group g ON g.id = s.group_id
 WHERE s.contact_id = %1 ORDER BY s.date DESC";
-    $resource = CRM_Core_DAO::executeQuery($sql, [ 1 => [$contactId, 'Integer']]);
+    $resource = CRM_Core_DAO::executeQuery($sql, [1 => [$contactId, 'Integer']]);
     while ($resource->fetch()) {
       $groupSubscriptions[$resource->id] = [
         'id' => $resource->id,
@@ -203,7 +202,7 @@ WHERE s.contact_id = %1 ORDER BY s.date DESC";
     // Get all activity types
     $actTypes = CRM_Gdpr_Utils::getAllActivityTypes();
     if (!empty($settings['activity_type'])) {
-      foreach($settings['activity_type'] as $actTypeId) {
+      foreach ($settings['activity_type'] as $actTypeId) {
         $gdprActTypes[] = $actTypes[$actTypeId];
       }
     }
@@ -278,10 +277,10 @@ WHERE s.contact_id = %1 ORDER BY s.date DESC";
           $lastActDateTime = $lastActResource->activity_date_time;
         }*/
 
-        $url = CRM_Utils_System::url('civicrm/contact/view', 'reset=1&cid='.$resource->id);
+        $url = CRM_Utils_System::url('civicrm/contact/view', 'reset=1&cid=' . $resource->id);
         $contactList[$resource->id] = [
           'id' => $resource->id,
-          'sort_name' => "<a href='{$url}'>".$resource->sort_name."</a>",
+          'sort_name' => "<a href='{$url}'>" . $resource->sort_name . "</a>",
           //'activity_date_time' => '',
         ];
       }
@@ -311,19 +310,25 @@ WHERE s.contact_id = %1 ORDER BY s.date DESC";
    *
    * @param array $params
    *   Associated array for params.
+   * @param bool $getCountOnly
+   *   Return a count query instead of the contact list.
+   * @param bool $excludeClickThrough
+   *   Exclude contacts who clicked a link in an email.
+   * @param bool $getWhereClauseOnly
+   *   Return only the WHERE clause.
    *
-   * @return where|string
+   * @return string|null
    */
   public static function getActivityContactSQL(&$params, $getCountOnly = FALSE, $excludeClickThrough = FALSE, $getWhereClauseOnly = FALSE) {
 
     // Get GDPR settings
     $settings = CRM_Gdpr_Utils::getGDPRSettings();
     if (empty($settings['activity_period']) || empty($settings['activity_type'])) {
-      return;
+      return NULL;
     }
 
     // Get current date - set period
-    $date = date('Y-m-d H:i:s', strtotime('-'.$settings['activity_period'].' days'));
+    $date = date('Y-m-d H:i:s', strtotime('-' . $settings['activity_period'] . ' days'));
     $actTypeIdsStr = implode(',', $settings['activity_type']);
 
     $orderBy = $limit = '';
@@ -346,7 +351,7 @@ WHERE s.contact_id = %1 ORDER BY s.date DESC";
 
     $extraWhere = '';
     if (!empty($settings['contact_type'])) {
-      $contactTypeStr = "'".implode("','", $settings['contact_type'])."'";
+      $contactTypeStr = "'" . implode("','", $settings['contact_type']) . "'";
       $extraWhere .= " AND contact_a.contact_type IN ({$contactTypeStr})";
     }
 
@@ -378,7 +383,8 @@ WHERE {$whereClause} {$orderBy} {$limit}";
 
     if ($getWhereClauseOnly) {
       return $whereClause;
-    } else {
+    }
+    else {
       return $sql;
     }
   }
@@ -386,20 +392,20 @@ WHERE {$whereClause} {$orderBy} {$limit}";
   /**
    * Function to compose SQL for getting contacts who clicked a link in email
    *
-   * @param array $params
-   *   Associated array for params.
+   * @param bool $getCountOnly
+   *   Return a count query instead of the contact list.
    *
-   * @return where|string
+   * @return string|null
    */
   public static function getContactClickThroughSQL($getCountOnly = FALSE) {
     // Get GDPR settings
     $settings = CRM_Gdpr_Utils::getGDPRSettings();
     if (empty($settings['activity_period'])) {
-      return;
+      return NULL;
     }
 
     // Get current date - set period
-    $date = date('Y-m-d H:i:s', strtotime('-'.$settings['activity_period'].' days'));
+    $date = date('Y-m-d H:i:s', strtotime('-' . $settings['activity_period'] . ' days'));
 
     $selectColumns = "queue.contact_id";
     if ($getCountOnly) {
@@ -420,12 +426,11 @@ WHERE url.time_stamp > '{$date}'";
    *  Id for a contact.
    *
    * @return array
-   *  Associative array with the format of an API Contact.create result.
+   *   Associative array with the format of an API Contact.create result.
    * @throws \Exception
    */
   public static function anonymizeContact($contactId) {
     // Should we check contact exists?
-
 
     // Retrieve the contact, to check it exists.
     $contactResult = CRM_Gdpr_Utils::CiviCRMAPIWrapper('Contact', 'get', [
@@ -456,14 +461,14 @@ WHERE url.time_stamp > '{$date}'";
     // Loop through fields and set them empty
     foreach ($fields as $key => $field) {
       //Fix me : skipping if not a core field. We may need to clear the custom fields later
-      if ( !array_key_exists('is_core_field', $field) || $field['is_core_field'] != 1 ) {
+      if (!array_key_exists('is_core_field', $field) || $field['is_core_field'] != 1) {
         continue;
       }
 
       $fieldName = $field['name'];
 
       //#235: - Keeping the is_deceased value as it is
-      if($fieldName == 'is_deceased'){
+      if ($fieldName == 'is_deceased') {
         continue;
       }
 
@@ -483,7 +488,7 @@ WHERE url.time_stamp > '{$date}'";
 
     // Update all privacy options to make sure we dont send any communications by mistake
     $privacyFlags = ['do_not_email', 'do_not_phone', 'do_not_mail', 'do_not_sms', 'do_not_trade', 'is_opt_out'];
-    foreach($privacyFlags as $flag) {
+    foreach ($privacyFlags as $flag) {
       $params[$flag] = 1;
     }
 
@@ -525,7 +530,7 @@ WHERE url.time_stamp > '{$date}'";
    * @param array $actTypeIds
    *
    */
-  static function deleteActivities($contactId, $actTypeIds) {
+  public static function deleteActivities($contactId, $actTypeIds) {
     // Activity Delete API call with activity types as array is not working as expected
     // So get activities list and then delete them individually
     // Get API call with activity type id is giving all activities
@@ -555,7 +560,7 @@ WHERE url.time_stamp > '{$date}'";
   private static function deleteCustomGroupsData($contactId, $customGroups) {
     $query = "SELECT table_name
               FROM civicrm_custom_group
-              WHERE id IN (" . implode(', ', $customGroups) .")";
+              WHERE id IN (" . implode(', ', $customGroups) . ")";
     $dao = CRM_Core_DAO::executeQuery($query);
     while ($dao->fetch()) {
       $queryDelete = "DELETE FROM {$dao->table_name} WHERE entity_id = %1";
@@ -573,7 +578,7 @@ WHERE url.time_stamp > '{$date}'";
    * @param int $contactId
    *
    */
-  static function cancelAllActiveMemberships($contactId) {
+  public static function cancelAllActiveMemberships($contactId) {
     self::CiviCRMAPIWrapper('Membership', 'get', [
       'sequential' => 1,
       'contact_id' => $contactId,
@@ -585,7 +590,6 @@ WHERE url.time_stamp > '{$date}'";
       ],
     ]);
   }
-
 
   /**
    * Deletes data directly associated with a contact.
@@ -600,7 +604,7 @@ WHERE url.time_stamp > '{$date}'";
    *   - Website
    *   - Address
    */
-  static function deleteContactAssociatedData($contactId, $types = ['Email', 'Phone']) {
+  public static function deleteContactAssociatedData($contactId, $types = ['Email', 'Phone']) {
     $validTypes = ['Email', 'Phone', 'IM', 'Website', 'Address'];
     $delResult = [];
     foreach ($types as $entity) {
@@ -638,8 +642,8 @@ WHERE url.time_stamp > '{$date}'";
           "Contact",
           "Individual",
           "Household",
-          "Organization"
-        ]
+          "Organization",
+        ],
       ],
       'options' => ['limit' => 0],
     ]);
@@ -672,7 +676,7 @@ WHERE url.time_stamp > '{$date}'";
         'CustomGroups' => 'CustomGroup',
         'CustomFields' => 'CustomField',
         'OptionGroups' => 'OptionGroup',
-        'OptionValues' => 'OptionValue'
+        'OptionValues' => 'OptionValue',
       ];
 
       foreach ($mapArray as $entityMap => $entities) {

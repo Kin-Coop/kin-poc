@@ -22,11 +22,11 @@ There are a number of planned features that depend on funding/resources. See [Ro
 #### Required extensions
 
 * [MJWShared extension](https://civicrm.org/extensions/mjwshared).
-* [SweetAlert extension](https://civicrm.org/extensions/sweetalert).
+* [Firewall extension](https://civicrm.org/extensions/firewall).
 
 #### Recommended extensions
 
-* [Firewall extension](https://civicrm.org/extensions/firewall).
+* [SweetAlert extension](https://civicrm.org/extensions/sweetalert).
 * [contributiontransactlegacy extension](https://civicrm.org/extensions/contribution-transact-api) if using drupal 7 webform.
 
 **Please ensure that you are running the "Stripe: Cleanup" scheduled job every hour or you will have issues with failed/uncaptured payments appearing on customer credit cards and blocking their balance for up to a week!**

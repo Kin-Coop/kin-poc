@@ -18,14 +18,14 @@ function theisland_civicrm_config(&$config): void {
   }
 
   if (CIVICRM_UF == 'WordPress') {
+    // Do this regardless of the active CiviCRM theme (for Island+River compat)
+    if (function_exists('is_admin') && is_admin() && Civi::settings()->get('theisland_hide_wp_menubar')) {
+      Civi::resources()->addStyle(file_get_contents(E::path('css/wordpress-menubar.css')));
+    }
     if (_theisland_isActive()) {
       // Inline the CSS so that the page load is less glitchy
       // See also theisland_body_class()
       Civi::resources()->addStyle(file_get_contents(E::path('css/wordpress.css')));
-
-      if (Civi::settings()->get('theisland_hide_wp_menubar')) {
-        Civi::resources()->addStyle(file_get_contents(E::path('css/wordpress-menubar.css')));
-      }
     }
   }
 
@@ -99,35 +99,18 @@ function theisland_civicrm_alterContent(&$content, $context, $tplName, &$object)
 }
 
 /**
- * Implements hook_civicrm_buildForm().
- */
-function theisland_civicrm_buildForm($formName) {
-  if ($formName == 'CRM_Contact_Form_Search_Advanced') {
-    Civi::resources()->addScriptFile('theisland', 'js/highlight-table-rows.js');
-  }
-}
-
-/**
  * Implements hook_civicrm_pageRun().
  */
 function theisland_civicrm_pageRun(&$page) {
   $pageName = $page->getVar('_name');
 
   if ($pageName == 'CRM_Contact_Page_View_Summary') {
+    // Fixes for the contact image
     Civi::resources()->addScriptFile('theisland', 'js/contact-summary.js');
+    // Render the header extras (tokens)
+    $contactId = $page->getContactID();
+    \Civi\Theisland\RenderTokens::render($contactId);
   }
-}
-
-/**
- * Implements hook_civicrm_navigationMenu().
- */
-function theisland_civicrm_navigationMenu(&$menu) {
-  _theisland_civix_insert_navigation_menu($menu, 'Administer/Customize Data and Screens', [
-    'label' => E::ts('The Island'),
-    'name' => 'theisland-settings',
-    'url' => 'civicrm/admin/setting/theisland',
-    'permission' => 'Administer CiviCRM',
-  ]);
 }
 
 /**

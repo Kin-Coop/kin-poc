@@ -74,7 +74,7 @@ class CRM_Civiconfig_BAO_ConfigItemSet extends CRM_Civiconfig_DAO_ConfigItemSet 
     $name = preg_replace('@[^a-z0-9_]+@','_',strtolower($name));
     $name_part = $name;
 
-    $sql = "SELECT COUNT(*) FROM `" . static::$_tableName . "` WHERE `name` = %1";
+    $sql = "SELECT COUNT(*) FROM `" . static::getTableName() . "` WHERE `name` = %1";
     $sqlParams[1] = array($name, 'String');
     if ($id) {
       $sql .= " AND `id` != %2";
@@ -99,7 +99,7 @@ class CRM_Civiconfig_BAO_ConfigItemSet extends CRM_Civiconfig_DAO_ConfigItemSet 
    * @static
    */
   public static function isNameValid($name, $id=null) {
-    $sql = "SELECT COUNT(*) FROM `" . static::$_tableName . "` WHERE `name` = %1";
+    $sql = "SELECT COUNT(*) FROM `" . static::getTableName() . "` WHERE `name` = %1";
     $params[1] = array($name, 'String');
     if ($id) {
       $sql .= " AND `id` != %2";

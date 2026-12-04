@@ -1,5 +1,6 @@
 <?php
 use CRM_Civiconfig_ExtensionUtil as E;
+
 return [
   'name' => 'ConfigItemSet',
   'table' => 'civicrm_config_item_set',

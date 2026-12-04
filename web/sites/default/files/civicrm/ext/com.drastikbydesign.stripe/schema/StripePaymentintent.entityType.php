@@ -1,5 +1,6 @@
 <?php
 use CRM_Stripe_ExtensionUtil as E;
+
 return [
   'name' => 'StripePaymentintent',
   'table' => 'civicrm_stripe_paymentintent',
@@ -37,8 +38,13 @@ return [
     'contribution_id' => [
       'title' => E::ts('Contribution ID'),
       'sql_type' => 'int unsigned',
-      'input_type' => 'Number',
+      'input_type' => 'EntityRef',
       'description' => E::ts('FK ID from civicrm_contribution'),
+      'entity_reference' => [
+        'entity' => 'Contribution',
+        'key' => 'id',
+        'on_delete' => 'SET NULL',
+      ],
     ],
     'payment_processor_id' => [
       'title' => E::ts('Payment Processor'),

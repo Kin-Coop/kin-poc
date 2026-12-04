@@ -67,7 +67,7 @@ class CRM_Stripe_BAO_StripePaymentintent extends CRM_Stripe_DAO_StripePaymentint
     if (!empty($record['flags']) && is_array($record['flags'])) {
       foreach ($record['flags'] as $flag) {
         if (!in_array($flag, $flags)) {
-          $flags[] = 'NC';
+          $flags[] = $flag;
         }
       }
       unset($record['flags']);

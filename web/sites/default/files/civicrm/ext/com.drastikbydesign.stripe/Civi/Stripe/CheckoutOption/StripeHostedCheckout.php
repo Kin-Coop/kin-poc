@@ -101,8 +101,6 @@ class StripeHostedCheckout extends StripeCheckoutOptionBase {
    * @param string $cancelUrl
    * @param bool $testMode
    * @param int $contributionId
-   * @param string|null $recurIntervalUnit
-   * @param int $recurIntervalCount
    *
    * @return \Stripe\Checkout\Session
    * @throws \Brick\Money\Exception\UnknownCurrencyException
@@ -110,15 +108,14 @@ class StripeHostedCheckout extends StripeCheckoutOptionBase {
    * @throws \Civi\API\Exception\UnauthorizedException
    * @throws \Civi\Payment\Exception\PaymentProcessorException
    */
-  public function createHostedCheckoutSession(string $successUrl, string $cancelUrl, bool $testMode, int $contributionId, ?string $recurIntervalUnit = NULL, int $recurIntervalCount = 1): Session {
+  public function createHostedCheckoutSession(string $successUrl, string $cancelUrl, bool $testMode, int $contributionId): Session {
     // success url and cancel url are required
     $uiModeParams = [
       'ui_mode' => 'hosted',
       'success_url' => $successUrl,
       'cancel_url' => $cancelUrl,
     ];
-    return $this->createCheckoutSession($uiModeParams, $testMode, $contributionId, $recurIntervalUnit, $recurIntervalCount);
+    return $this->createCheckoutSession($uiModeParams, $testMode, $contributionId);
   }
-
 
 }

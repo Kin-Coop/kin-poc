@@ -79,15 +79,51 @@ tinymce.PluginManager.add('civicrmtoken', function(editor, pluginUrl) {
 
   editor.addCommand('civicrmtoken', function(ui, v) {
     var win = null;
+    // Controls are created once per dialog, so cache them after it opens.
+    var filterCtrls = null;
+    var gridCtrl = null;
+    var filterTimer = null;
+    var currentFilter = '';
+    var FILTER_DELAY = 150;
 
     function setFilter(text) {
       text = text.toLowerCase();
-      win.find('button').each(function(btn){
-        btn.visible(btn.data.data.searchText.indexOf(text) >= 0);
-      });
-      win.find('label').each(function(btn){
-        btn.visible(btn.data.data.searchText.indexOf(text) >= 0);
-      });
+      if (text === currentFilter) {
+        return;
+      }
+      currentFilter = text;
+
+      // TinyMCE 4's visible() forces a synchronous layout per control, which is
+      // quadratic over thousands of tokens. Set the state and display directly
+      // and reflow the grid once instead.
+      var changed = false;
+      for (var i = 0; i < filterCtrls.length; i++) {
+        var ctrl = filterCtrls[i];
+        var show = ctrl.data.data.searchText.indexOf(text) >= 0;
+        if (ctrl.state.get('visible') !== show) {
+          ctrl.state.data.visible = show;
+          ctrl.getEl().style.display = show ? '' : 'none';
+          changed = true;
+        }
+      }
+
+      if (changed) {
+        gridCtrl._lastRect = null;
+        gridCtrl.reflow();
+      }
+    }
+
+    function cancelPendingFilter() {
+      clearTimeout(filterTimer);
+      filterTimer = null;
+    }
+
+    function scheduleFilter(text) {
+      cancelPendingFilter();
+      filterTimer = setTimeout(function() {
+        filterTimer = null;
+        setFilter(text);
+      }, FILTER_DELAY);
     }
 
     var items = [];
@@ -124,10 +160,11 @@ tinymce.PluginManager.add('civicrmtoken', function(editor, pluginUrl) {
       body: [
         {
           type: 'textbox',
-          // tinymce.util.Delay.throttle.call(this, function(){...}, 100);
           onkeyup: function(e) {
             switch (e.keyCode) {
               case 40: // Down
+                cancelPendingFilter();
+                setFilter(e.target.value);
                 win.find('button').each(function(btn) {
                   if (btn.state.data.visible) {
                     btn.focus();
@@ -136,7 +173,7 @@ tinymce.PluginManager.add('civicrmtoken', function(editor, pluginUrl) {
                 });
                 break;
               default:
-                setFilter(e.target.value);
+                scheduleFilter(e.target.value);
             }
           }
         },
@@ -150,6 +187,10 @@ tinymce.PluginManager.add('civicrmtoken', function(editor, pluginUrl) {
       ],
       buttons: []
     });
+
+    gridCtrl = win.find('#mybuttons')[0];
+    filterCtrls = win.find('button').toArray().concat(win.find('label').toArray());
+    win.on('close', cancelPendingFilter);
   });
 
   editor.addShortcut('ctrl+shift+t', 'Insert Token', 'civicrmtoken');

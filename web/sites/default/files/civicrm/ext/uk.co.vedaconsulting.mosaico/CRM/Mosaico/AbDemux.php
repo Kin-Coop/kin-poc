@@ -71,7 +71,7 @@ class CRM_Mosaico_AbDemux {
    * @param callable $continue
    *   The original/upstream implementation of Mailing.send_test API.
    * @return array
-   * @throws \API_Exception
+   * @throws \CRM_Core_Exception
    */
   public function onSendTestMailing($apiRequest, $continue) {
     if (empty($apiRequest['params']['mailing_id'])) {
@@ -114,12 +114,12 @@ class CRM_Mosaico_AbDemux {
    * @param callable $continue
    *   The original/upstream implementation of Mailing.submit API.
    * @return array
-   * @throws \API_Exception
+   * @throws \CRM_Core_Exception
    */
   public function onSubmitMailing($apiRequest, $continue) {
-    civicrm_api3_verify_mandatory($apiRequest['params'], 'CRM_Mailing_DAO_Mailing', array('id'));
+    civicrm_api3_verify_mandatory($apiRequest['params'], 'CRM_Mailing_DAO_Mailing', ['id']);
     if (!isset($apiRequest['params']['scheduled_date']) && !isset($apiRequest['params']['approval_date'])) {
-      throw new API_Exception("Missing parameter scheduled_date and/or approval_date");
+      throw new CRM_Core_Exception("Missing parameter scheduled_date and/or approval_date");
     }
 
     $api3 = $this->makeApi3($apiRequest);
@@ -171,12 +171,12 @@ class CRM_Mosaico_AbDemux {
       'declare_winning_time' => self::DEFAULT_WINNING_TIME,
     ]);
 
-    $submitParams = CRM_Utils_Array::subset($apiRequest['params'], array(
+    $submitParams = CRM_Utils_Array::subset($apiRequest['params'], [
       'scheduled_date',
       'approval_date',
       'approval_note',
       'approval_status_id',
-    ));
+    ]);
 
     $api3('MailingAB', 'submit', $submitParams + [
       'id' => $ab['id'],
@@ -196,9 +196,9 @@ class CRM_Mosaico_AbDemux {
     ]);
 
     return civicrm_api3_create_success([
-        $a['id'] => $reloadA + [
-          '_mailing_ab' => $ab['values'][$ab['id']],
-        ],
+      $a['id'] => $reloadA + [
+        '_mailing_ab' => $ab['values'][$ab['id']],
+      ],
     ]);
   }
 
@@ -230,7 +230,7 @@ class CRM_Mosaico_AbDemux {
    * @param array|object $mailing
    * @param array $variant
    * @return array|object
-   * @throws \API_Exception
+   * @throws \CRM_Core_Exception
    */
   protected function applyVariant(&$mailing, $variant) {
     $overrides = array_intersect(array_keys($variant), $this->variantFields);
@@ -253,7 +253,7 @@ class CRM_Mosaico_AbDemux {
       }
     }
     else {
-      throw new API_Exception("Cannot apply variant - unrecognized mailing object");
+      throw new CRM_Core_Exception("Cannot apply variant - unrecognized mailing object");
     }
     return $mailing;
   }

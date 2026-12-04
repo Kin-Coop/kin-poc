@@ -1,4 +1,4 @@
-(function(angular, $, _) {
+(function(angular, $) {
   // Declare a list of dependencies.
   angular.module('crmbWizard', [
     'crmUi', 'crmUtil'
@@ -165,4 +165,4 @@
     };
   });
 
-})(angular, CRM.$, CRM._);
+})(angular, CRM.$);

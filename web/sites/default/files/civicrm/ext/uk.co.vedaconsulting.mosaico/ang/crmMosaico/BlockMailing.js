@@ -1,4 +1,4 @@
-(function(angular, $, _) {
+(function(angular, $) {
   angular.module('crmMosaico').directive('crmMosaicoBlockMailing', function(crmMailingSimpleDirective, crmMosaicoVariants) {
     const d = crmMailingSimpleDirective('crmMosaicoBlockMailing', '~/crmMosaico/BlockMailing.html');
     const link = d.link;
@@ -8,4 +8,4 @@
     };
     return d;
   });
-})(angular, CRM.$, CRM._);
+})(angular, CRM.$);

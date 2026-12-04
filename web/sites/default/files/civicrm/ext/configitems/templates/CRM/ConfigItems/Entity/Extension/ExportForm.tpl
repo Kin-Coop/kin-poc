@@ -33,7 +33,7 @@
 {/if}
 
 <div class="crm-section">
-  <p><a href="{crmURL p='civicrm/admin/civiconfig/edit/extension' q="action=add&reset=1&id=`$id`&entity=`$entityName`"}" title="{ts}Add another extension{/ts}" class="button"><i class="crm-i fa-plus" aria-hidden="true"></i> {ts}Add extension{/ts}</a></p>
+  <p><a href="{crmURL p='civicrm/admin/civiconfig/edit/extension' q="action=add&reset=1&id=`$id`&entity=`$entityName`"}" title="{ts escape='htmlattribute'}Add another extension{/ts}" class="button"><i class="crm-i fa-plus" aria-hidden="true"></i> {ts}Add extension{/ts}</a></p>
   <div class="clear"></div>
 </div>
 {/crmScope}

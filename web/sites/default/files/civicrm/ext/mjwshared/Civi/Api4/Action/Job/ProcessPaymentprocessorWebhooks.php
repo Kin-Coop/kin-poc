@@ -124,19 +124,16 @@ class ProcessPaymentprocessorWebhooks extends AbstractAction {
         ->getById($webhookEvent['payment_processor_id']);
 
       $implementsInterface = $paymentProcessor instanceof PaymentProcessorWebhookInterface;
-      if ($implementsInterface || method_exists($paymentProcessor, 'processWebhookEvent')) {
-        // Payment Processor extensions implementing processWebhookEvent() (ideally via
-        // Civi\Mjwshared\PaymentProcessorWebhookInterface) have responsibility to:
-        //
-        // - attempt to process the event.
-        // - catch expected and not expected exceptions, and handle appropriately
-        // - update the stored $webhookEvent to error|success, optionally providing a message.
-        // - return TRUE for success, FALSE for error
+      if ($paymentProcessor && ($implementsInterface || method_exists($paymentProcessor, 'processWebhookEvent'))) {
+        // See PaymentProcessorWebhookInterface::processWebhookEvent() for what
+        // implementations are responsible for.
         $eventResult = $paymentProcessor->processWebhookEvent($webhookEvent);
         $results[$eventResult ? 'successes' : 'errors']++;
       }
       else {
-        \Civi::log('mjwshared')->warning('Not processing webhook event because payment processor does not implement processWebhookEvent. Details: ' . print_r($webhookEvent, TRUE));
+        // $paymentProcessor can be NULL if payment_processor_id no longer resolves to a
+        // loadable processor (e.g. it, or its extension, was removed after this event was queued).
+        \Civi::log('mjwshared')->warning('Not processing webhook event because payment processor could not be loaded or does not implement processWebhookEvent. Details: ' . print_r($webhookEvent, TRUE));
       }
 
       $results['processed']++;

@@ -150,7 +150,7 @@ class ExportForm implements ConfigurationForm, ConfigurationFormCountable, Tab {
 
   /**
    * @return array
-   * @throws \API_Exception
+   * @throws \CRM_Core_Exception
    * @throws \Civi\API\Exception\UnauthorizedException
    */
   protected function getOptionGroups() {

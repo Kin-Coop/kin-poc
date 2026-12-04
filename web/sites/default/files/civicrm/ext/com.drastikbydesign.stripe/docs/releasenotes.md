@@ -9,6 +9,56 @@ Releases use the following numbering system:
 
 * **[BC]**: Items marked with [BC] indicate a breaking change that will require updates to your code if you are using that code in your extension.
 
+## 6.19.4 (2026-11-24)
+
+* [!357](https://lab.civicrm.org/extensions/stripe/-/merge_requests/357) Stripe Checkout: recurring contributions made through FormBuilder were taken as one-off payments. The Checkout Session now reads the frequency from the linked recurring contribution.
+* [!358](https://lab.civicrm.org/extensions/stripe/-/merge_requests/358) Code cleanup: recurring Checkout Session params are set in one place (`alterParamsForRecurring()`).
+* [!355](https://lab.civicrm.org/extensions/stripe/-/merge_requests/355) Store the flag passed to `StripePaymentintent::writeRecord()` rather than always 'NC'. Only 'NC' is passed today, so no stored data is wrong.
+* [!356](https://lab.civicrm.org/extensions/stripe/-/merge_requests/356) Fix the "Upgrade now" link on the Payment Shared (mjwshared) minimum version system check, which core rejected with "Extension Key does not match expected standard".
+
+## 6.19.3 (2026-11-10)
+
+* [!352](https://lab.civicrm.org/extensions/stripe/-/merge_requests/352) Deleting a contribution no longer leaves the "Payment succeeded but not recorded" system check reporting it. The Stripe PaymentIntent record now has a foreign key to the contribution, which is cleared when the contribution is deleted. Run the database upgrade: it also clears links to contributions that were already deleted.
+* [!353](https://lab.civicrm.org/extensions/stripe/-/merge_requests/353) Coding-standard fixes to translatable strings (some setting descriptions are now translated paragraph by paragraph).
+
+## 6.19.2 (2026-11-09)
+
+* [!348](https://lab.civicrm.org/extensions/stripe/-/merge_requests/348) Fix [#517](https://lab.civicrm.org/extensions/stripe/-/issues/517): the "Payment succeeded but not recorded" and "Possible duplicate payment" system checks now ignore payments taken by test payment processors (eg. test contributions deleted afterwards), and report as warnings rather than critical errors.
+* [!350](https://lab.civicrm.org/extensions/stripe/-/merge_requests/350) Stripe Checkout: make the success URL absolute when the form supplies a relative one, which Stripe rejected with `invalid_url`.
+* [!347](https://lab.civicrm.org/extensions/stripe/-/merge_requests/347) Docs: Firewall is now listed as required and SweetAlert as recommended; only "make online contributions" is needed to accept payments.
+* [!351](https://lab.civicrm.org/extensions/stripe/-/merge_requests/351) CI: PHPUnit and security scans (dependency advisories, committed credentials, semgrep) now run in GitLab CI; coding-standard fixes; tests no longer depend on seeded IDs.
+
+## 6.19.1 (2026-10-05)
+
+* [!345](https://lab.civicrm.org/extensions/stripe/-/merge_requests/345) Fix [#519](https://lab.civicrm.org/extensions/stripe/-/issues/519): pressing Enter on a Webform payment page could create a PaymentIntent with no customer and send the user back to the first page. Enter on buttons, links, textareas and selects now behaves natively.
+* [!344](https://lab.civicrm.org/extensions/stripe/-/merge_requests/344) Declare the `webhook` param of API4 `StripeWebhook.update` as an array so it passes API4 validation.
+* [!340](https://lab.civicrm.org/extensions/stripe/-/merge_requests/340), [!342](https://lab.civicrm.org/extensions/stripe/-/merge_requests/342), [!343](https://lab.civicrm.org/extensions/stripe/-/merge_requests/343) Code cleanup: remove unused lodash, convert to short array syntax, remove duplicate semicolons.
+
+## 6.19.0 (2026-09-09)
+
+* [!318](https://lab.civicrm.org/extensions/stripe/-/merge_requests/318) Resolve the recurring contribution from Stripe subscription metadata instead of waiting on webhook ordering, fixing Checkout subscription signups that could be left at Pending indefinitely when `invoice.paid` arrived before `checkout.session.completed`.
+* [!333](https://lab.civicrm.org/extensions/stripe/-/merge_requests/333) Retry webhook events when the contribution lock is contended instead of proceeding without it.
+* [!335](https://lab.civicrm.org/extensions/stripe/-/merge_requests/335) Lock the contribution in `doCheckoutSessionCompleted`, closing a race with `doChargeSucceeded` that could overwrite `trxn_id` and revert an already-completed Contribution back to Pending.
+* [!331](https://lab.civicrm.org/extensions/stripe/-/merge_requests/331) Re-queue the webhook row the duplicate-event guard will actually accept, instead of one Stripe's redelivery can leave permanently rejected.
+* [!320](https://lab.civicrm.org/extensions/stripe/-/merge_requests/320) Skip a payment-intent lookup that always failed for Checkout Sessions in subscription mode (Stripe puts `payment_intent` on the invoice instead), removing an error logged on every such signup.
+* [!336](https://lab.civicrm.org/extensions/stripe/-/merge_requests/336) Net off Stripe-side refunds in the duplicate-payment check, so a duplicate charge that was later refunded doesn't stay flagged forever.
+* [!334](https://lab.civicrm.org/extensions/stripe/-/merge_requests/334) Use the standard payment description for Stripe Checkout.
+
+## 6.18.0 (2026-08-28)
+
+**Requires Payment Shared (MJWShared) 1.6.1.**
+
+* [!322](https://lab.civicrm.org/extensions/stripe/-/merge_requests/322) Adopt the shared `PaymentProcessorWebhookInterface` webhook contract and its centralized event-dedup helper from MJWShared, replacing Stripe's own duplicated implementation.
+* [!323](https://lab.civicrm.org/extensions/stripe/-/merge_requests/323) Embedded Checkout: navigate back to CiviCRM ourselves via a completion callback instead of relying solely on Stripe's own redirect, which could silently fail to fire.
+* [!324](https://lab.civicrm.org/extensions/stripe/-/merge_requests/324) Don't cancel a PaymentIntent that has already succeeded at Stripe during the "cancel incomplete" cleanup job.
+* [!324](https://lab.civicrm.org/extensions/stripe/-/merge_requests/324) Add a CRITICAL system status check flagging Stripe payments that succeeded but were never recorded as a Contribution.
+* [!324](https://lab.civicrm.org/extensions/stripe/-/merge_requests/324) Add a system status check flagging Contributions where the total taken at Stripe exceeds what's recorded as paid (eg. a duplicate charge from a retried Checkout Session).
+* [!325](https://lab.civicrm.org/extensions/stripe/-/merge_requests/325) Resolve webhook contribution matching via `civicrm_stripe_paymentintent` before falling back to `trxn_id`, fixing payments silently going unmatched when a customer retries on the same pending order.
+* [!326](https://lab.civicrm.org/extensions/stripe/-/merge_requests/326) **[BC]** Convert `Job.process_stripe`'s cleanup logic to a new API4 `Stripe.cleanup` action. The old API3 `Job.process_stripe` action remains as a deprecated shim, but the unrelated legacy `Stripe.Cleanup` API3 action (for dropping long-migrated legacy tables) has been removed.
+* [!327](https://lab.civicrm.org/extensions/stripe/-/merge_requests/327) Link Contribution IDs in the duplicate-Stripe-payment check messages straight to the Contribution's view page.
+* [!317](https://lab.civicrm.org/extensions/stripe/-/merge_requests/317) Release the find/create lock explicitly on the early-return path in `doInvoicePaid()`, rather than relying on refcount timing to release it.
+* [!328](https://lab.civicrm.org/extensions/stripe/-/merge_requests/328) Record a late-arriving genuine payment (eg. a retried Checkout Session's delayed `charge.succeeded`) as an additional Payment on an already-completed Contribution instead of silently dropping it.
+
 ## 6.17.0 (2026-08-06)
 
 * [!315](https://lab.civicrm.org/extensions/stripe/-/merge_requests/315) Record civicrm_stripe_paymentintent rows for Checkout Session payments (previously only the card-element/PaymentElement flow populated this table, leaving no troubleshooting record for the FormBuilder CheckoutOptions or classic StripeCheckout payment processor flows).

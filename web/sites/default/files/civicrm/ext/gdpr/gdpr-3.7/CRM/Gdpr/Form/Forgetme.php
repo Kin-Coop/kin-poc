@@ -48,7 +48,7 @@ class CRM_Gdpr_Form_Forgetme extends CRM_Core_Form {
   public function postProcess() {
 
     if (!$this->_contactID) {
-      CRM_Core_Error::fatal(E::ts("Something went wrong. Please contact Admin."));
+      throw new CRM_Core_Exception(E::ts("Something went wrong. Please contact Admin."));
     }
 
     // Remove all the linked relationship records of this contact
@@ -76,11 +76,11 @@ class CRM_Gdpr_Form_Forgetme extends CRM_Core_Form {
 
     // Finally make contact as anonymous
     self::makeContactAnonymous();
-
-    return;
   }
 
-  // Function to get stored entity records of a given type and remove them
+  /**
+   * Function to get stored entity records of a given type and remove them
+   */
   private function removeEntityRecords($entity = NULL, $params = []) {
 
     // return, if entity or params are not passed
@@ -112,7 +112,7 @@ class CRM_Gdpr_Form_Forgetme extends CRM_Core_Form {
 
   private function makeContactAnonymous() {
     if (!$this->_contactID) {
-      CRM_Core_Error::fatal(E::ts("Something went wrong. Please contact Admin."));
+      throw new CRM_Core_Exception(E::ts("Something went wrong. Please contact Admin."));
     }
     $params = ['id' => $this->_contactID];
     // Update contact Record
@@ -127,7 +127,8 @@ class CRM_Gdpr_Form_Forgetme extends CRM_Core_Form {
       //MV:#7020, send email notification to DPO based on settings.
       self::sendEmailNotificationToDPO($this->_contactID);
 
-    } else {
+    }
+    else {
       CRM_Core_Session::setStatus(E::ts("Records has not been cleared."), E::ts('Record not Deleted cleanly. Please contact admin!'), 'error');
     }
 
@@ -153,9 +154,10 @@ class CRM_Gdpr_Form_Forgetme extends CRM_Core_Form {
         'activity_type_id'  => $activityTypeId,
         'source_contact_id' => $sourceContactID,
         'target_id'         => $contactID,
-        'activity_date_time'=> date('Y-m-d H:i:s'),
+        'activity_date_time' => date('Y-m-d H:i:s'),
         'subject'           => $subject,
-        'status_id'         => 2, //COMPLETED
+        //COMPLETED
+        'status_id'         => 2,
       ];
 
       CRM_Gdpr_Utils::CiviCRMAPIWrapper('Activity', 'create', $params);
@@ -210,4 +212,5 @@ class CRM_Gdpr_Form_Forgetme extends CRM_Core_Form {
     }
     return FALSE;
   }
+
 }

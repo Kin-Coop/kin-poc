@@ -1,9 +1,17 @@
-(function(angular, $, _) {
+(function(angular, $) {
   angular.module('crmMosaico').service('crmMosaicoVariants', function() {
     // This utility helps you manipulate the `variants` on a mailing.
 
     function angularObj(obj) {
       return JSON.parse(angular.toJson(obj));
+    }
+
+    // Object.values() so this also copes with variants keyed by index rather than an array.
+    function nonEmptyVariants(variants) {
+      return Object.values(variants).filter((v) => {
+        const plain = angularObj(v);
+        return plain && Object.keys(plain).length > 0;
+      });
     }
 
     const mainPlaceholders = {
@@ -26,11 +34,14 @@
       // Ex: crmMosaicoVariants.split(mymailing, 'subject', '')
       // Ex: crmMosaicoVariants.split(mymailing, ['body_html', 'mosaicoContent'], {body_html: '', mosaicoContent: null})
       split: function split(mailing, field, bValue) {
-        if (_.isArray(field)) {
+        if (Array.isArray(field)) {
           bValue = bValue || {};
           return angular.forEach(field, (f) => self.split(mailing, f, bValue[field]));
         }
 
+        if (!mailing.template_options || typeof mailing.template_options !== 'object' || Array.isArray(mailing.template_options)) {
+          mailing.template_options = {nonce: 1};
+        }
         mailing.template_options.variants = mailing.template_options.variants || [];
 
         const mainObj = field.match(/^mosaico/) ? mailing.template_options : mailing;
@@ -49,7 +60,7 @@
       // Ex: crmMosaicoVariants.remove(mymailing, 'subject', 0)
       // Ex: crmMosaicoVariants.remove(mymailing, ['body_html', 'mosaicoContent'], 1)
       remove: function remove(mailing, field, deleteVid) {
-        if (_.isArray(field)) {
+        if (Array.isArray(field)) {
           return angular.forEach(field, (f) => self.remove(mailing, f, deleteVid));
         }
 
@@ -62,9 +73,11 @@
         delete deadVariant[field];
 
         // If the variants are empty, then delete the variant objects
-        const nonEmpties = _.filter(mailing.template_options.variants, (v) => !_.isEmpty(angularObj(v)));
-        if (nonEmpties.length === 0) {
+        if (nonEmptyVariants(mailing.template_options.variants).length === 0) {
           delete mailing.template_options.variants;
+          if (Object.keys(mailing.template_options).length === 0) {
+            mailing.template_options.nonce = 1;
+          }
         }
       },
 
@@ -85,16 +98,15 @@
       // isSplit(mailing): Determine if there are -any- split/variant fields.
       // isSplit(mailing, field): Determine if a -specific- field has variations.
       isSplit: function isSplit(mailing, field) {
-        if (!mailing.template_options || !mailing.template_options.variants) {
+        if (!mailing?.template_options?.variants) {
           return false;
         }
         if (field) {
           return (field in mailing.template_options.variants[0]);
         }
-        const nonEmpties = _.filter(mailing.template_options.variants, (v) => !_.isEmpty(angularObj(v)));
-        return nonEmpties.length > 0;
+        return nonEmptyVariants(mailing.template_options.variants).length > 0;
       }
     };
     return self;
   });
-})(angular, CRM.$, CRM._);
+})(angular, CRM.$);

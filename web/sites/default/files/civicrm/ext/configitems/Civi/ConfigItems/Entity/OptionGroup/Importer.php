@@ -96,7 +96,7 @@ class Importer implements EntityImporter {
    * @param $config_item_set
    * @param \CRM_Queue_TaskContext $ctx
    *
-   * @throws \API_Exception
+   * @throws \CRM_Core_Exception
    * @throws \Civi\API\Exception\NotImplementedException
    * @throws \Civi\ConfigItems\FileFormat\EntityImportDataException
    */
@@ -114,7 +114,7 @@ class Importer implements EntityImporter {
         $params['where'][] = ['id', '=', $option_group_id];
         try {
           civicrm_api4('OptionGroup', 'update', $params);
-        } catch (\API_Exception $ex) {
+        } catch (\CRM_Core_Exception $ex) {
           \CRM_Core_Session::setStatus($ex->getMessage(), E::ts("Could not update option group %1", [1=>$entityData[$optionGroupName]['title']]), 'error');
         }
       } elseif ($toInclude) {
@@ -126,7 +126,7 @@ class Importer implements EntityImporter {
         try {
           $result = civicrm_api4('OptionGroup', 'create', $params);
           $option_group_id = $result->first()['id'];
-        } catch (\API_Exception $ex) {
+        } catch (\CRM_Core_Exception $ex) {
           \CRM_Core_Session::setStatus($ex->getMessage(), E::ts("Could not add option group %1", [1=>$entityData[$optionGroupName]['title']]), 'error');
         }
       }
@@ -142,7 +142,7 @@ class Importer implements EntityImporter {
           $params['where'][] = ['id', '=', $entityData[$optionGroupName]['values'][$optionValueName]['id']];
           try {
             civicrm_api4('OptionValue', 'update', $params);
-          } catch (\API_Exception $ex) {
+          } catch (\CRM_Core_Exception $ex) {
             \CRM_Core_Session::setStatus($ex->getMessage(), E::ts("Could not update option value %1 in option group %2", [1=>$entityData[$optionGroupName]['values'][$optionValueName]['title'], 2=>$entityData[$optionGroupName]['title']]), 'error');
           }
         } elseif ($option_group_id && $toIncludeValue) {
@@ -155,7 +155,7 @@ class Importer implements EntityImporter {
           }
           try {
             civicrm_api4('OptionValue', 'create', $params);
-          } catch (\API_Exception $ex) {
+          } catch (\CRM_Core_Exception $ex) {
             \CRM_Core_Session::setStatus($ex->getMessage(), E::ts("Could not add option value %1 in option group %2", [1=>$entityData[$optionGroupName]['values'][$optionValueName]['title'], 2=>$entityData[$optionGroupName]['title']]), 'error');
           }
         }
@@ -167,7 +167,7 @@ class Importer implements EntityImporter {
           $params['where'][] = ['id', '=', $entityData[$optionGroupName]['existing_values'][$optionValueName]['id']];
           try {
             civicrm_api4('OptionValue', 'delete', $params);
-          } catch (\API_Exception $ex) {
+          } catch (\CRM_Core_Exception $ex) {
             \CRM_Core_Session::setStatus($ex->getMessage(), E::ts("Could not delete option value %1 in option group %2", [1=>$entityData[$optionGroupName]['values'][$optionValueName]['title'], 2=>$entityData[$optionGroupName]['title']]), 'error');
           }
         }
@@ -177,7 +177,7 @@ class Importer implements EntityImporter {
       if ($toBeRemoved && isset($entityData[$optionGroupName]['id'])) {
         try {
           civicrm_api4('OptionGroup', 'delete', ['where' => [['id', '=', $entityData[$optionGroupName]['id']]]]);
-        } catch (\API_Exception $ex) {
+        } catch (\CRM_Core_Exception $ex) {
           \CRM_Core_Session::setStatus($ex->getMessage(), E::ts("Could not delete option group %1", [1=>$entityData[$optionGroupName]['title']]), 'error');
         }
       }
@@ -254,7 +254,7 @@ class Importer implements EntityImporter {
    * @param $entityData
    *
    * @return array
-   * @throws \API_Exception
+   * @throws \CRM_Core_Exception
    * @throws \Civi\API\Exception\UnauthorizedException
    */
   protected function checkIfOptionGroupsExists($entityData, $exportConfig) {

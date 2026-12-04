@@ -1,6 +1,5 @@
 <?php
 use CRM_Gdpr_ExtensionUtil as E;
-require_once 'CRM/Core/Form.php';
 
 /**
  * Form controller class
@@ -8,7 +7,8 @@ require_once 'CRM/Core/Form.php';
  * @see http://wiki.civicrm.org/confluence/display/CRMDOC43/QuickForm+Reference
  */
 class CRM_Gdpr_Form_Activitycontact extends CRM_Core_Form {
-  function buildQuickForm() {
+
+  public function buildQuickForm() {
 
     // Get GDPR activity types
     $gdprActTypes = CRM_Gdpr_Utils::getGDPRActivityTypes();
@@ -31,13 +31,14 @@ class CRM_Gdpr_Form_Activitycontact extends CRM_Core_Form {
         ],
       ]
     );
-    
+
     parent::buildQuickForm();
     $this->assign('suppressForm', TRUE);
     $this->assign('settings', $settings);
   }
 
-  function postProcess() {
+  public function postProcess() {
     $values = $this->exportValues();
   }
+
 }

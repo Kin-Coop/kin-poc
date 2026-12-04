@@ -1,4 +1,4 @@
-(function(angular, $, _) {
+(function(angular, $) {
   angular.module('crmMosaico').component('crmMosaicoSearchTemplateListButtons', {
     bindings: {
       tpl: '<',
@@ -33,4 +33,4 @@
 
     }
   });
-})(angular, CRM.$, CRM._);
+})(angular, CRM.$);

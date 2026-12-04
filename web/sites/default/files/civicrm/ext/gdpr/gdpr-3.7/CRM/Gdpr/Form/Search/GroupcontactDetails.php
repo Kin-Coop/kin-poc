@@ -6,7 +6,8 @@ use CRM_Gdpr_ExtensionUtil as E;
  * A custom contact search
  */
 class CRM_Gdpr_Form_Search_GroupcontactDetails extends CRM_Contact_Form_Search_Custom_Base implements CRM_Contact_Form_Search_Interface {
-  function __construct(&$formValues) {
+
+  public function __construct(&$formValues) {
     parent::__construct($formValues);
   }
 
@@ -16,7 +17,7 @@ class CRM_Gdpr_Form_Search_GroupcontactDetails extends CRM_Contact_Form_Search_C
    * @param CRM_Core_Form $form modifiable
    * @return void
    */
-  function buildForm(&$form) {
+  public function buildForm(&$form) {
     CRM_Utils_System::setTitle(E::ts('Search Group Subscription by Date Range'));
 
     //Name or Email
@@ -73,11 +74,12 @@ class CRM_Gdpr_Form_Search_GroupcontactDetails extends CRM_Contact_Form_Search_C
   /**
    * Get a list of summary data points
    *
-   * @return mixed; NULL or array with keys:
-   *  - summary: string
-   *  - total: numeric
+   * @return array|null
+   *   NULL or array with keys:
+   *   - summary: string
+   *   - total: numeric
    */
-  function summary() {
+  public function summary() {
     return NULL;
     // return [
     //   'summary' => 'This is a summary',
@@ -90,7 +92,7 @@ class CRM_Gdpr_Form_Search_GroupcontactDetails extends CRM_Contact_Form_Search_C
    *
    * @return array, keys are printable column headers and values are SQL column names
    */
-  function &columns() {
+  public function &columns() {
     // return by reference
     $columns = [
       E::ts('Contact Id') => 'contact_id',
@@ -112,7 +114,7 @@ class CRM_Gdpr_Form_Search_GroupcontactDetails extends CRM_Contact_Form_Search_C
    * @param bool $justIDs
    * @return string, sql
    */
-  function all($offset = 0, $rowcount = 0, $sort = NULL, $includeContactIDs = FALSE, $justIDs = FALSE) {
+  public function all($offset = 0, $rowcount = 0, $sort = NULL, $includeContactIDs = FALSE, $justIDs = FALSE) {
     // delegate to $this->sql(), $this->select(), $this->from(), $this->where(), etc.
     return $this->sql($this->select(), $offset, $rowcount, $sort, $includeContactIDs, NULL);
   }
@@ -122,7 +124,7 @@ class CRM_Gdpr_Form_Search_GroupcontactDetails extends CRM_Contact_Form_Search_C
    *
    * @return string, sql fragment with SELECT arguments
    */
-  function select() {
+  public function select() {
     return "
       contact_a.id           as contact_id  ,
       contact_a.contact_type as contact_type,
@@ -137,7 +139,7 @@ class CRM_Gdpr_Form_Search_GroupcontactDetails extends CRM_Contact_Form_Search_C
    *
    * @return string, sql fragment with FROM and JOIN clauses
    */
-  function from() {
+  public function from() {
     return "
       FROM      civicrm_contact contact_a
       INNER JOIN civicrm_group_contact group_contact ON (group_contact.contact_id = contact_a.id)
@@ -151,7 +153,7 @@ class CRM_Gdpr_Form_Search_GroupcontactDetails extends CRM_Contact_Form_Search_C
    * @param bool $includeContactIDs
    * @return string, sql fragment with conditional expressions
    */
-  function where($includeContactIDs = FALSE) {
+  public function where($includeContactIDs = FALSE) {
     $params = [];
     $where = "";
 
@@ -160,7 +162,7 @@ class CRM_Gdpr_Form_Search_GroupcontactDetails extends CRM_Contact_Form_Search_C
     $this->_params = CRM_Contact_BAO_Query::convertFormValues($this->_formValues);
 
     //Filter by Name
-    $name   = $this->_formValues['sort_name'] ?? NULL;
+    $name = $this->_formValues['sort_name'] ?? NULL;
     if ($name != NULL) {
       if (strpos($name, '%') === FALSE) {
         $name = "%{$name}%";
@@ -171,7 +173,7 @@ class CRM_Gdpr_Form_Search_GroupcontactDetails extends CRM_Contact_Form_Search_C
     }
 
     //filter by Group
-    $group_id   = $this->_formValues['group_id'] ?? NULL;
+    $group_id = $this->_formValues['group_id'] ?? NULL;
     if ($group_id != NULL) {
       $params[$count] = [$group_id, 'Integer'];
       $clause[] = "group_contact.group_id = %{$count}";
@@ -179,21 +181,21 @@ class CRM_Gdpr_Form_Search_GroupcontactDetails extends CRM_Contact_Form_Search_C
     }
 
     //filter by group contact status
-    $group_status   = $this->_formValues['group_contact_status'] ?? NULL;
+    $group_status = $this->_formValues['group_contact_status'] ?? NULL;
     if (!empty($group_status)) {
-      $status   = '"'.implode('", "', array_keys($group_status)).'"';
+      $status   = '"' . implode('", "', array_keys($group_status)) . '"';
       $clause[] = "group_contact.status IN ({$status})";
     }
 
     foreach ($this->_params as $key => $filters) {
       if ($filters[0] == 'contact_type') {
-        $typeValue = '"'.implode('", "', $filters[2]).'"';
+        $typeValue = '"' . implode('", "', $filters[2]) . '"';
         if ($typeValue) {
           $clause[] = "contact_a.contact_type IN ({$typeValue})";
         }
       }
       if ($filters[0] == 'contact_sub_type') {
-        $typeValue = '"'.implode('", "', $filters[2]).'"';
+        $typeValue = '"' . implode('", "', $filters[2]) . '"';
         if ($typeValue) {
           $clause[] = "contact_a.contact_sub_type IN ({$typeValue})";
         }
@@ -221,7 +223,6 @@ class CRM_Gdpr_Form_Search_GroupcontactDetails extends CRM_Contact_Form_Search_C
       }
     }
 
-
     if (!empty($clause)) {
       $where .= implode(' AND ', $clause);
     }
@@ -234,7 +235,7 @@ class CRM_Gdpr_Form_Search_GroupcontactDetails extends CRM_Contact_Form_Search_C
    *
    * @return string, template path (findable through Smarty template path)
    */
-  function templateFile() {
+  public function templateFile() {
     return 'CRM/Gdpr/Form/Search/GroupcontactDetails.tpl';
   }
 
@@ -244,7 +245,8 @@ class CRM_Gdpr_Form_Search_GroupcontactDetails extends CRM_Contact_Form_Search_C
    * @param array $row modifiable SQL result row
    * @return void
    */
-  function alterRow(&$row) {
+  public function alterRow(&$row) {
     // $row['sort_name'] .= ' ( altered )';
   }
+
 }

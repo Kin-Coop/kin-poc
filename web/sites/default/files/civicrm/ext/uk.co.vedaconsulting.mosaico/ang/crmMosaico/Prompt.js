@@ -1,4 +1,4 @@
-(function(angular, $, _) {
+(function(angular, $) {
   angular.module('crmMosaico').factory('crmMosaicoPrompt', function($q) {
     // Display a quick question/prompt.
     // @return Promise<string>
@@ -6,10 +6,10 @@
       var dfr = $q.defer();
       var answer = window.prompt(question, defaultName);
 
-      if (!_.isEmpty(answer)) dfr.resolve(answer);
+      if (answer) dfr.resolve(answer);
       else dfr.reject();
 
       return dfr.promise;
     };
   });
-})(angular, CRM.$, CRM._);
+})(angular, CRM.$);

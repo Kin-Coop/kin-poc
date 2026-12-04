@@ -22,32 +22,45 @@ define('STRIPE_PHPUNIT_TEST', 1);
  */
 abstract class CRM_Stripe_TestBase extends CiviUnitTestCase implements HeadlessInterface, HookInterface {
 
-  /** @var int */
+  /**
+   * @var int*/
   protected int $created_ts;
-  /** @var int */
+  /**
+   * @var int*/
   protected int $contributionID;
-  /** @var int */
-  protected int $financialTypeID = 1;
-  /** @var array */
+  /**
+   * @var int*/
+  protected int $financialTypeID;
+  /**
+   * @var array*/
   protected array $contact;
-  /** @var int */
+  /**
+   * @var int*/
   protected int $contactID;
-  /** @var int */
+  /**
+   * @var int*/
   protected int $paymentProcessorID;
-  /** @var array of payment processor configuration values */
+  /**
+   * @var arrayofpaymentprocessorconfigurationvalues*/
   protected array $paymentProcessor;
-  /** @var CRM_Core_Payment_Stripe */
+  /**
+   * @var CRM_Core_Payment_Stripe*/
   protected \CRM_Core_Payment_Stripe $paymentObject;
-  /** @var string */
+  /**
+   * @var string*/
   protected string $trxn_id;
-  /** @var string */
+  /**
+   * @var string*/
   protected string $processorID;
-  /** @var string */
+  /**
+   * @var string*/
   protected string $cc = '4111111111111111';
-  /** @var string */
+  /**
+   * @var string*/
   protected string $total = '400.00';
 
-  /** @var array */
+  /**
+   * @var array*/
   protected array $contributionRecur = [
     'frequency_unit' => 'month',
     'frequency_interval' => 1,
@@ -76,14 +89,14 @@ abstract class CRM_Stripe_TestBase extends CiviUnitTestCase implements HeadlessI
     $reInstall = FALSE;
     // @todo when is this `if` statement ever true?
     if (!isset($reInstallOnce)) {
-      $reInstallOnce=TRUE;
+      $reInstallOnce = TRUE;
       $reInstall = TRUE;
     }
 
     $headless = \Civi\Test::headless();
 
-    foreach ($this->requiredExtensions as $extensionFile => $extensionKey) {
-      if (!is_dir(__DIR__ . '/../../../../../' . $extensionFile)) {
+    foreach ($this->requiredExtensions as $extensionKey) {
+      if ($this->isExtensionMissing($extensionKey)) {
         civicrm_api3('Extension', 'download', ['key' => $extensionKey]);
       }
       $headless->install($extensionKey);
@@ -92,6 +105,22 @@ abstract class CRM_Stripe_TestBase extends CiviUnitTestCase implements HeadlessI
     return $headless
       ->installMe(__DIR__)
       ->apply($reInstall);
+  }
+
+  /**
+   * Whether an extension is absent from every extension directory.
+   *
+   * Asks CiviCRM rather than checking a path next to this one, which does not
+   * hold when this extension is symlinked into the extensions directory.
+   */
+  private function isExtensionMissing(string $key): bool {
+    try {
+      \CRM_Extension_System::singleton()->getFullContainer()->getPath($key);
+      return FALSE;
+    }
+    catch (\CRM_Extension_Exception_MissingException $e) {
+      return TRUE;
+    }
   }
 
   /**
@@ -104,8 +133,8 @@ abstract class CRM_Stripe_TestBase extends CiviUnitTestCase implements HeadlessI
     // need to be done differently, so for now just install here until core
     // supports phpunit 10. This should be a no-op in phpunit 9 because it
     // will have already been installed in headless.
-    foreach ($this->requiredExtensions as $extensionFile => $extensionKey) {
-      if (!is_dir(__DIR__ . '/../../../../../' . $extensionFile)) {
+    foreach ($this->requiredExtensions as $extensionKey) {
+      if ($this->isExtensionMissing($extensionKey)) {
         civicrm_api3('Extension', 'download', ['key' => $extensionKey, 'install' => 0]);
       }
     }
@@ -113,6 +142,12 @@ abstract class CRM_Stripe_TestBase extends CiviUnitTestCase implements HeadlessI
     // There may be some future edge-cases where we also need to uninstall
     // in tearDown to get an accurate test but at the moment this is fine.
     civicrm_api3('Extension', 'install', ['key' => 'com.drastikbydesign.stripe']);
+
+    // Seeded IDs are offset in tests on newer CiviCRM, so don't assume 1.
+    $this->financialTypeID = \Civi\Api4\FinancialType::get(FALSE)
+      ->addWhere('name', '=', 'Donation')
+      ->execute()
+      ->single()['id'];
 
     // Create Stripe Checkout processor
     $this->setOrCreateStripeCheckoutPaymentProcessor();
@@ -127,7 +162,11 @@ abstract class CRM_Stripe_TestBase extends CiviUnitTestCase implements HeadlessI
    */
   public function tearDown(): void {
     $this->quickCleanUpFinancialEntities();
-    $this->quickCleanup(['civicrm_stripe_customers', 'civicrm_paymentprocessor_webhook']);
+    // civicrm_stripe_paymentintent rows are keyed by literal mock ids (eg.
+    // 'pi_mock') reused across many tests in this suite - without truncating
+    // it, a later test can pick up an earlier test's stale row and resolve
+    // to the wrong Contribution.
+    $this->quickCleanup(['civicrm_stripe_customers', 'civicrm_paymentprocessor_webhook', 'civicrm_stripe_paymentintent']);
     parent::tearDown();
   }
 
@@ -143,25 +182,27 @@ abstract class CRM_Stripe_TestBase extends CiviUnitTestCase implements HeadlessI
   /**
    * Create contact.
    */
-  function createContact() {
+  public function createContact() {
     if (!empty($this->contactID)) {
       return;
     }
     $results = civicrm_api3('Contact', 'create', [
       'contact_type' => 'Individual',
       'first_name' => 'Jose',
-      'last_name' => 'Lopez'
-    ]);;
+      'last_name' => 'Lopez',
+    ]);
     $this->contactID = $results['id'];
     $this->contact = array_pop($results['values']);
 
     // Now we have to add an email address.
     $email = 'susie@example.org';
-    civicrm_api3('email', 'create', [
-      'contact_id' => $this->contactID,
-      'email' => $email,
-      'location_type_id' => 1
-    ]);
+    \Civi\Api4\Email::create(FALSE)
+      ->setValues([
+        'contact_id' => $this->contactID,
+        'email' => $email,
+        'location_type_id:name' => 'Home',
+      ])
+      ->execute();
     $this->contact['email'] = $email;
   }
 
@@ -169,7 +210,7 @@ abstract class CRM_Stripe_TestBase extends CiviUnitTestCase implements HeadlessI
    * Create a stripe payment processor.
    *
    */
-  function createPaymentProcessor($overrideParams = []) {
+  public function createPaymentProcessor($overrideParams = []) {
     $params = array_merge([
       'name' => 'Stripe',
       'domain_id' => 'current_domain',
@@ -179,8 +220,9 @@ abstract class CRM_Stripe_TestBase extends CiviUnitTestCase implements HeadlessI
       'is_default' => 0,
       'is_test' => 1,
       'is_recur' => 1,
-      'user_name' => 'pk_test_PNlMrGPvqOxwLK6Y3A9B2EFn',
-      'password' => 'sk_test_WHbZbmFH97YpY2y4OpVfry9W',
+      // Placeholders: the tests mock the Stripe client and never call Stripe.
+      'user_name' => 'pk_test_mock',
+      'password' => 'sk_test_mock',
       'class_name' => 'Payment_Stripe',
       'billing_mode' => 1,
       'payment_instrument_id' => 1,
@@ -252,7 +294,7 @@ abstract class CRM_Stripe_TestBase extends CiviUnitTestCase implements HeadlessI
     $mockPaymentMethod = $this->createMock('Stripe\\PaymentMethod');
     $mockPaymentMethod->method('__get')
       ->will($this->returnValueMap([
-        [ 'id', 'pm_mock']
+        ['id', 'pm_mock'],
       ]));
     $stripeClient->paymentMethods = $this->createMock('Stripe\\Service\\PaymentMethodService');
     $stripeClient->paymentMethods
@@ -309,7 +351,7 @@ abstract class CRM_Stripe_TestBase extends CiviUnitTestCase implements HeadlessI
       'id' => 'pi_mock',
       'object' => 'payment_intent',
       'status' => 'succeeded',
-      'latest_charge' => 'ch_mock'
+      'latest_charge' => 'ch_mock',
     ]);
 
     $stripeClient->paymentIntents = $this->createMock('Stripe\\Service\\PaymentIntentService');
@@ -340,12 +382,14 @@ abstract class CRM_Stripe_TestBase extends CiviUnitTestCase implements HeadlessI
         'currency' => 'usd',
         'exchange_rate' => NULL,
         'object' => 'balance_transaction',
-        'available_on'  => '1686427505' // 2023-06-10 21:05:05
+    // 2023-06-10 21:05:05
+        'available_on'  => '1686427505',
       ]));
 
     $mockRefund = \Stripe\Refund::constructFrom([
-      'amount' => $this->total*100,
-      'charge_id' => 'ch_mock', //xxx
+      'amount' => $this->total * 100,
+    //xxx
+      'charge_id' => 'ch_mock',
       'created' => time(),
       'currency' => 'usd',
       'id' => 're_mock',
@@ -516,13 +560,13 @@ abstract class CRM_Stripe_TestBase extends CiviUnitTestCase implements HeadlessI
     $ret = $this->paymentObject->doPayment($params);
 
     /*if ($ret['payment_status'] === 'Completed') {
-      civicrm_api3('Payment', 'create', [
-        'trxn_id' => $ret['trxn_id'],
-        'total_amount' => $params['amount'],
-        'fee_amount' => $ret['fee_amount'],
-        'order_reference' => $ret['order_reference'],
-        'contribution_id' => $params['contributionID'],
-      ]);
+    civicrm_api3('Payment', 'create', [
+    'trxn_id' => $ret['trxn_id'],
+    'total_amount' => $params['amount'],
+    'fee_amount' => $ret['fee_amount'],
+    'order_reference' => $ret['order_reference'],
+    'contribution_id' => $params['contributionID'],
+    ]);
     }*/
     if (array_key_exists('trxn_id', $ret)) {
       $this->trxn_id = $ret['trxn_id'];
@@ -534,7 +578,7 @@ abstract class CRM_Stripe_TestBase extends CiviUnitTestCase implements HeadlessI
     if (array_key_exists('contributionRecurID', $ret)) {
       // Get processor id.
       $sql = "SELECT processor_id FROM civicrm_contribution_recur WHERE id = %0";
-      $params = [ 0 => [ $ret['contributionRecurID'], 'Integer' ] ];
+      $params = [0 => [$ret['contributionRecurID'], 'Integer']];
       $dao = CRM_Core_DAO::executeQuery($sql, $params);
       if ($dao->N > 0) {
         $dao->fetch();
@@ -573,7 +617,7 @@ abstract class CRM_Stripe_TestBase extends CiviUnitTestCase implements HeadlessI
    * @throws \CRM_Core_Exception
    */
   public function setupPendingContribution($params = []): array {
-     $contribution = civicrm_api3('contribution', 'create', array_merge([
+    $contribution = civicrm_api3('contribution', 'create', array_merge([
       'contact_id' => $this->contactID,
       'payment_processor_id' => $this->paymentProcessorID,
       // processor provided ID - use contact ID as proxy.
@@ -582,7 +626,7 @@ abstract class CRM_Stripe_TestBase extends CiviUnitTestCase implements HeadlessI
       'financial_type_id' => $this->financialTypeID,
       'contribution_status_id' => 'Pending',
       'is_test' => 1,
-     ], $params));
+    ], $params));
     $this->assertEquals(0, $contribution['is_error']);
     $contribution = \Civi\Api4\Contribution::get(FALSE)
       ->addWhere('id', '=', $contribution['id'])

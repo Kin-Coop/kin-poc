@@ -11,10 +11,6 @@ class CRM_Civirules_Upgrader extends CRM_Extension_Upgrader_Base {
    * Perform actions after install
    */
   public function postInstall() {
-    $ruleTagOptionGroup = CRM_Civirules_Utils_OptionGroup::getSingleWithName('civirule_rule_tag');
-    if (empty($ruleTagOptionGroup)) {
-      CRM_Civirules_Utils_OptionGroup::create('civirule_rule_tag', 'Tags for CiviRules', 'Tags used to filter CiviRules on the CiviRules page');
-    }
     self::postUpgrade();
   }
 
@@ -453,7 +449,9 @@ class CRM_Civirules_Upgrader extends CRM_Extension_Upgrader_Base {
         $this->executeSqlFile('sql/createUpgrade2035Tables.sql');
         $pre210 = new CRM_Civirules_SaveUpgrade2035($triggerId);
         $pre210->saveOldRecords();
-        CRM_Core_Session::setStatus(E::ts("The upgrade has deleted ") . $count . E::ts(" rules with trigger Case is added. \n\n These rules and their data have been saved in tables civirule_per210_rule, civirule_pre210_rule_action and civirule_pre210_condition. \n\n You need to manually re-create those rules with the trigger Case Activitity added with condition activity_type is Open Case (see https://lab.civicrm.org/extensions/civirules/issues/45"), E::ts("Upgrade has DELETED rules!"), "info");
+        CRM_Core_Session::setStatus(E::ts('The upgrade has deleted %1 rules with trigger Case is added.', [1 => $count])
+          . "\n\n" . E::ts('These rules and their data have been saved in tables civirule_per210_rule, civirule_pre210_rule_action and civirule_pre210_condition.')
+          . "\n\n" . E::ts('You need to manually re-create those rules with the trigger Case Activitity added with condition activity_type is Open Case (see https://lab.civicrm.org/extensions/civirules/issues/45)'), E::ts("Upgrade has DELETED rules!"), "info");
         // delete all current rules with trigger case added
         CRM_Core_DAO::executeQuery("DELETE FROM civirule_rule  WHERE trigger_id = %1", [1 => [$triggerId, "Integer"]]);
       }
@@ -489,7 +487,6 @@ class CRM_Civirules_Upgrader extends CRM_Extension_Upgrader_Base {
     $className = "CRM_CivirulesConditions_Contact_HasTag";
     $conditionId = CRM_Core_DAO::singleValueQuery("SELECT id FROM civirule_condition WHERE name = %1", [
       1 => [$conditionName, "String"],
-      2 => [$className, "String"],
     ]);
     if ($conditionId) {
       // check if there are any usages of this condition and if so, warn user
@@ -497,8 +494,7 @@ class CRM_Civirules_Upgrader extends CRM_Extension_Upgrader_Base {
         JOIN civirule_rule AS b ON a.rule_id = b.id WHERE a.condition_id = %1";
       $dao = CRM_Core_DAO::executeQuery($query, [1 => [(int) $conditionId, "Integer"]]);
       while ($dao->fetch()) {
-        $message = E::ts("The condition Entity Has/Does Not Have Tag is used in the rule ") . $dao->label . E::ts(" (rule ID ") . $dao->rule_id
-          . E::ts(") but this condition is now changed to Contact Has/Does Not Have Tag. Please inspect this rule to see if the configuration is still applicable");
+        $message = E::ts('The condition Entity Has/Does Not Have Tag is used in the rule %1 (rule ID %2) but this condition is now changed to Contact Has/Does Not Have Tag. Please inspect this rule to see if the configuration is still applicable', [1 => $dao->label, 2 => $dao->rule_id]);
         Civi::log()->warning($message);
         CRM_Core_Session::setStatus($message, E::ts("Condition on rule [%1] changed", [1 => $dao->rule_id]), 'error');
       }
@@ -783,6 +779,25 @@ WHERE contact_id NOT IN (select id from civicrm_contact c where c.id=rl.contact_
   }
 
   /**
+   * Switch contact trash/restore triggers from op='update' to op='edit'.
+   */
+  public function upgrade_3011() {
+    $this->ctx->log->info('Applying update 3011 - switch contact trash/restore triggers to op=edit');
+    CRM_Civirules_Utils_Upgrader::insertTriggersFromJson(E::path('sql/triggers.json'));
+    return TRUE;
+  }
+
+  /**
+   * Repair status condition params serialized more than once, and store old
+   * single-status and entity specific key params in the current shape.
+   */
+  public function upgrade_3012() {
+    $this->ctx->log->info('Applying update 3012 - repair status condition params');
+    CRM_Civirules_Utils_Upgrader::repairStatusConditionParams();
+    return TRUE;
+  }
+
+  /**
    * Done row by row rather than with a window function, which needs MySQL 8 /
    * MariaDB 10.2 and is not guaranteed by CiviCRM's own requirements.
    *
@@ -805,6 +820,39 @@ WHERE contact_id NOT IN (select id from civicrm_contact c where c.id=rl.contact_
         [1 => [$weight, 'Integer'], 2 => [$dao->id, 'Integer']]
       );
     }
+  }
+
+  /**
+   * Drop the legacy CiviRules tag system that upgrade_3007 migrated off of:
+   * the `civirule_rule_tag` join table and the `civirule_rule_tag` OptionGroup
+   * (which cascades to its OptionValues). See #246/#251.
+   *
+   * This was deliberately left in place for one release after upgrade_3007
+   * as a rollback safety net - this step is the follow-up cleanup.
+   *
+   * Safe to re-run: both the table and the option group are only dropped if
+   * they still exist.
+   */
+  public function upgrade_3013() {
+    $this->ctx->log->info('Applying update 3013 - remove legacy CiviRules tag system');
+
+    if (CRM_Core_DAO::checkTableExists('civirule_rule_tag')) {
+      CRM_Core_DAO::executeQuery('DROP TABLE civirule_rule_tag');
+    }
+
+    $optionGroupId = CRM_Core_DAO::singleValueQuery(
+      'SELECT id FROM civicrm_option_group WHERE name = %1',
+      [1 => ['civirule_rule_tag', 'String']]
+    );
+    if ($optionGroupId) {
+      // Deleting the group cascades to its OptionValues
+      // (FK_civicrm_option_value_option_group_id is ON DELETE CASCADE).
+      \Civi\Api4\OptionGroup::delete(FALSE)
+        ->addWhere('id', '=', $optionGroupId)
+        ->execute();
+    }
+
+    return TRUE;
   }
 
 }

@@ -21,7 +21,7 @@
             </tbody>
           </table>
           <div class="crm-submit-buttons">
-              {include file="CRM/common/formButtons.tpl" location="bottom"}
+              {include file="CRM/common/formButtons.tpl"}
           </div>
         </div><!- /.crm-accordion-body -->
       </div><!-- /.crm-accordion-wrapper -->
@@ -30,15 +30,15 @@
 
     <div class="action-link">
       <a class="button" href="{crmURL p="civicrm/admin/civiconfig/edit" q="reset=1&action=add" }">
-        <i class="crm-i fa-plus-circle">&nbsp;</i>
+        <i class="crm-i fa-plus-circle" role="img" aria-hidden="true">&nbsp;</i>
           {ts}Add Configuration Set{/ts}
       </a>
       <a class="button" href="{crmURL p="civicrm/admin/civiconfig/import" q="reset=1&action=add" }">
-        <i class="crm-i fa-upload">&nbsp;</i>
+        <i class="crm-i fa-upload" role="img" aria-hidden="true">&nbsp;</i>
           {ts}Import Configuration{/ts}
       </a>
       <a class="button" href="{crmURL p="civicrm/admin/civiconfig/settings" q="reset=1" }">
-        <i class="crm-i fa-gear">&nbsp;</i>
+        <i class="crm-i fa-gear" role="img" aria-hidden="true">&nbsp;</i>
           {ts}Settings{/ts}
       </a>
     </div>
@@ -46,6 +46,7 @@
     <div class="clear"></div>
 
     <div class="crm-results-block">
+        {include file="CRM/common/pager.tpl" location="top"}
 
       <div class="crm-search-results">
         <table class="selector row-highlight">
@@ -70,11 +71,11 @@
                   <div class="crm-configure-actions">
                         <span class="btn-slide crm-hover-button">{ts}Actions{/ts}
                         <ul class="panel">
-                          <li><a class="action-item crm-hover-button" href="{crmURL p='civicrm/admin/civiconfig/edit' q="reset=1&action=update&id=`$config_item_set.id`"}"title="{ts}Edit Configuration Set{/ts}">{ts}Edit{/ts}</a></li>
-                          <li><a class="action-item crm-hover-button" href="{crmURL p='civicrm/admin/civiconfig/export' q="reset=1&action=preview&id=`$config_item_set.id`"}"title="{ts}Export Configuration Set{/ts}">{ts}Export{/ts}</a></li>
-                          <li><a class="action-item crm-hover-button" href="{crmURL p='civicrm/admin/civiconfig/edit' q="reset=1&action=delete&id=`$config_item_set.id`"}"title="{ts}Delete Configuration Set{/ts}">{ts}Delete{/ts}</a></li>
+                          <li><a class="action-item crm-hover-button" href="{crmURL p='civicrm/admin/civiconfig/edit' q="reset=1&action=update&id=`$config_item_set.id`"}"title="{ts escape='htmlattribute'}Edit Configuration Set{/ts}">{ts}Edit{/ts}</a></li>
+                          <li><a class="action-item crm-hover-button" href="{crmURL p='civicrm/admin/civiconfig/export' q="reset=1&action=preview&id=`$config_item_set.id`"}"title="{ts escape='htmlattribute'}Export Configuration Set{/ts}">{ts}Export{/ts}</a></li>
+                          <li><a class="action-item crm-hover-button" href="{crmURL p='civicrm/admin/civiconfig/edit' q="reset=1&action=delete&id=`$config_item_set.id`"}"title="{ts escape='htmlattribute'}Delete Configuration Set{/ts}">{ts}Delete{/ts}</a></li>
                           {if $config_item_set.import_file_format && $config_item_set.import_sub_directory}
-                            <li><a class="action-item crm-hover-button" href="{crmURL p='civicrm/admin/civiconfig/import' q="reset=1&action=update&id=`$config_item_set.id`"}"title="{ts}Import Configuration Set{/ts}">{ts}Import{/ts}</a></li>
+                            <li><a class="action-item crm-hover-button" href="{crmURL p='civicrm/admin/civiconfig/import' q="reset=1&action=update&id=`$config_item_set.id`"}"title="{ts escape='htmlattribute'}Import Configuration Set{/ts}">{ts}Import{/ts}</a></li>
                           {/if}
                         </ul>
                         </span>
@@ -85,6 +86,7 @@
         </table>
       </div>
 
+        {include file="CRM/common/pager.tpl" location="bottom"}
     </div>
   </div>
 

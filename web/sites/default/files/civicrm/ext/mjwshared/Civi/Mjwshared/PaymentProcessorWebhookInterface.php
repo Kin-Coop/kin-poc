@@ -47,7 +47,14 @@ interface PaymentProcessorWebhookInterface {
    * and are responsible for updating the row's status/message/
    * processed_date themselves - the job only flips new -> processing
    * before calling this, and handles releasing rows stuck in 'processing'
-   * back to 'new' if the time limit is exceeded.
+   * back to 'new' if the time limit is exceeded. Implementations have
+   * responsibility to:
+   *
+   * - attempt to process the event.
+   * - catch expected and unexpected exceptions, and handle appropriately.
+   * - update the stored $webhookEvent to error|success, optionally
+   *   providing a message.
+   * - return TRUE for success, FALSE for error.
    *
    * @param array $webhookEvent
    *   The full PaymentprocessorWebhook row (id, payment_processor_id,
