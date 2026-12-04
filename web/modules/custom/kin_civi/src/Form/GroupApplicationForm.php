@@ -30,6 +30,7 @@ class GroupApplicationForm extends FormBase {
   const ADMIN_RELATIONSHIP_TYPE = 11;   // Household Admin of
   const STATUS_FIELD_ID = 40;           // Relationship status (custom_40)
   const REASON_FIELD_ID = 41;           // Why do you want to join? (custom_41)
+  const LEAVING_REASON_FIELD_ID = 42;   // Why are you leaving? (custom_42)
   const ACTIVITY_TYPE_ID = 64;          // Member Application Status Updated
 
   /**
@@ -64,10 +65,11 @@ class GroupApplicationForm extends FormBase {
 
     $statusField = $this->customFieldName(self::STATUS_FIELD_ID);
     $reasonField = $this->customFieldName(self::REASON_FIELD_ID);
+    $leavingReasonField = $this->customFieldName(self::LEAVING_REASON_FIELD_ID);
 
     // The member's most recent "Household Member of" relationship to the group.
     $relationship = Relationship::get(FALSE)
-      ->addSelect('id', $statusField, $reasonField)
+      ->addSelect('id', $statusField, $reasonField, $leavingReasonField)
       ->addWhere('contact_id_a', '=', $memberId)
       ->addWhere('contact_id_b', '=', $groupId)
       ->addWhere('relationship_type_id', '=', self::MEMBER_RELATIONSHIP_TYPE)
@@ -113,10 +115,11 @@ class GroupApplicationForm extends FormBase {
       '#title' => $this->t('Member'),
       '#markup' => $this->displayValue($member['display_name'] ?? ''),
     ];
+    // Show the reason that goes with the request: leaving or joining.
     $form['reason'] = [
       '#type' => 'item',
-      '#title' => $this->t('Why I want to join'),
-      '#markup' => $this->displayValue((string) ($relationship[$reasonField] ?? ''), TRUE),
+      '#title' => $leaving ? $this->t('Why I am leaving') : $this->t('Why I want to join'),
+      '#markup' => $this->displayValue((string) ($relationship[$leaving ? $leavingReasonField : $reasonField] ?? ''), TRUE),
     ];
 
     if ($pending) {
@@ -269,36 +272,19 @@ class GroupApplicationForm extends FormBase {
     }
     [, $fromEmail] = \CRM_Core_BAO_Domain::getNameAndEmail(TRUE);
     $groupName = Html::escape($kin['group']['display_name'] ?? '');
-    if(strrpos($newLabel, 'Approved') !== false) {
+    if (stripos($newLabel, 'approved') !== FALSE) {
       $status = 'approved';
     } else {
       $status = 'declined';
     }
-    $intro = $kin['leaving']
-      ? "Your request to leave the group $groupName has been $status."
-      : "Your application to join the group $groupName has been $status.";
 
     $last = '';
-    
+
     if(!$kin['leaving'] && $status === 'approved') {
       $last = '<a href="/user/login">Log in</a> now to visit your new group page.';
     }
 
-
-    /*
-      \CRM_Utils_Mail::send([
-        'from' => '"Kin Cooperative" <' . $fromEmail . '>',
-        'toName' => $kin['member']['display_name'] ?? '',
-        'toEmail' => $toEmail,
-        'subject' => $kin['leaving'] ? 'Kin Group Withdrawal' : 'Kin Group Application',
-        'html' => '<p>Hi ' . Html::escape($kin['member']['first_name'] ?? '') . ',</p>'
-          . '<p>' . $intro . '<br><br><strong>' . Html::escape($newLabel) . '</strong></p>'
-          . '<p><a href="https://kin.coop">Log in now</a> to visit your group page.</p>'
-          . '<p>The Kin Cooperative Team</p>',
-      ]);
-    */
-
-    $member_id = $kin['member']['id'];
+    $member_id = $kin['member_id'];
 
     try {
       $params = [
@@ -318,7 +304,7 @@ class GroupApplicationForm extends FormBase {
       civicrm_api3('MessageTemplate', 'send', $params);
       \Civi::log()->info('kin_civi: Sent group ' . $status . ' email to ' . $toEmail . ' (id: ' . $member_id . ')');
 
-    } catch (Exception $e) {
+    } catch (\Exception $e) {
       \Civi::log()->error('Failed to send to contact ' . $member_id . ': ' . $e->getMessage());
     }
   }
