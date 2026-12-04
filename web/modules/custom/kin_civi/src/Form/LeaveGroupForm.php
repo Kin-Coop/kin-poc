@@ -32,6 +32,9 @@ class LeaveGroupForm extends FormBase {
   const LEAVING_REASON_FIELD_ID = 42;   // Why are you leaving? (custom_42)
   const ACTIVITY_TYPE_ID = 65;          // Request to leave group
   const NOTIFY_EMAIL = 'members@kin.coop';
+  const ADMIN_RELATIONSHIP_TYPE = 11;   // Household Admin of
+  // The "sign in here" link in the email to group admins.
+  const SIGN_IN_URL = 'https://kin.coop/user/login';
 
   /**
    * {@inheritdoc}
@@ -164,6 +167,7 @@ class LeaveGroupForm extends FormBase {
 
     $this->recordActivity($kin);
     $this->notifyKin($kin, $reason);
+    $this->notifyAdmins($kin);
 
     $this->messenger()->addStatus($this->t('Your request to leave the group has been sent. We will let you know as soon as it has been processed.'));
     $form_state->setRedirectUrl(Url::fromUserInput('/member/group/' . $kin['group_id']));
@@ -255,6 +259,51 @@ class LeaveGroupForm extends FormBase {
         . '<p>The group admin(s) have been informed.</p>',
     ];
     \CRM_Utils_Mail::send($params);
+  }
+
+  /**
+   * Email each active admin of the group so they can approve the request.
+   */
+  protected function notifyAdmins(array $kin): void {
+    [$fromName, $fromEmail] = \CRM_Core_BAO_Domain::getNameAndEmail(TRUE);
+    $admins = Relationship::get(FALSE)
+      ->addSelect('contact_id_a', 'contact_id_a.first_name', 'contact_id_a.display_name', 'contact_id_a.email_primary.email')
+      ->addWhere('contact_id_b', '=', $kin['group_id'])
+      ->addWhere('relationship_type_id', '=', self::ADMIN_RELATIONSHIP_TYPE)
+      ->addWhere('is_active', '=', TRUE)
+      ->execute();
+
+    foreach ($admins as $admin) {
+      $toEmail = $admin['contact_id_a.email_primary.email'] ?? '';
+      if (!$toEmail) {
+        continue;
+      }
+      $adminName = $admin['contact_id_a.first_name'] ?: $admin['contact_id_a.display_name'];
+      $memberName = $kin['member_name'];
+
+      $params = [
+        'from' => '"' . $fromName . '" <' . $fromEmail . '>',
+        'toName' => $admin['contact_id_a.display_name'],
+        'toEmail' => $toEmail,
+        'subject' => $adminName . ', ' . $memberName . ' wants to leave your group',
+        'html' => '<p>Hi ' . Html::escape($adminName) . ',</p>'
+          . '<p>' . Html::escape($memberName) . ' of your group has requested to leave. As admin, you need to approve or deny the request.</p>'
+          . '<p>Please sign in <a href="' . Html::escape(self::SIGN_IN_URL) . '">here</a> and take action.</p>'
+          . '<p>The Kin Cooperative Team</p>',
+        'text' => "Hi $adminName,\n\n"
+          . "$memberName of your group has requested to leave. As admin, you need to approve or deny the request.\n\n"
+          . 'Please sign in here and take action: ' . self::SIGN_IN_URL . "\n\n"
+          . 'The Kin Cooperative Team',
+      ];
+
+      // One failed email shouldn't stop the others or break the form.
+      try {
+        \CRM_Utils_Mail::send($params);
+      }
+      catch (\Exception $e) {
+        \Civi::log()->error('kin_civi: failed to email group admin ' . $admin['contact_id_a'] . ': ' . $e->getMessage());
+      }
+    }
   }
 
 }
