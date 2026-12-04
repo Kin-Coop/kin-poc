@@ -62,3 +62,12 @@ kin_civi.group_application:
     _custom_access: '\Drupal\kin_civi\Form\GroupApplicationForm::access'
   options:
     no_cache: TRUE
+kin_civi.leave_group:
+  path: '/members/leave-group'
+  defaults:
+    _form: '\Drupal\kin_civi\Form\LeaveGroupForm'
+    _title: 'Leave group'
+  requirements:
+    _custom_access: '\Drupal\kin_civi\Form\LeaveGroupForm::access'
+  options:
+    no_cache: TRUE
