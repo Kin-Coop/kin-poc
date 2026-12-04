@@ -298,10 +298,12 @@ class GroupApplicationForm extends FormBase {
       ]);
     */
 
+    $member_id = $kin['member']['id'];
+
     try {
       $params = [
-        'id' => 171, // Message Template ID
-        'contact_id' => $kin['member']['id'], // Recipient’s contact ID
+        'id' => 172, // Message Template ID
+        'contact_id' => $member_id, // Recipient’s contact ID
         'from' => '"Kin Cooperative" <members@kin.coop>',
         // Optional: specify email override if you want to force a specific address
         'to_email' => $toEmail,
@@ -314,9 +316,10 @@ class GroupApplicationForm extends FormBase {
       ];
 
       civicrm_api3('MessageTemplate', 'send', $params);
+      \Civi::log()->info('kin_civi: Sent group ' . $status . ' email to ' . $toEmail . ' (id: ' . $member_id . ')');
 
     } catch (Exception $e) {
-      \Civi::log()->error('Failed to send to contact ' . $admin['contact_id_a'] . ': ' . $e->getMessage());
+      \Civi::log()->error('Failed to send to contact ' . $member_id . ': ' . $e->getMessage());
     }
   }
 
