@@ -391,8 +391,12 @@ form {
 #webform-submission-non-member-payment-add-form,
 #webform-submission-create-group-add-form,
 #webform-submission-group-profile-add-form,
+#user-form,
 #kin-civi-group-application-form {
-  fieldset.blue, fieldset.radios--wrapper, fieldset.checkboxes--wrapper {
+  fieldset.blue,
+  fieldset.radios--wrapper,
+  fieldset#edit-private-messages,
+  fieldset.checkboxes--wrapper {
     margin-top: 2rem;
     border: 1px solid $primary;
     padding: 1rem;
@@ -407,6 +411,17 @@ form {
         color: #fff;
         margin-top: -18px;
       }
+    }
+
+    label {
+
+    }
+
+    fieldset {
+      padding: 1rem;
+      border: 1px solid $primary;
+      border-radius: 6px;
+      margin: 1.3rem 1rem .7rem;
     }
   }
 
@@ -423,6 +438,52 @@ form#kin-civi-group-application-form {
     label {
       color: $primary;
       font-weight: 500;
+    }
+  }
+}
+
+#user-form {
+  @extend .vstack;
+
+  .field--type-image {
+    @extend .order-first;
+  }
+
+  .field--name-field-members-wall {
+    @extend .order-first;
+  }
+
+  .form-item {
+    &.form-type-password,
+    &.form-type-email,
+    &.form-type-managed-file,
+    &.form-type-password-confirm {
+      border: 1px solid $primary;
+      border-radius: 6px;
+      padding: .7rem 1.2rem;
+
+      > label {
+        margin: -.7rem -1.2rem 1.2rem;
+        padding: .4rem 1.2rem;
+        background: $primary;
+        color: #fff;
+        border-top-left-radius: 6px;
+        border-top-right-radius: 6px;
+      }
+
+      &.confirm-parent {
+        margin: 1rem 0;
+      }
+    }
+
+    &.form-type-checkbox {
+      border: 1px solid $primary;
+      border-radius: 6px;
+      padding: .7rem 1.2rem .7rem 2.8rem;
+
+      label {
+        color: #000;
+      }
     }
   }
 }
