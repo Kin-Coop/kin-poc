@@ -1784,6 +1784,27 @@ div.block.vertical {
   }
 }
 
+details {
+  interpolate-size: allow-keywords;
+}
+
+details::details-content {
+  height: 0;
+  overflow: hidden;
+  transition: height 0.5s ease, content-visibility 0.5s ease allow-discrete;
+}
+
+details[open]::details-content {
+  height: auto;
+}
+
+#edit-private-messages {
+  .accordion-button::after {
+    background-image: var(--bs-accordion-btn-icon);
+    filter: brightness(0) invert(1);
+  }
+}
+
 .accordion-header {
   margin-bottom: .8rem !important;
 
@@ -1791,7 +1812,7 @@ div.block.vertical {
     font-family: "bootstrap-icons";
     display: block;
     float: right;
-    content: "\f235";
+    //content: "\f235";
 
   }
   &.collapsed {
@@ -1800,7 +1821,7 @@ div.block.vertical {
     border-bottom-right-radius: 6px;
 
     &:after {
-      content: "\f229";
+      //content: "\f229";
     }
   }
 }
@@ -1871,11 +1892,18 @@ div.block.vertical {
   }
 }
 
-.field--name-user-picture,
 .views-field-user-picture,
 .picture {
   img {
     border-radius: 50%;
+  }
+}
+
+.field--name-user-picture {
+  .image-preview {
+    img {
+      border-radius: 50%;
+    }
   }
 }
 
