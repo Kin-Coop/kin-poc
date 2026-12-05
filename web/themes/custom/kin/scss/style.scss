@@ -486,6 +486,53 @@ form#kin-civi-group-application-form {
       }
     }
   }
+
+  #edit-private-messages .accordion-item {
+    border: 1px solid $primary;
+    border-radius: 6px;
+    padding: .7rem 1.2rem 0;
+    margin: 0 !important;
+
+    .accordion-header {
+      margin: -.7rem -1.2rem 0 !important;
+      padding: .4rem 1.2rem;
+      background: $primary;
+      color: #fff;
+      border-top-left-radius: 6px;
+      border-top-right-radius: 6px;
+      width: auto;
+      font-size: 1.2rem;
+    }
+
+    .accordion-body {
+      padding-top: 0;
+      padding-bottom: 0;
+      padding-left: 0;
+      padding-right: 0;
+
+      fieldset {
+        border: 1px solid $primary;
+        border-radius: 6px;
+        padding: .7rem 1.2rem;
+        margin: 0 0 1.5rem 0;
+
+        > legend span {
+          margin-top: 2.4rem;
+          margin-left: -1.3rem;
+          margin-right: -1.3rem;
+          padding: .4rem 1.2rem;
+          background: $primary;
+          color: #fff;
+          border-top-left-radius: 6px;
+          border-top-right-radius: 6px;
+        }
+
+        .description {
+          color: $primary;
+        }
+      }
+    }
+  }
 }
 
 #webform-submission-candidate-voting-add-form {

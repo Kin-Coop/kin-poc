@@ -65,6 +65,13 @@ function kin_preprocess_html(&$variables) {
   }
 }
 
+function kin_form_user_form_alter(array &$form, \Drupal\Core\Form\FormStateInterface $form_state) {
+  if (isset($form['private_messages'])) {
+    $form['private_messages']['#type'] = 'details';
+    $form['private_messages']['#open'] = FALSE;
+  }
+}
+
 /**
  * Implements hook_preprocess_page().
  */
