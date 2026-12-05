@@ -7237,7 +7237,7 @@ footer.footer.navbar > div,
   align-self: stretch;
 }
 
-.vstack {
+.vstack, #user-form {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -7947,7 +7947,7 @@ footer.footer.navbar > div,
   align-self: stretch !important;
 }
 
-.order-first {
+.order-first, #user-form .field--name-field-members-wall, #user-form .field--type-image {
   order: -1 !important;
 }
 
@@ -13213,51 +13213,107 @@ form.webform-submission-join-kin-group-form .form-type-checkbox .description {
   margin-left: 0;
 }
 
-#webform-submission-non-member-payment-add-form fieldset.blue, #webform-submission-non-member-payment-add-form fieldset.radios--wrapper, #webform-submission-non-member-payment-add-form fieldset.checkboxes--wrapper,
+#webform-submission-non-member-payment-add-form fieldset.blue,
+#webform-submission-non-member-payment-add-form fieldset.radios--wrapper,
+#webform-submission-non-member-payment-add-form fieldset#edit-private-messages,
+#webform-submission-non-member-payment-add-form fieldset.checkboxes--wrapper,
 #webform-submission-create-group-add-form fieldset.blue,
 #webform-submission-create-group-add-form fieldset.radios--wrapper,
+#webform-submission-create-group-add-form fieldset#edit-private-messages,
 #webform-submission-create-group-add-form fieldset.checkboxes--wrapper,
 #webform-submission-group-profile-add-form fieldset.blue,
 #webform-submission-group-profile-add-form fieldset.radios--wrapper,
+#webform-submission-group-profile-add-form fieldset#edit-private-messages,
 #webform-submission-group-profile-add-form fieldset.checkboxes--wrapper,
+#user-form fieldset.blue,
+#user-form fieldset.radios--wrapper,
+#user-form fieldset#edit-private-messages,
+#user-form fieldset.checkboxes--wrapper,
 #kin-civi-group-application-form fieldset.blue,
 #kin-civi-group-application-form fieldset.radios--wrapper,
+#kin-civi-group-application-form fieldset#edit-private-messages,
 #kin-civi-group-application-form fieldset.checkboxes--wrapper {
   margin-top: 2rem;
   border: 1px solid #2D4C9B;
   padding: 1rem;
   border-radius: 6px;
 }
-#webform-submission-non-member-payment-add-form fieldset.blue legend, #webform-submission-non-member-payment-add-form fieldset.radios--wrapper legend, #webform-submission-non-member-payment-add-form fieldset.checkboxes--wrapper legend,
+#webform-submission-non-member-payment-add-form fieldset.blue legend,
+#webform-submission-non-member-payment-add-form fieldset.radios--wrapper legend,
+#webform-submission-non-member-payment-add-form fieldset#edit-private-messages legend,
+#webform-submission-non-member-payment-add-form fieldset.checkboxes--wrapper legend,
 #webform-submission-create-group-add-form fieldset.blue legend,
 #webform-submission-create-group-add-form fieldset.radios--wrapper legend,
+#webform-submission-create-group-add-form fieldset#edit-private-messages legend,
 #webform-submission-create-group-add-form fieldset.checkboxes--wrapper legend,
 #webform-submission-group-profile-add-form fieldset.blue legend,
 #webform-submission-group-profile-add-form fieldset.radios--wrapper legend,
+#webform-submission-group-profile-add-form fieldset#edit-private-messages legend,
 #webform-submission-group-profile-add-form fieldset.checkboxes--wrapper legend,
+#user-form fieldset.blue legend,
+#user-form fieldset.radios--wrapper legend,
+#user-form fieldset#edit-private-messages legend,
+#user-form fieldset.checkboxes--wrapper legend,
 #kin-civi-group-application-form fieldset.blue legend,
 #kin-civi-group-application-form fieldset.radios--wrapper legend,
+#kin-civi-group-application-form fieldset#edit-private-messages legend,
 #kin-civi-group-application-form fieldset.checkboxes--wrapper legend {
   background-color: transparent;
   display: contents;
 }
-#webform-submission-non-member-payment-add-form fieldset.blue legend span, #webform-submission-non-member-payment-add-form fieldset.radios--wrapper legend span, #webform-submission-non-member-payment-add-form fieldset.checkboxes--wrapper legend span,
+#webform-submission-non-member-payment-add-form fieldset.blue legend span,
+#webform-submission-non-member-payment-add-form fieldset.radios--wrapper legend span,
+#webform-submission-non-member-payment-add-form fieldset#edit-private-messages legend span,
+#webform-submission-non-member-payment-add-form fieldset.checkboxes--wrapper legend span,
 #webform-submission-create-group-add-form fieldset.blue legend span,
 #webform-submission-create-group-add-form fieldset.radios--wrapper legend span,
+#webform-submission-create-group-add-form fieldset#edit-private-messages legend span,
 #webform-submission-create-group-add-form fieldset.checkboxes--wrapper legend span,
 #webform-submission-group-profile-add-form fieldset.blue legend span,
 #webform-submission-group-profile-add-form fieldset.radios--wrapper legend span,
+#webform-submission-group-profile-add-form fieldset#edit-private-messages legend span,
 #webform-submission-group-profile-add-form fieldset.checkboxes--wrapper legend span,
+#user-form fieldset.blue legend span,
+#user-form fieldset.radios--wrapper legend span,
+#user-form fieldset#edit-private-messages legend span,
+#user-form fieldset.checkboxes--wrapper legend span,
 #kin-civi-group-application-form fieldset.blue legend span,
 #kin-civi-group-application-form fieldset.radios--wrapper legend span,
+#kin-civi-group-application-form fieldset#edit-private-messages legend span,
 #kin-civi-group-application-form fieldset.checkboxes--wrapper legend span {
   background-color: #2D4C9B;
   color: #fff;
   margin-top: -18px;
 }
+#webform-submission-non-member-payment-add-form fieldset.blue fieldset,
+#webform-submission-non-member-payment-add-form fieldset.radios--wrapper fieldset,
+#webform-submission-non-member-payment-add-form fieldset#edit-private-messages fieldset,
+#webform-submission-non-member-payment-add-form fieldset.checkboxes--wrapper fieldset,
+#webform-submission-create-group-add-form fieldset.blue fieldset,
+#webform-submission-create-group-add-form fieldset.radios--wrapper fieldset,
+#webform-submission-create-group-add-form fieldset#edit-private-messages fieldset,
+#webform-submission-create-group-add-form fieldset.checkboxes--wrapper fieldset,
+#webform-submission-group-profile-add-form fieldset.blue fieldset,
+#webform-submission-group-profile-add-form fieldset.radios--wrapper fieldset,
+#webform-submission-group-profile-add-form fieldset#edit-private-messages fieldset,
+#webform-submission-group-profile-add-form fieldset.checkboxes--wrapper fieldset,
+#user-form fieldset.blue fieldset,
+#user-form fieldset.radios--wrapper fieldset,
+#user-form fieldset#edit-private-messages fieldset,
+#user-form fieldset.checkboxes--wrapper fieldset,
+#kin-civi-group-application-form fieldset.blue fieldset,
+#kin-civi-group-application-form fieldset.radios--wrapper fieldset,
+#kin-civi-group-application-form fieldset#edit-private-messages fieldset,
+#kin-civi-group-application-form fieldset.checkboxes--wrapper fieldset {
+  padding: 1rem;
+  border: 1px solid #2D4C9B;
+  border-radius: 6px;
+  margin: 1.3rem 1rem 0.7rem;
+}
 #webform-submission-non-member-payment-add-form fieldset#edit-payee-select,
 #webform-submission-create-group-add-form fieldset#edit-payee-select,
 #webform-submission-group-profile-add-form fieldset#edit-payee-select,
+#user-form fieldset#edit-payee-select,
 #kin-civi-group-application-form fieldset#edit-payee-select {
   margin-top: 0;
 }
@@ -13265,6 +13321,31 @@ form.webform-submission-join-kin-group-form .form-type-checkbox .description {
 form#kin-civi-group-application-form .form-item label {
   color: #2D4C9B;
   font-weight: 500;
+}
+
+#user-form .form-item.form-type-password, #user-form .form-item.form-type-email, #user-form .form-item.form-type-managed-file, #user-form .form-item.form-type-password-confirm {
+  border: 1px solid #2D4C9B;
+  border-radius: 6px;
+  padding: 0.7rem 1.2rem;
+}
+#user-form .form-item.form-type-password > label, #user-form .form-item.form-type-email > label, #user-form .form-item.form-type-managed-file > label, #user-form .form-item.form-type-password-confirm > label {
+  margin: -0.7rem -1.2rem 1.2rem;
+  padding: 0.4rem 1.2rem;
+  background: #2D4C9B;
+  color: #fff;
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+}
+#user-form .form-item.form-type-password.confirm-parent, #user-form .form-item.form-type-email.confirm-parent, #user-form .form-item.form-type-managed-file.confirm-parent, #user-form .form-item.form-type-password-confirm.confirm-parent {
+  margin: 1rem 0;
+}
+#user-form .form-item.form-type-checkbox {
+  border: 1px solid #2D4C9B;
+  border-radius: 6px;
+  padding: 0.7rem 1.2rem 0.7rem 2.8rem;
+}
+#user-form .form-item.form-type-checkbox label {
+  color: #000;
 }
 
 #webform-submission-candidate-voting-add-form ul.token-input-list {
