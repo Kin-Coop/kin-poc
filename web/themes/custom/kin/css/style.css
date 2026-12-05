@@ -14300,6 +14300,25 @@ div.block.vertical .field--name-body p .btn, div.block.vertical .field--name-bod
   display: none;
 }
 
+details {
+  interpolate-size: allow-keywords;
+}
+
+details::details-content {
+  height: 0;
+  overflow: hidden;
+  transition: height 0.5s ease, content-visibility 0.5s ease allow-discrete;
+}
+
+details[open]::details-content {
+  height: auto;
+}
+
+#edit-private-messages .accordion-button::after {
+  background-image: var(--bs-accordion-btn-icon);
+  filter: brightness(0) invert(1);
+}
+
 .accordion-header {
   margin-bottom: 0.8rem !important;
 }
@@ -14307,17 +14326,12 @@ div.block.vertical .field--name-body p .btn, div.block.vertical .field--name-bod
   font-family: "bootstrap-icons";
   display: block;
   float: right;
-  content: "\f235";
 }
 .accordion-header.collapsed {
   margin-bottom: -0.8rem !important;
   border-bottom-left-radius: 6px;
   border-bottom-right-radius: 6px;
 }
-.accordion-header.collapsed:after {
-  content: "\f229";
-}
-
 .kin-accordion {
   margin-bottom: 1rem !important;
 }
@@ -14367,9 +14381,12 @@ div.block.vertical .field--name-body p .btn, div.block.vertical .field--name-bod
   }
 }
 
-.field--name-user-picture img,
 .views-field-user-picture img,
 .picture img {
+  border-radius: 50%;
+}
+
+.field--name-user-picture .image-preview img {
   border-radius: 50%;
 }
 
