@@ -13423,6 +13423,47 @@ form#kin-civi-group-application-form .form-item label {
 #user-form .form-item.form-type-checkbox label {
   color: #000;
 }
+#user-form #edit-private-messages .accordion-item {
+  border: 1px solid #2D4C9B;
+  border-radius: 6px;
+  padding: 0.7rem 1.2rem 0;
+  margin: 0 !important;
+}
+#user-form #edit-private-messages .accordion-item .accordion-header {
+  margin: -0.7rem -1.2rem 0 !important;
+  padding: 0.4rem 1.2rem;
+  background: #2D4C9B;
+  color: #fff;
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+  width: auto;
+  font-size: 1.2rem;
+}
+#user-form #edit-private-messages .accordion-item .accordion-body {
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+#user-form #edit-private-messages .accordion-item .accordion-body fieldset {
+  border: 1px solid #2D4C9B;
+  border-radius: 6px;
+  padding: 0.7rem 1.2rem;
+  margin: 0 0 1.5rem 0;
+}
+#user-form #edit-private-messages .accordion-item .accordion-body fieldset > legend span {
+  margin-top: 2.4rem;
+  margin-left: -1.3rem;
+  margin-right: -1.3rem;
+  padding: 0.4rem 1.2rem;
+  background: #2D4C9B;
+  color: #fff;
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+}
+#user-form #edit-private-messages .accordion-item .accordion-body fieldset .description {
+  color: #2D4C9B;
+}
 
 #webform-submission-candidate-voting-add-form ul.token-input-list {
   background: transparent;
