@@ -17,6 +17,29 @@ const REVERSIBLE_AMOUNT_KEYS = array(
   'unit_price' => TRUE,
 );
 
+function kincoop_civicrm_custom($op, $groupID, $entityID, &$params) {
+  // IDs of the Kin_Contributions and Unique_Contribution_ID custom groups
+  if (!in_array($op, ['create', 'edit']) || !in_array($groupID, [9, 24])) {
+    return;
+  }
+  $c = \Civi\Api4\Contribution::get(FALSE)
+    ->addSelect('contact_id', 'contribution_page_id',
+      'Kin_Contributions.Household', 'Unique_Contribution_ID.Unique_Contribution_Reference')
+    ->addWhere('id', '=', $entityID)
+    ->execute()->first();
+  if (!$c || $c['contribution_page_id'] != 11
+    || empty($c['Kin_Contributions.Household'])
+    || !empty($c['Unique_Contribution_ID.Unique_Contribution_Reference'])
+    ) {
+    return;
+  }
+  $values = [
+    'entityID' => $entityID,
+    'custom_61' => $c['contact_id'] . '-' . $c['Kin_Contributions.Household'],
+  ];
+  CRM_Core_BAO_CustomValueTable::setValues($values);
+}
+
 /**
  * Implements hook_civicrm_pre
  *
@@ -123,19 +146,6 @@ function kincoop_civicrm_pre($op, $objectName, $id, &$params)
         }
       }
     }
-
-    if ((int) ($params['contribution_page_id'] ?? 0) == 11 && !empty($params['contact_id'])) {
-      $householdId = (int) ($_POST['custom_25'] ?? 0);
-      if ($householdId) {
-        $params['custom'] = $params['custom'] ?? [];
-        CRM_Core_BAO_CustomField::formatCustomField(
-          61, $params['custom'],
-          $params['contact_id'] . '-' . $householdId,
-          'Contribution', NULL, NULL, FALSE, FALSE
-        );
-      }
-    }
-
 
     /*
     // Check that this is not a duplicate contribution where the user has clicked more than once on the submit button
@@ -314,6 +324,22 @@ function kincoop_civicrm_post(string $op, string $objectName, int $objectId, &$o
         \Civi::log()->error('kincoop: Failed to update contribution: ' . $e->getMessage());
       }
     }
+
+    /*
+    if ($objectRef->contribution_page_id == 11) {
+      $c = \Civi\Api4\Contribution::get(FALSE)
+        //->addSelect('contact_id', 'Kin_Contributions.Household', 'Unique_Contribution_ID.Unique_Contribution_Reference')
+        ->addSelect('custom.*')
+        ->addWhere('id', '=', $objectId)
+        ->execute()->first();
+      if ($c['Kin_Contributions.Household'] && $c['Unique_Contribution_ID.Unique_Contribution_Reference']) {
+        \Civi\Api4\Contribution::update(FALSE)
+          ->addWhere('id', '=', $objectId)
+          ->addValue('Unique_Contribution_ID.Unique_Contribution_Reference', $c['contact_id'] . '-' . $c['Kin_Contributions.Household'])
+          ->execute();
+      }
+    }
+    */
   }
 }
 
@@ -1172,10 +1198,10 @@ function kincoop_civicrm_buildForm($formName, $form)
       // External individual group payment
       if ($form->getAction() == CRM_Core_Action::ADD) {
         if (isset($_GET['groupid'])) {
-          $ref = $_GET['groupid'] . 'E';
+          //$ref = $_GET['groupid'] . 'E';
           $groupid = $_GET['groupid'];
           $defaults['custom_25'] = $groupid;
-          $defaults['custom_61'] = $ref;
+          //$defaults['custom_61'] = $ref;
           //Civi::log()->debug('Contents of $defaults: ' . print_r($form->_fields, TRUE));
         }
 
