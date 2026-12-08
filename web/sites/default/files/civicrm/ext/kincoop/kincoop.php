@@ -89,7 +89,7 @@ function kincoop_civicrm_pre($op, $objectName, $id, &$params)
   }
 
   if ($objectName === 'Contribution' && $op === 'create') {
-
+    Civi::log()->debug(print_r($params, TRUE));
     // Check if custom override email field was submitted
 
     //Civi::log()->debug('New email: ' . $_POST['email-5']);
@@ -123,6 +123,19 @@ function kincoop_civicrm_pre($op, $objectName, $id, &$params)
         }
       }
     }
+
+    if ((int) ($params['contribution_page_id'] ?? 0) == 11 && !empty($params['contact_id'])) {
+      $householdId = (int) ($_POST['custom_25'] ?? 0);
+      if ($householdId) {
+        $params['custom'] = $params['custom'] ?? [];
+        CRM_Core_BAO_CustomField::formatCustomField(
+          61, $params['custom'],
+          $params['contact_id'] . '-' . $householdId,
+          'Contribution', NULL, NULL, FALSE, FALSE
+        );
+      }
+    }
+
 
     /*
     // Check that this is not a duplicate contribution where the user has clicked more than once on the submit button
@@ -774,8 +787,9 @@ function kincoop_civicrm_buildForm($formName, $form)
         $button = "$('#footer_text').after(backButton);";
       }
 
-
-      CRM_Core_Resources::singleton()->addScript("
+      // Form 11 is single contributions by external members, and so they don't need a back button
+      if($form->_id != 11) {
+        CRM_Core_Resources::singleton()->addScript("
         CRM.$(function($) {
           // Add back button to the confirmation page
           var backButton = '<div class=\"crm-section back-button-section\" style=\"margin: 20px 0;\">' +
@@ -785,6 +799,7 @@ function kincoop_civicrm_buildForm($formName, $form)
            {$button}
         });
       ");
+      }
     }
 
     // One off group contributions
@@ -1153,7 +1168,46 @@ function kincoop_civicrm_buildForm($formName, $form)
             ");
         }
       }
+    } elseif ($form->_id === 11) {
+      // External individual group payment
+      if ($form->getAction() == CRM_Core_Action::ADD) {
+        if (isset($_GET['groupid'])) {
+          $ref = $_GET['groupid'] . 'E';
+          $groupid = $_GET['groupid'];
+          $defaults['custom_25'] = $groupid;
+          $defaults['custom_61'] = $ref;
+          //Civi::log()->debug('Contents of $defaults: ' . print_r($form->_fields, TRUE));
+        }
+
+        //$defaults['custom_66'] = 1;
+        $form->setDefaults($defaults);
+
+        if ($form->elementExists('custom_25')) {
+          $element = $form->getElement('custom_25');
+          //$email = $form->getElement('email-5');
+
+          // Make it read-only
+          $element->freeze();
+          //$email->freeze();
+
+          // Inject JavaScript to strip the link
+          CRM_Core_Resources::singleton()->addScript("
+              (function($) {
+                $(document).ready(function() {
+                  // Only target the display element of custom_25
+                  var el = $('.crm-frozen-field a');
+
+                  el.each(function() {
+                    var text = $(this).text();
+                    $(this).replaceWith(text); // replace link with plain text
+                  });
+                });
+              })(CRM.$);
+            ");
+        }
+      }
     }
+
   }
 }
 // Check group/household is filled in
