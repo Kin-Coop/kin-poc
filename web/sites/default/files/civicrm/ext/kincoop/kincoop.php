@@ -727,7 +727,7 @@ function kincoop_civicrm_buildForm($formName, $form)
     $page_id = $form->getVar('_id');
 
     // Allow public access to page ID 2
-    if ($page_id != 2) {
+    if ($page_id != 2 && $page_id != 11) {
       // Check if user is logged in to Drupal
       $user = \Drupal::currentUser();
 
