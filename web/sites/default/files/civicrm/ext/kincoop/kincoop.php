@@ -35,9 +35,10 @@ function kincoop_civicrm_custom($op, $groupID, $entityID, &$params) {
   }
   $values = [
     'entityID' => $entityID,
-    'custom_61' => $c['contact_id'] . '-' . $c['Kin_Contributions.Household'],
+    'custom_61' => $c['contact_id'] . '-' . $c['Kin_Contributions.Household'] . 'E',
   ];
   CRM_Core_BAO_CustomValueTable::setValues($values);
+  CRM_Core_Session::singleton()->set('bank_reference', $values['custom_61'], 'kincoop');
 }
 
 /**
@@ -678,13 +679,27 @@ function kincoop_civicrm_buildForm($formName, $form)
 
           $session->set('kincoop_start_date', NULL, 'kincoop'); // clear after use
         }
-      }
-
-      if($form->_id == 9) {
+      } elseif($form->_id == 9) {
         $investment = "var contribution = $('.crm-group.amount_display-group .header-dark');
           if (contribution.length) {
             contribution.text($('.crm-group.amount_display-group .header-dark').text().replace('Contribution', 'Investment'));
           }";
+      } elseif ($form->_id == 11) {
+        Civi::resources()->addStyle('.crm-profile-id-43 { display: none; }');
+        $ref = CRM_Core_Session::singleton()->get('bank_reference', 'kincoop');
+        if ($ref) {
+          $js = <<<'JS'
+          CRM.$(function($) {
+            var row = $('<div class="crm-section editrow_bank_reference-section form-item" id="editrow-bank_reference">' +
+              '<div class="label"><label>Unique Reference</label></div>' +
+              '<div class="content"><span class="crm-frozen-field"></span></div>' +
+              '<div class="clear"></div></div>');
+            row.find('.crm-frozen-field').text(%s);
+            $('#editrow-custom_25').after(row);
+          });
+          JS;
+          Civi::resources()->addScript(sprintf($js, json_encode($ref)));
+        }
       }
 
       CRM_Core_Resources::singleton()->addScript("
@@ -751,6 +766,8 @@ function kincoop_civicrm_buildForm($formName, $form)
           {$investment}
         });
       ");
+
+
 
       // Clean up session on thank you page
       if ($formName == 'CRM_Contribute_Form_Contribution_ThankYou') {
