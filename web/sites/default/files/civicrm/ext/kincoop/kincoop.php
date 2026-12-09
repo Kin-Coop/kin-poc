@@ -17,6 +17,30 @@ const REVERSIBLE_AMOUNT_KEYS = array(
   'unit_price' => TRUE,
 );
 
+function kincoop_civicrm_custom($op, $groupID, $entityID, &$params) {
+  // IDs of the Kin_Contributions and Unique_Contribution_ID custom groups
+  if (!in_array($op, ['create', 'edit']) || !in_array($groupID, [9, 24])) {
+    return;
+  }
+  $c = \Civi\Api4\Contribution::get(FALSE)
+    ->addSelect('contact_id', 'contribution_page_id',
+      'Kin_Contributions.Household', 'Unique_Contribution_ID.Unique_Contribution_Reference')
+    ->addWhere('id', '=', $entityID)
+    ->execute()->first();
+  if (!$c || $c['contribution_page_id'] != 11
+    || empty($c['Kin_Contributions.Household'])
+    || !empty($c['Unique_Contribution_ID.Unique_Contribution_Reference'])
+    ) {
+    return;
+  }
+  $values = [
+    'entityID' => $entityID,
+    'custom_61' => $c['contact_id'] . '-' . $c['Kin_Contributions.Household'] . 'E',
+  ];
+  CRM_Core_BAO_CustomValueTable::setValues($values);
+  CRM_Core_Session::singleton()->set('bank_reference', $values['custom_61'], 'kincoop');
+}
+
 /**
  * Implements hook_civicrm_pre
  *
@@ -89,7 +113,7 @@ function kincoop_civicrm_pre($op, $objectName, $id, &$params)
   }
 
   if ($objectName === 'Contribution' && $op === 'create') {
-
+    Civi::log()->debug(print_r($params, TRUE));
     // Check if custom override email field was submitted
 
     //Civi::log()->debug('New email: ' . $_POST['email-5']);
@@ -301,6 +325,22 @@ function kincoop_civicrm_post(string $op, string $objectName, int $objectId, &$o
         \Civi::log()->error('kincoop: Failed to update contribution: ' . $e->getMessage());
       }
     }
+
+    /*
+    if ($objectRef->contribution_page_id == 11) {
+      $c = \Civi\Api4\Contribution::get(FALSE)
+        //->addSelect('contact_id', 'Kin_Contributions.Household', 'Unique_Contribution_ID.Unique_Contribution_Reference')
+        ->addSelect('custom.*')
+        ->addWhere('id', '=', $objectId)
+        ->execute()->first();
+      if ($c['Kin_Contributions.Household'] && $c['Unique_Contribution_ID.Unique_Contribution_Reference']) {
+        \Civi\Api4\Contribution::update(FALSE)
+          ->addWhere('id', '=', $objectId)
+          ->addValue('Unique_Contribution_ID.Unique_Contribution_Reference', $c['contact_id'] . '-' . $c['Kin_Contributions.Household'])
+          ->execute();
+      }
+    }
+    */
   }
 }
 
@@ -639,13 +679,27 @@ function kincoop_civicrm_buildForm($formName, $form)
 
           $session->set('kincoop_start_date', NULL, 'kincoop'); // clear after use
         }
-      }
-
-      if($form->_id == 9) {
+      } elseif($form->_id == 9) {
         $investment = "var contribution = $('.crm-group.amount_display-group .header-dark');
           if (contribution.length) {
             contribution.text($('.crm-group.amount_display-group .header-dark').text().replace('Contribution', 'Investment'));
           }";
+      } elseif ($form->_id == 11) {
+        Civi::resources()->addStyle('.crm-profile-id-43 { display: none; }');
+        $ref = CRM_Core_Session::singleton()->get('bank_reference', 'kincoop');
+        if ($ref) {
+          $js = <<<'JS'
+          CRM.$(function($) {
+            var row = $('<div class="crm-section editrow_bank_reference-section form-item" id="editrow-bank_reference">' +
+              '<div class="label"><label>Unique Reference</label></div>' +
+              '<div class="content"><span class="crm-frozen-field"></span></div>' +
+              '<div class="clear"></div></div>');
+            row.find('.crm-frozen-field').text(%s);
+            $('#editrow-custom_25').after(row);
+          });
+          JS;
+          Civi::resources()->addScript(sprintf($js, json_encode($ref)));
+        }
       }
 
       CRM_Core_Resources::singleton()->addScript("
@@ -713,6 +767,8 @@ function kincoop_civicrm_buildForm($formName, $form)
         });
       ");
 
+
+
       // Clean up session on thank you page
       if ($formName == 'CRM_Contribute_Form_Contribution_ThankYou') {
         $session->set('contribution_groupid', null);
@@ -774,8 +830,9 @@ function kincoop_civicrm_buildForm($formName, $form)
         $button = "$('#footer_text').after(backButton);";
       }
 
-
-      CRM_Core_Resources::singleton()->addScript("
+      // Form 11 is single contributions by external members, and so they don't need a back button
+      if($form->_id != 11) {
+        CRM_Core_Resources::singleton()->addScript("
         CRM.$(function($) {
           // Add back button to the confirmation page
           var backButton = '<div class=\"crm-section back-button-section\" style=\"margin: 20px 0;\">' +
@@ -785,6 +842,7 @@ function kincoop_civicrm_buildForm($formName, $form)
            {$button}
         });
       ");
+      }
     }
 
     // One off group contributions
@@ -1153,7 +1211,46 @@ function kincoop_civicrm_buildForm($formName, $form)
             ");
         }
       }
+    } elseif ($form->_id === 11) {
+      // External individual group payment
+      if ($form->getAction() == CRM_Core_Action::ADD) {
+        if (isset($_GET['groupid'])) {
+          //$ref = $_GET['groupid'] . 'E';
+          $groupid = $_GET['groupid'];
+          $defaults['custom_25'] = $groupid;
+          //$defaults['custom_61'] = $ref;
+          //Civi::log()->debug('Contents of $defaults: ' . print_r($form->_fields, TRUE));
+        }
+
+        //$defaults['custom_66'] = 1;
+        $form->setDefaults($defaults);
+
+        if ($form->elementExists('custom_25')) {
+          $element = $form->getElement('custom_25');
+          //$email = $form->getElement('email-5');
+
+          // Make it read-only
+          $element->freeze();
+          //$email->freeze();
+
+          // Inject JavaScript to strip the link
+          CRM_Core_Resources::singleton()->addScript("
+              (function($) {
+                $(document).ready(function() {
+                  // Only target the display element of custom_25
+                  var el = $('.crm-frozen-field a');
+
+                  el.each(function() {
+                    var text = $(this).text();
+                    $(this).replaceWith(text); // replace link with plain text
+                  });
+                });
+              })(CRM.$);
+            ");
+        }
+      }
     }
+
   }
 }
 // Check group/household is filled in
