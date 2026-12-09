@@ -413,10 +413,6 @@ form {
       }
     }
 
-    label {
-
-    }
-
     fieldset {
       padding: 1rem;
       border: 1px solid $primary;
@@ -432,9 +428,6 @@ form {
 
 form#kin-civi-group-application-form {
   .form-item {
-    span.kin-display-value {
-
-    }
     label {
       color: $primary;
       font-weight: 500;
@@ -442,7 +435,22 @@ form#kin-civi-group-application-form {
   }
 }
 
-#user-form {
+#webform-submission-group-profile-add-form {
+  /*
+  label {
+    margin: -.7rem -1.2rem 1.2rem;
+    padding: .4rem 1.2rem;
+    background: $primary;
+    color: #fff;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+  }
+
+   */
+}
+
+#user-form,
+#webform-submission-group-profile-add-form {
   @extend .vstack;
 
   .field--type-image {
@@ -2151,5 +2159,29 @@ details[open]::details-content {
 .text-white {
   p {
     color: #fff;
+  }
+}
+
+.view-civi-map-single {
+  .row > div {
+    padding: 0;
+  }
+  .field--name-field-block {
+    .field__item {
+      //border: 1px solid black;
+      //height: 250px;
+      #block-civicrmformbuilderblock {
+        //@extend .col-md-4;
+        align-items: center;
+
+        h3 {
+          display: none;
+        }
+
+        .crm-search-kit-map {
+          height: 300px !important;
+        }
+      }
+    }
   }
 }
