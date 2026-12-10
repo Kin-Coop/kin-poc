@@ -685,7 +685,7 @@ function kincoop_civicrm_buildForm($formName, $form)
             contribution.text($('.crm-group.amount_display-group .header-dark').text().replace('Contribution', 'Investment'));
           }";
       } elseif ($form->_id == 11) {
-        Civi::resources()->addStyle('.crm-profile-id-43 { display: none; }');
+        Civi::resources()->addStyle('.crm-profile-id-42 { display: none; }');
         $ref = CRM_Core_Session::singleton()->get('bank_reference', 'kincoop');
         if ($ref) {
           $js = <<<'JS'
@@ -1213,6 +1213,21 @@ function kincoop_civicrm_buildForm($formName, $form)
       }
     } elseif ($form->_id === 11) {
       // External individual group payment
+      if (!$form->isSubmitted()) {
+        $user = \Drupal::currentUser();
+        $message = NULL;
+        if ($user->isAuthenticated()) {
+          $message = t('This form is for non-members. As a member, please contribute from your group page.');
+        }
+        elseif (!CRM_Utils_Request::retrieve('groupid', 'Positive')) {
+          $message = t('No group has been specified for this donation. Please try again.');
+        }
+        if ($message) {
+          \Drupal::messenger()->addWarning($message);
+          CRM_Utils_System::redirect(kincoop_back_url('/'));
+        }
+      }
+
       if ($form->getAction() == CRM_Core_Action::ADD) {
         if (isset($_GET['groupid'])) {
           //$ref = $_GET['groupid'] . 'E';
@@ -1398,3 +1413,16 @@ function kincoop_civicrm_alterContent(&$content, $context, $tplName, &$object) {
   }
 }
 
+/**
+ * Previous page on this site, or the fallback if there isn't a safe one.
+ */
+function kincoop_back_url($fallback) {
+  $request = \Drupal::request();
+  $referer = $request->headers->get('referer', '');
+  $parts = parse_url($referer);
+  if (!empty($parts['host']) && $parts['host'] === $request->getHost()
+    && strpos($parts['path'] ?? '', 'civicrm/contribute/transact') === FALSE) {
+    return $referer;
+  }
+  return $fallback;
+}
