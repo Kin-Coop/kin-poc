@@ -1,0 +1,31 @@
+uuid: 47577bad-6b59-48b4-ad55-a56950a869d8
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_group
+    - node.type.bulk_buy_list
+  module:
+    - epp
+third_party_settings:
+  epp:
+    value: '[current-page:query:group]'
+    on_update: 0
+id: node.bulk_buy_list.field_group
+field_name: field_group
+entity_type: node
+bundle: bulk_buy_list
+label: Group
+description: ''
+required: true
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: views
+  handler_settings:
+    view:
+      view_name: households
+      display_name: entity_reference_1
+      arguments: {  }
+field_type: entity_reference

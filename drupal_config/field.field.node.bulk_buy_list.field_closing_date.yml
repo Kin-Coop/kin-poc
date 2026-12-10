@@ -1,0 +1,21 @@
+uuid: 1251fbef-ccf1-45ae-a7d5-6aebdeabd2c1
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_closing_date
+    - node.type.bulk_buy_list
+  module:
+    - datetime
+id: node.bulk_buy_list.field_closing_date
+field_name: field_closing_date
+entity_type: node
+bundle: bulk_buy_list
+label: 'Closing date'
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: datetime

@@ -1,0 +1,21 @@
+uuid: 6ff05265-d71e-4d7b-beae-915ef9272ee6
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_invite_donation
+    - node.type.bulk_buy_list
+id: node.bulk_buy_list.field_invite_donation
+field_name: field_invite_donation
+entity_type: node
+bundle: bulk_buy_list
+label: 'Invite donation'
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  on_label: 'Yes, let members add a donation'
+  off_label: 'No'
+field_type: boolean

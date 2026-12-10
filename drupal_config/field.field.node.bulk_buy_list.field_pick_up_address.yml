@@ -1,0 +1,19 @@
+uuid: 1788399e-c00c-4377-89b4-c800c48caae9
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_pick_up_address
+    - node.type.bulk_buy_list
+id: node.bulk_buy_list.field_pick_up_address
+field_name: field_pick_up_address
+entity_type: node
+bundle: bulk_buy_list
+label: 'Pick-up address'
+description: ''
+required: true
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

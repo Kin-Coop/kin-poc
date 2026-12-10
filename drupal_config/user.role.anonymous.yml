@@ -24,6 +24,7 @@ is_admin: false
 permissions:
   - 'access CiviMail subscribe/unsubscribe pages'
   - 'access all custom data'
+  - 'access contact reference fields'
   - 'access content'
   - 'access uploaded files'
   - 'make online contributions'

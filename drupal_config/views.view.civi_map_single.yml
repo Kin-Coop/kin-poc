@@ -35,15 +35,33 @@ display:
           entity_field: title
           plugin_id: field
           label: ''
-          exclude: false
+          exclude: true
           alter:
             alter_text: false
+            text: ''
             make_link: false
+            path: ''
             absolute: false
+            external: false
+            replace_spaces: false
+            path_case: none
+            trim_whitespace: false
+            alt: ''
+            rel: ''
+            link_class: ''
+            prefix: ''
+            suffix: ''
+            target: ''
+            nl2br: false
+            max_length: 0
             word_boundary: false
             ellipsis: false
+            more_link: false
+            more_link_text: ''
+            more_link_path: ''
             strip_tags: false
             trim: false
+            preserve_tags: ''
             html: false
           element_type: ''
           element_class: ''
@@ -61,6 +79,7 @@ display:
           type: string
           settings:
             link_to_entity: true
+            link_rel: canonical
           group_column: value
           group_columns: {  }
           group_rows: true
@@ -194,7 +213,7 @@ display:
           value:
             min: ''
             max: ''
-            value: '217'
+            value: '218'
           group: 1
           exposed: false
           expose:
@@ -249,6 +268,7 @@ display:
           replica: false
           query_tags: {  }
       relationships: {  }
+      css_class: my-5
       header: {  }
       footer: {  }
       display_extenders:

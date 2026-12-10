@@ -1,0 +1,11 @@
+uuid: b590c5e5-c2a5-4641-8674-0da98ac49376
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - node.type.bulk_buy_list
+id: node.bulk_buy_list
+target_entity_type_id: node
+target_bundle: bulk_buy_list
+default_langcode: site_default
+language_alterable: false

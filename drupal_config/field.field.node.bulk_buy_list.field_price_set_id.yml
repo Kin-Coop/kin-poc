@@ -1,0 +1,23 @@
+uuid: 7e8dc6c5-31f3-45da-8809-ac9138781fc4
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_price_set_id
+    - node.type.bulk_buy_list
+id: node.bulk_buy_list.field_price_set_id
+field_name: field_price_set_id
+entity_type: node
+bundle: bulk_buy_list
+label: 'Price set ID'
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  min: null
+  max: null
+  prefix: ''
+  suffix: ''
+field_type: integer

@@ -1,0 +1,21 @@
+uuid: 4410c2d7-209c-4662-8187-065a7f57b1c1
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_closed
+    - node.type.bulk_buy_list
+  module:
+    - datetime
+id: node.bulk_buy_list.field_closed
+field_name: field_closed
+entity_type: node
+bundle: bulk_buy_list
+label: Closed
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: datetime

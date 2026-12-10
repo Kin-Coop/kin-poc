@@ -1,0 +1,22 @@
+uuid: d2eac23f-45c0-415c-9651-8ee1c87978a3
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - node.type.bulk_buy_list
+id: node.bulk_buy_list.status
+field_name: status
+entity_type: node
+bundle: bulk_buy_list
+label: Published
+description: ''
+required: false
+translatable: true
+default_value:
+  -
+    value: 0
+default_value_callback: ''
+settings:
+  on_label: 'On'
+  off_label: 'Off'
+field_type: boolean

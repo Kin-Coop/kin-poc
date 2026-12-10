@@ -1,0 +1,20 @@
+uuid: 0511fcab-ebbf-4939-889c-af8b7b21058d
+langcode: en-gb
+status: true
+dependencies:
+  module:
+    - node
+id: node.field_price_set_id
+field_name: field_price_set_id
+entity_type: node
+type: integer
+settings:
+  unsigned: false
+  size: normal
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

@@ -27,9 +27,11 @@ dependencies:
     - options
     - other_view_filter
     - svg_image
+    - text
     - user
     - views_conditional
     - views_field_view
+    - views_fieldsets
 id: kin_group_list
 label: 'Kin Group List'
 module: views
@@ -2166,7 +2168,7 @@ display:
           exclude: false
           alter:
             alter_text: true
-            text: "{% if id == '425' %}\r\n  <a href=\"/member/group/{{ id }}\">{{ display_name }} ({{ view_1|lower|trim|slice(0, -1) }})</a>\r\n{% elseif 'pending' in views_conditional_field|lower %}\r\n  {{ display_name }} <span class=\"no-caps\">(pending)</span>\r\n{% else %}\r\n  <a href=\"/member/group/{{ id }}\">{{ display_name }} ({{ views_conditional_field }})</a> {{ views_conditional_field_2 }}\r\n{% endif %}"
+            text: "{% if id == '425' %}\r\n  <a href=\"/member/group/{{ id }}\">{{ display_name }} ({{ view_1|lower|trim|slice(0, -1) }})</a>\r\n{% elseif 'pending' in relationship_status_40|lower %}\r\n  {{ display_name }} <span class=\"no-caps\">({{ relationship_status_40 }})</span>\r\n{% else %}\r\n  <a href=\"/member/group/{{ id }}\">{{ display_name }} ({{ views_conditional_field }})</a> {{ views_conditional_field_2 }}\r\n{% endif %}"
             make_link: false
             path: ''
             absolute: false
@@ -4036,7 +4038,7 @@ display:
           equalto: application
           then: '{{ display_name_1 }} <span class="no-caps">(Requested to join group on {{ start_date }})</span>&nbsp;<a class="btn btn-primary mb-2" href="/members/admin/relapprove?cid={{ id_1 }}&cid2={{ id }}&destination=/member/group/{{ id }}">Update Application ></a>'
           then_translate: true
-          or: '{{ display_name_1 }} <span class="no-caps">({{ relationship_status_40 }})</span>&nbsp;<a class="btn btn-primary mb-2" href="/members/admin/relapprove2?cid={{ id_1 }}&cid2={{ id }}&destination=/member/group/{{ id }}">Update Withdrawal ></a>'
+          or: '{{ display_name_1 }} <span class="no-caps">({{ relationship_status_40 }})</span>&nbsp;<a class="btn btn-primary mb-2" href="/members/admin/relapprove?cid={{ id_1 }}&cid2={{ id }}&destination=/member/group/{{ id }}">Update Withdrawal ></a>'
           or_translate: true
           strip_tags: false
       pager:
@@ -5820,6 +5822,117 @@ display:
     display_options:
       title: '{{ display_name }}'
       fields:
+        fieldset:
+          id: fieldset
+          table: views
+          field: fieldset
+          relationship: none
+          group_type: group
+          admin_label: ''
+          plugin_id: fieldset
+          label: ''
+          exclude: false
+          alter:
+            alter_text: false
+            text: ''
+            make_link: false
+            path: ''
+            absolute: false
+            external: false
+            replace_spaces: false
+            path_case: none
+            trim_whitespace: false
+            alt: ''
+            rel: ''
+            link_class: ''
+            prefix: ''
+            suffix: ''
+            target: ''
+            nl2br: false
+            max_length: 0
+            word_boundary: true
+            ellipsis: true
+            more_link: false
+            more_link_text: ''
+            more_link_path: ''
+            strip_tags: false
+            trim: false
+            preserve_tags: ''
+            html: false
+          element_type: ''
+          element_class: ''
+          element_label_type: ''
+          element_label_class: ''
+          element_label_colon: false
+          element_wrapper_type: ''
+          element_wrapper_class: ''
+          element_default_classes: true
+          empty: ''
+          hide_empty: false
+          empty_zero: false
+          hide_alter_empty: true
+          fields:
+            - group_image_237
+            - id
+            - display_name
+            - custom_33__value
+            - nothing
+          wrapper: div
+          legend: ''
+          classes: clearfix
+          collapsible: false
+          collapsed: false
+        group_image_237:
+          id: group_image_237
+          table: civicrm_value_households_42
+          field: group_image_237
+          relationship: none
+          group_type: group
+          admin_label: ''
+          entity_type: civicrm_contact
+          entity_field: custom_237
+          plugin_id: civicrm_entity_custom_file
+          label: ''
+          exclude: false
+          alter:
+            alter_text: true
+            text: '<img class="float-end group-logo border border-1 rounded-5 ms-4 mb-4" src="{{ group_image_237 }}" />'
+            make_link: false
+            path: ''
+            absolute: false
+            external: false
+            replace_spaces: false
+            path_case: none
+            trim_whitespace: false
+            alt: ''
+            rel: ''
+            link_class: ''
+            prefix: ''
+            suffix: ''
+            target: ''
+            nl2br: false
+            max_length: 0
+            word_boundary: true
+            ellipsis: true
+            more_link: false
+            more_link_text: ''
+            more_link_path: ''
+            strip_tags: false
+            trim: false
+            preserve_tags: ''
+            html: false
+          element_type: ''
+          element_class: ''
+          element_label_type: ''
+          element_label_class: ''
+          element_label_colon: false
+          element_wrapper_type: ''
+          element_wrapper_class: ''
+          element_default_classes: true
+          empty: ''
+          hide_empty: false
+          empty_zero: false
+          hide_alter_empty: true
         id:
           id: id
           table: civicrm_contact
@@ -5897,7 +6010,7 @@ display:
           entity_field: display_name
           plugin_id: field
           label: ''
-          exclude: true
+          exclude: false
           alter:
             alter_text: false
             text: ''
@@ -5925,8 +6038,8 @@ display:
             trim: false
             preserve_tags: ''
             html: false
-          element_type: h4
-          element_class: ''
+          element_type: h1
+          element_class: mb-4
           element_label_type: ''
           element_label_class: ''
           element_label_colon: false
@@ -5941,6 +6054,7 @@ display:
           type: string
           settings:
             link_to_entity: false
+            link_rel: canonical
           group_column: value
           group_columns: {  }
           group_rows: true
@@ -5951,16 +6065,16 @@ display:
           multi_type: separator
           separator: ', '
           field_api_classes: false
-        description_33:
-          id: description_33
-          table: civicrm_value_general_1
-          field: description_33
+        custom_33__value:
+          id: custom_33__value
+          table: civicrm_contact
+          field: custom_33__value
           relationship: none
           group_type: group
           admin_label: ''
           entity_type: civicrm_contact
           entity_field: custom_33
-          plugin_id: civicrm_entity_custom_field
+          plugin_id: field
           label: ''
           exclude: false
           alter:
@@ -5991,7 +6105,7 @@ display:
             preserve_tags: ''
             html: false
           element_type: ''
-          element_class: ''
+          element_class: text-white
           element_label_type: ''
           element_label_class: ''
           element_label_colon: false
@@ -6002,7 +6116,8 @@ display:
           hide_empty: false
           empty_zero: false
           hide_alter_empty: true
-          type: basic_string
+          click_sort_column: value
+          type: text_default
           settings: {  }
           group_column: value
           group_columns: {  }
@@ -6013,7 +6128,7 @@ display:
           delta_first_last: false
           multi_type: separator
           separator: ', '
-          field_api_classes: 0
+          field_api_classes: false
         nothing:
           id: nothing
           table: views
@@ -6360,7 +6475,7 @@ display:
           plugin_id: civicrm_entity_civicrm_contact_user
           required: true
           domain_id: {  }
-      css_class: member-home
+      css_class: 'member-home hide-page-title'
       group_by: false
       display_description: ''
       header: {  }
@@ -6376,17 +6491,6 @@ display:
           empty: false
           view_to_insert: 'public_join_group:block_2'
           inherit_arguments: true
-        view_8:
-          id: view_8
-          table: views
-          field: view
-          relationship: none
-          group_type: group
-          admin_label: 'Group Public View'
-          plugin_id: view
-          empty: true
-          view_to_insert: 'civi_admins:block_2'
-          inherit_arguments: false
         view_3:
           id: view_3
           table: views
@@ -6397,6 +6501,28 @@ display:
           plugin_id: view
           empty: false
           view_to_insert: 'contributions:block_2'
+          inherit_arguments: false
+        view_9:
+          id: view_9
+          table: views
+          field: view
+          relationship: none
+          group_type: group
+          admin_label: 'Admins group public page'
+          plugin_id: view
+          empty: false
+          view_to_insert: 'civi_admins:block_4'
+          inherit_arguments: true
+        view_8:
+          id: view_8
+          table: views
+          field: view
+          relationship: none
+          group_type: group
+          admin_label: 'Group Public View'
+          plugin_id: view
+          empty: true
+          view_to_insert: 'civi_admins:block_2'
           inherit_arguments: false
         view_2:
           id: view_2

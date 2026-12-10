@@ -1,0 +1,147 @@
+uuid: 2c75b67a-d08a-49ce-b6a0-87d201ea5e4b
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.field.node.bulk_buy_list.field_bulk_buy_note
+    - field.field.node.bulk_buy_list.field_closed
+    - field.field.node.bulk_buy_list.field_closing_date
+    - field.field.node.bulk_buy_list.field_group
+    - field.field.node.bulk_buy_list.field_invite_donation
+    - field.field.node.bulk_buy_list.field_lines
+    - field.field.node.bulk_buy_list.field_order_minimum
+    - field.field.node.bulk_buy_list.field_pick_up_address
+    - field.field.node.bulk_buy_list.field_pick_up_instructions
+    - field.field.node.bulk_buy_list.field_price_set_id
+    - field.field.node.bulk_buy_list.field_supplier
+    - node.type.bulk_buy_list
+  module:
+    - datetime
+    - manage_display
+    - tablefield
+id: node.bulk_buy_list.default
+targetEntityType: node
+bundle: bulk_buy_list
+mode: default
+content:
+  field_bulk_buy_note:
+    type: string
+    label: above
+    settings:
+      link_to_entity: false
+      link_rel: canonical
+    third_party_settings: {  }
+    weight: 104
+    region: content
+  field_closed:
+    type: datetime_default
+    label: above
+    settings:
+      timezone_override: ''
+      format_type: medium
+    third_party_settings: {  }
+    weight: 106
+    region: content
+  field_closing_date:
+    type: datetime_default
+    label: above
+    settings:
+      timezone_override: ''
+      format_type: medium
+    third_party_settings: {  }
+    weight: 105
+    region: content
+  field_group:
+    type: entity_reference_label
+    label: hidden
+    settings:
+      link: true
+    third_party_settings: {  }
+    weight: 1
+    region: content
+  field_invite_donation:
+    type: boolean
+    label: above
+    settings:
+      format: default
+      format_custom_false: ''
+      format_custom_true: ''
+    third_party_settings: {  }
+    weight: 110
+    region: content
+  field_lines:
+    type: tablefield
+    label: above
+    settings:
+      row_header: true
+      column_header: false
+    third_party_settings: {  }
+    weight: 113
+    region: content
+  field_order_minimum:
+    type: number_decimal
+    label: above
+    settings:
+      thousand_separator: ''
+      decimal_separator: .
+      scale: 2
+      prefix_suffix: true
+    third_party_settings: {  }
+    weight: 109
+    region: content
+  field_pick_up_address:
+    type: string
+    label: above
+    settings:
+      link_to_entity: false
+      link_rel: canonical
+    third_party_settings: {  }
+    weight: 107
+    region: content
+  field_pick_up_instructions:
+    type: string
+    label: above
+    settings:
+      link_to_entity: false
+      link_rel: canonical
+    third_party_settings: {  }
+    weight: 108
+    region: content
+  field_price_set_id:
+    type: number_integer
+    label: above
+    settings:
+      thousand_separator: ''
+      prefix_suffix: true
+    third_party_settings: {  }
+    weight: 111
+    region: content
+  field_supplier:
+    type: string
+    label: above
+    settings:
+      link_to_entity: false
+      link_rel: canonical
+    third_party_settings: {  }
+    weight: 102
+    region: content
+  links:
+    settings: {  }
+    third_party_settings: {  }
+    weight: 100
+    region: content
+  title:
+    type: title
+    label: hidden
+    settings:
+      link_to_entity: true
+      link_rel: canonical
+      tag: h2
+    third_party_settings: {  }
+    weight: -49
+    region: content
+hidden:
+  created: true
+  langcode: true
+  private_message_link: true
+  uid: true

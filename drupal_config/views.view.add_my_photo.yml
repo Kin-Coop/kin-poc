@@ -244,7 +244,7 @@ display:
           plugin_id: text
           empty: true
           content:
-            value: '<p><a href="/user/login?destination=/add-my-photo">Log in</a> to add your photo to the Kin members wall.</p>'
+            value: '<p><a href="/user/login?current=/add-my-photo">Log in</a> to add your photo to the Kin members wall.</p>'
             format: full_html
           tokenize: false
       sorts: {  }

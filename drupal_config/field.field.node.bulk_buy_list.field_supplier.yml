@@ -1,0 +1,19 @@
+uuid: 84a0d90d-47f2-43ef-8650-704c73506830
+langcode: en-gb
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_supplier
+    - node.type.bulk_buy_list
+id: node.bulk_buy_list.field_supplier
+field_name: field_supplier
+entity_type: node
+bundle: bulk_buy_list
+label: Supplier
+description: ''
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

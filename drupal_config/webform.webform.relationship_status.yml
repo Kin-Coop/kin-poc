@@ -1,6 +1,6 @@
 uuid: 6899853b-c15f-4382-aee2-74d29987b5fa
 langcode: en-gb
-status: open
+status: closed
 dependencies:
   module:
     - webform_civicrm
@@ -174,11 +174,11 @@ settings:
   ajax_progress_type: ''
   ajax_effect: ''
   ajax_speed: null
-  page: true
-  page_submit_path: /members/admin/relapprove
+  page: false
+  page_submit_path: ''
   page_confirm_path: ''
   page_theme_name: ''
-  form_title: both
+  form_title: source_entity_webform
   form_submit_once: false
   form_open_message: ''
   form_close_message: ''
@@ -207,6 +207,7 @@ settings:
   form_access_denied_message: ''
   form_access_denied_attributes: {  }
   form_file_limit: ''
+  form_file_limit_message: ''
   form_attributes: {  }
   form_method: ''
   form_action: ''

@@ -1,6 +1,6 @@
 uuid: 7c9c313e-e6cd-4956-ba80-c716e738956d
 langcode: en-gb
-status: open
+status: closed
 dependencies:
   module:
     - webform_civicrm
@@ -140,8 +140,8 @@ settings:
   ajax_progress_type: ''
   ajax_effect: ''
   ajax_speed: null
-  page: true
-  page_submit_path: /members/leave-group
+  page: false
+  page_submit_path: ''
   page_confirm_path: ''
   page_theme_name: ''
   form_title: source_entity_webform
@@ -173,6 +173,7 @@ settings:
   form_access_denied_message: ''
   form_access_denied_attributes: {  }
   form_file_limit: ''
+  form_file_limit_message: ''
   form_attributes: {  }
   form_method: ''
   form_action: ''

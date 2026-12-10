@@ -1,0 +1,20 @@
+uuid: fddc903a-1bea-41d7-85cd-ba66d4815a3e
+langcode: en-gb
+status: true
+dependencies:
+  module:
+    - datetime
+    - node
+id: node.field_closed
+field_name: field_closed
+entity_type: node
+type: datetime
+settings:
+  datetime_type: datetime
+module: datetime
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

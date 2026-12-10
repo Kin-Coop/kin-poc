@@ -88,6 +88,45 @@ elements: |-
     '#parent': civicrm_2_contact_1_cg42_fieldset
     '#default_option': ''
     '#default_value': ''
+  civicrm_2_contact_1_cg42_custom_238:
+    '#type': civicrm_options
+    '#title': 'Display Join Link on Public Page'
+    '#description': '<p><em>Do you want to display the group join link on the public page?</em></p>'
+    '#description_display': before
+    '#civicrm_live_options': 0
+    '#options':
+      1: 'Yes'
+      0: 'No'
+    '#states':
+      visible:
+        ':input[name="civicrm_2_contact_1_cg42_custom_236"]':
+          value: '1'
+    '#data_type': Boolean
+    '#has_help': true
+    '#form_key': civicrm_2_contact_1_cg42_custom_238
+    '#parent': civicrm_2_contact_1_cg42_fieldset
+    '#default_option': ''
+    '#default_value': ''
+  civicrm_2_contact_1_cg42_custom_239:
+    '#type': civicrm_options
+    '#title': 'Allow external payments'
+    '#description': '<p><em>Do you want to allow non Kin members to make payments to your group. This means that your public group page will provide a link to a payment form where anyone can make donations to your group.</em></p>'
+    '#description_display': before
+    '#civicrm_live_options': 0
+    '#options':
+      1: 'Yes'
+      0: 'No'
+    '#required': true
+    '#states':
+      visible:
+        ':input[name="civicrm_2_contact_1_cg42_custom_236"]':
+          value: '1'
+    '#data_type': Boolean
+    '#has_help': true
+    '#form_key': civicrm_2_contact_1_cg42_custom_239
+    '#parent': civicrm_2_contact_1_cg42_fieldset
+    '#default_option': ''
+    '#default_value': ''
   civicrm_2_contact_1_cg42_custom_237:
     '#type': managed_file
     '#title': 'Group Image'
@@ -103,16 +142,16 @@ elements: |-
     '#form_key': civicrm_2_contact_1_cg42_custom_237
     '#parent': civicrm_2_contact_1_cg42_fieldset
   civicrm_2_contact_1_cg1_custom_33:
-    '#type': textarea
+    '#type': text_format
     '#title': 'Public Description'
-    '#description': '<p><em>This is the description that will be displayed on your public page.</em></p>'
-    '#description_display': before
+    '#description': '<p><em>How would you describe your group to the public? Are you open to new joiners?</em></p>'
+    '#allowed_formats':
+      basic_html: basic_html
+    '#hide_help': true
     '#data_type': Memo
-    '#extra':
-      cols: '60'
-      rows: '4'
     '#form_key': civicrm_2_contact_1_cg1_custom_33
     '#parent': civicrm_2_contact_1_cg1_fieldset
+    '#extra': {  }
     '#required': true
   civicrm_2_contact_1_cg42_custom_221:
     '#type': civicrm_options
@@ -138,6 +177,7 @@ elements: |-
       visible:
         ':input[name="civicrm_2_contact_1_cg42_custom_221"]':
           value: '1'
+    '#states_clear': false
     '#data_type': Memo
     '#extra':
       description: 'A description for the general public'
@@ -492,7 +532,7 @@ elements: |-
     '#parent': civicrm_2_contact_1_fieldset_fieldset
     '#extra': {  }
     '#title': 'Contact ID'
-css: "fieldset {margin:0;} \r\nlegend span { margin: 0 !important; padding: 0 !important; background: transparent !important; color: #fff !important;}"
+css: ''
 javascript: ''
 settings:
   ajax: false
@@ -753,6 +793,8 @@ handlers:
       civicrm_2_contact_1_cg42_custom_224: create_civicrm_webform_element
       civicrm_2_contact_1_cg42_custom_236: create_civicrm_webform_element
       civicrm_2_contact_1_cg42_custom_237: create_civicrm_webform_element
+      civicrm_2_contact_1_cg42_custom_238: create_civicrm_webform_element
+      civicrm_2_contact_1_cg42_custom_239: create_civicrm_webform_element
       contact_2_number_of_other: '0'
       contact_2_number_of_address: '1'
       civicrm_2_contact_1_address_street_address: 0
@@ -818,6 +860,8 @@ handlers:
         disable_unregister: 0
         allow_url_load: 0
         disable_primary_participant: 0
+      membership_options:
+        show_status_message: 1
       membership_1_number_of_membership: '0'
       membership_2_number_of_membership: '0'
       civicrm_1_contribution_1_contribution_enable_contribution: '0'

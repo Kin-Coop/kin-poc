@@ -1,0 +1,19 @@
+uuid: c620877c-1c3c-4578-9b20-577c0dedd569
+langcode: en-gb
+status: true
+dependencies:
+  module:
+    - node
+    - tablefield
+id: node.field_lines
+field_name: field_lines
+entity_type: node
+type: tablefield
+settings: {  }
+module: tablefield
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

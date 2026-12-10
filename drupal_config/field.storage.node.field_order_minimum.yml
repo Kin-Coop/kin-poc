@@ -1,0 +1,20 @@
+uuid: d9545185-6af8-4f9d-a677-1e02e269409a
+langcode: en-gb
+status: true
+dependencies:
+  module:
+    - node
+id: node.field_order_minimum
+field_name: field_order_minimum
+entity_type: node
+type: decimal
+settings:
+  precision: 10
+  scale: 2
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false
