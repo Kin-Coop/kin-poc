@@ -8992,6 +8992,53 @@ display:
             default_group: All
             default_group_multiple: {  }
             group_items: {  }
+        receive_date:
+          id: receive_date
+          table: civicrm_contribution
+          field: receive_date
+          relationship: none
+          group_type: group
+          admin_label: ''
+          entity_type: civicrm_contribution
+          entity_field: receive_date
+          plugin_id: datetime
+          operator: between
+          value:
+            min: ''
+            max: ''
+            value: ''
+          group: 1
+          exposed: true
+          expose:
+            operator_id: receive_date_op
+            label: Date
+            description: ''
+            use_operator: false
+            operator: receive_date_op
+            operator_limit_selection: false
+            operator_list: {  }
+            identifier: date
+            required: false
+            remember: false
+            multiple: false
+            remember_roles:
+              authenticated: authenticated
+            min_placeholder: null
+            max_placeholder: null
+            placeholder: null
+          is_grouped: false
+          group_info:
+            label: ''
+            description: ''
+            identifier: ''
+            optional: true
+            widget: select
+            multiple: false
+            remember: false
+            default_group: All
+            default_group_multiple: {  }
+            group_items: {  }
+          type: date
       filter_groups:
         operator: AND
         groups:

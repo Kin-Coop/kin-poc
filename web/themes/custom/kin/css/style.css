@@ -14356,19 +14356,24 @@ details[open]::details-content {
   filter: brightness(0) invert(1);
 }
 
-.accordion-header {
+div > .accordion-header {
   margin-bottom: 0.8rem !important;
 }
-.accordion-header:after {
+div > .accordion-header:after {
   font-family: "bootstrap-icons";
   display: block;
   float: right;
+  content: "\f235";
 }
-.accordion-header.collapsed {
+div > .accordion-header.collapsed {
   margin-bottom: -0.8rem !important;
   border-bottom-left-radius: 6px;
   border-bottom-right-radius: 6px;
 }
+div > .accordion-header.collapsed:after {
+  content: "\f229";
+}
+
 .kin-accordion {
   margin-bottom: 1rem !important;
 }
@@ -14639,6 +14644,32 @@ body:has(.hide-page-title) .block-page-title-block {
 .group-logo {
   height: 150px;
   width: auto;
+}
+
+.contributions-page form {
+  max-width: 100%;
+}
+.contributions-page form #edit-date-wrapper--2 {
+  border: 1px solid #ccc;
+  padding: 0 1rem 0.4rem;
+  border-radius: 6px;
+  margin-top: -30px;
+}
+.contributions-page form #edit-date-wrapper--2 legend span {
+  display: block;
+  margin: 41px -1rem 0 !important;
+  clip: unset !important;
+  width: auto !important;
+  height: auto !important;
+  position: relative !important;
+  padding: 0.5rem 14px 10px 14px !important;
+}
+.contributions-page form #edit-date-wrapper--2 h4.label, .contributions-page form #edit-date-wrapper--2 .label.h4 {
+  font-weight: 500;
+  text-transform: capitalize;
+}
+.contributions-page form #edit-date-wrapper--2 .form-item {
+  margin-top: 0.2rem;
 }
 
 /*# sourceMappingURL=style.css.map */
