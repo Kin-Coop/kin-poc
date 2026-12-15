@@ -113,10 +113,6 @@ function kincoop_civicrm_pre($op, $objectName, $id, &$params)
   }
 
   if ($objectName === 'Contribution' && $op === 'create') {
-    Civi::log()->debug(print_r($params, TRUE));
-    // Check if custom override email field was submitted
-
-    //Civi::log()->debug('New email: ' . $_POST['email-5']);
     // This is code for on behalf of to submit a contribution on behalf of someone else
     // It uses the contribution page/form 8
     if (!empty($params['contribution_page_id']) && $params['contribution_page_id'] == 8) {
@@ -198,17 +194,6 @@ function kincoop_civicrm_pre($op, $objectName, $id, &$params)
 
 function kincoop_civicrm_post(string $op, string $objectName, int $objectId, &$objectRef)
 {
-  // Debugging
-  /*
-  if ($objectName === 'Contribution' && $op === 'edit') {
-    \Civi::log()->debug('Contribution edit hook fired', [
-      'id' => $objectId,
-      'request' => \CRM_Utils_Request::id() ?? uniqid('req_', true),
-      'backtrace' => (new \Exception())->getTraceAsString(),
-    ]);
-  }
-  */
-
   // Update the recurring contribution custom fields with the reference and group
   if($objectName === 'ContributionRecur' && $op === 'create') {
     if(isset($_POST['custom_61']) && isset($_POST['custom_25'])) {
@@ -561,7 +546,6 @@ function getHouseholdContactId($contributionData): ?int
     Civi::log()->debug('$contributionId not present');
     return null;
   }
-  //Civi::log()->debug('[' . __FUNCTION__ . '] $contributionId: ' . $contributionId);
 
   $contributionCustomGroupTableName = CRM_Core_DAO::singleValueQuery(
     'SELECT table_name FROM civicrm_custom_group WHERE extends = \'Contribution\'');
@@ -602,8 +586,6 @@ function kincoop_civicrm_pageRun($page): void {
  */
 function kincoop_civicrm_buildForm($formName, $form)
 {
-  //Civi::log()->debug('Contents of $formName: ' . print_r($formName, TRUE));
-  //Civi::log()->debug('Contents of $formName: ' . print_r($form, TRUE));
   $groupid = CRM_Utils_Request::retrieve('groupid', 'Positive');
 
   $targets = [
@@ -853,7 +835,6 @@ function kincoop_civicrm_buildForm($formName, $form)
           $groupid = $_GET['groupid'];
           $defaults['custom_25'] = $groupid;
           $defaults['custom_61'] = $ref;
-          //Civi::log()->debug('Contents of $defaults: ' . print_r($form->_fields, TRUE));
         }
 
         $defaults['custom_66'] = 1;
@@ -972,7 +953,6 @@ function kincoop_civicrm_buildForm($formName, $form)
 
     // One off membership fee (4)
     elseif ($form->_id === 4) {
-      //Civi::log()->debug('Contents of $formName: ' . print_r($_GET, TRUE));
       if ($form->getAction() == CRM_Core_Action::ADD) {
         if (isset($_GET['groupid']) && $_GET['me']) {
           $cid = CRM_Core_Session::singleton()->getLoggedInContactID();
@@ -1016,7 +996,6 @@ function kincoop_civicrm_buildForm($formName, $form)
           //if (isset($form['custom_25'])) {
           //  $form->addRule('custom_25', ts('This field is required.'), 'required');
           //}
-          //Civi::log()->debug('Contents of $defaults: ' . print_r($form->_fields, TRUE));
         }
       }
     }
@@ -1179,7 +1158,6 @@ function kincoop_civicrm_buildForm($formName, $form)
           $groupid = $_GET['groupid'];
           $defaults['custom_25'] = $groupid;
           $defaults['custom_61'] = $ref;
-          //Civi::log()->debug('Contents of $defaults: ' . print_r($form->_fields, TRUE));
         }
 
         $defaults['custom_66'] = 1;
@@ -1234,7 +1212,6 @@ function kincoop_civicrm_buildForm($formName, $form)
           $groupid = $_GET['groupid'];
           $defaults['custom_25'] = $groupid;
           //$defaults['custom_61'] = $ref;
-          //Civi::log()->debug('Contents of $defaults: ' . print_r($form->_fields, TRUE));
         }
 
         //$defaults['custom_66'] = 1;
