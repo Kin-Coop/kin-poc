@@ -140,7 +140,10 @@
             "advisories": {
                 "ignore": [
                     "phpoffice/phpspreadsheet"
-                ]
+                ],
+                "ignore-id": {
+                    "PKSA-2q83-1815-s24b": "TCPDF SSRF via redirects; no 6.x fix and CiviCRM requires tcpdf 6.*. Remove when CiviCRM supports tcpdf 7."
+                }
             }
         },
         "sort-packages": true
@@ -204,6 +207,9 @@
         "patches": {
             "drupal/views_field_view": {
                 "#3610512 Drupal 11.4 views_ui_build_form_url": "patches/views_field_view-3610512.diff"
+            },
+            "drupal/login_destination": {
+                "Fix for Drupal 11.5 toolbar service rename (#3645784)": "patches/login_destination-3645784-11-mr28.patch"
             }
         },
         "compile-whitelist": ["civicrm/civicrm-core", "civicrm/composer-compile-lib"],
