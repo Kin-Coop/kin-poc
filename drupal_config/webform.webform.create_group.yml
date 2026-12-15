@@ -70,7 +70,7 @@ elements: |-
   civicrm_2_contact_1_cg42_custom_237:
     '#type': managed_file
     '#title': 'Group Image'
-    '#max_filesize': '2'
+    '#max_filesize': '4'
     '#file_extensions': 'gif jpg jpeg png'
     '#data_type': File
     '#extra':

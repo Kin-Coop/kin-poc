@@ -1540,7 +1540,7 @@ display:
           exclude: false
           alter:
             alter_text: true
-            text: '<a class="btn btn-primary" href="https://kin.coop/display-on-map?cid1={{ id }}">Update public view</a>'
+            text: '<a class="btn btn-primary" href="https://kin.coop/display-on-map?cid2={{ id }}">Update public view</a>'
             make_link: false
             path: ''
             absolute: false
@@ -2358,9 +2358,9 @@ display:
           if: public_page_236
           condition: eq
           equalto: '1'
-          then: "<p>Your group has a public profile page</p>\r\n<p><a class=\"btn btn-primary\" href=\"/form/group-profile\">Update public page profile</a></p>\r\n<p>Your public page link: <a href=\"https://kin.coop/group/{{ id }}#/?id={{ id }}\">https://kin.coop/group/{{ id }}#/?id={{ id }}</a></p>"
+          then: "<p>Your group has a public profile page</p>\r\n<p><a class=\"btn btn-primary\" href=\"/form/group-profile?cid2={{ id }}\">Update public page profile</a></p>\r\n<p>Your public page link: <a href=\"https://kin.coop/group/{{ id }}#/?id={{ id }}\">https://kin.coop/group/{{ id }}#/?id={{ id }}</a></p>"
           then_translate: true
-          or: "<p>Your group does not have a public profile page</p>\r\n<p><a class=\"btn btn-primary\" href=\"/form/group-profile\">Update public page profile</a></p>"
+          or: "<p>Your group does not have a public profile page</p>\r\n<p><a class=\"btn btn-primary\" href=\"/form/group-profile?cid2={{ id }}\">Update public page profile</a></p>"
           or_translate: true
           strip_tags: false
         nothing:

@@ -10,7 +10,7 @@ field_name: field_pick_up_address
 entity_type: node
 bundle: bulk_buy_list
 label: 'Pick-up address'
-description: ''
+description: "Shown to group members, and to others once they've ordered."
 required: true
 translatable: false
 default_value: {  }

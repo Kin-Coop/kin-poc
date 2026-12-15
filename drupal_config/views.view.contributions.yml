@@ -9053,7 +9053,7 @@ display:
         filters: false
         filter_groups: false
         header: false
-      css_class: 'member-block w-100'
+      css_class: 'member-block w-100 contributions-page'
       use_ajax: false
       display_description: ''
       header:

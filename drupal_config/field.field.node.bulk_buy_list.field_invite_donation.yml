@@ -9,7 +9,7 @@ id: node.bulk_buy_list.field_invite_donation
 field_name: field_invite_donation
 entity_type: node
 bundle: bulk_buy_list
-label: 'Invite donation'
+label: 'Invite donation to the group/organiser(s)'
 description: ''
 required: false
 translatable: false

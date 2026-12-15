@@ -36,11 +36,11 @@ elements: |-
     '#none_prompt': '+ Create new +'
     '#results_display':
       display_name: display_name
+    '#required': 1
     '#default': relationship
     '#default_relationship_to': '1'
     '#default_relationship':
       11_b: 11_b
-    '#allow_url_autofill': false
     '#filter_relationship_contact': ''
     '#filter_relationship_types':
       11_b: 11_b
@@ -49,7 +49,6 @@ elements: |-
     '#form_key': civicrm_2_contact_1_contact_existing
     '#parent': civicrm_2_contact_1_fieldset_fieldset
     '#extra': {  }
-    '#required': true
   civicrm_1_contact_1_contact_cs:
     '#type': hidden
     '#title': Checksum
@@ -132,7 +131,7 @@ elements: |-
     '#title': 'Group Image'
     '#description': '<p><em>The group image will be dispalyed at the top of the group page and at the top of your public page if you have chosen to have one.</em></p>'
     '#help_display': title_before
-    '#max_filesize': '2'
+    '#max_filesize': '4'
     '#file_extensions': 'gif jpg jpeg png'
     '#data_type': File
     '#extra':
@@ -652,7 +651,7 @@ settings:
   limit_total_interval: null
   limit_total_message: ''
   limit_total_unique: false
-  limit_user: 3
+  limit_user: 10
   limit_user_interval: 3600
   limit_user_message: ''
   limit_user_unique: false

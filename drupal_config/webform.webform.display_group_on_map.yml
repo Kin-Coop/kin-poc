@@ -22,13 +22,14 @@ elements: |-
     '#none_prompt': '+ Create new +'
     '#results_display':
       display_name: display_name
+    '#required': 1
     '#default': user
+    '#allow_url_autofill': false
     '#allow_create': 1
     '#contact_type': individual
     '#form_key': civicrm_1_contact_1_contact_existing
     '#parent': civicrm_1_contact_1_fieldset_fieldset
     '#extra': {  }
-    '#required': true
   civicrm_2_contact_1_contact_existing:
     '#type': civicrm_contact
     '#title': 'Existing Contact'
@@ -36,11 +37,11 @@ elements: |-
     '#none_prompt': '+ Create new +'
     '#results_display':
       display_name: display_name
+    '#required': 1
     '#default': relationship
     '#default_relationship_to': '1'
     '#default_relationship':
       11_b: 11_b
-    '#allow_url_autofill': false
     '#filter_relationship_contact': ''
     '#filter_relationship_types':
       11_b: 11_b
@@ -49,7 +50,6 @@ elements: |-
     '#form_key': civicrm_2_contact_1_contact_existing
     '#parent': civicrm_2_contact_1_fieldset_fieldset
     '#extra': {  }
-    '#required': true
   civicrm_1_contact_1_contact_cs:
     '#type': hidden
     '#title': Checksum

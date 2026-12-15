@@ -10,7 +10,7 @@ field_name: field_pick_up_instructions
 entity_type: node
 bundle: bulk_buy_list
 label: 'Pick-up instructions'
-description: 'When to collect, and anything else members need to know.'
+description: "Anyone with the list's link can see this. Say when to collect and the area, but not the full address."
 required: false
 translatable: false
 default_value: {  }
