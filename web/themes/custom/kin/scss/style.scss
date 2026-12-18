@@ -453,14 +453,6 @@ form#kin-civi-group-application-form {
 #webform-submission-group-profile-add-form {
   @extend .vstack;
 
-  .field--type-image {
-    @extend .order-first;
-  }
-
-  .field--name-field-members-wall {
-    @extend .order-first;
-  }
-
   .form-item {
     &.form-type-password,
     &.form-type-email,
