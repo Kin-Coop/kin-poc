@@ -20,6 +20,7 @@
   <source>
     <include>
       <directory>src/Cleaner</directory>
+      <directory>src/Civicrm</directory>
     </include>
   </source>
 </phpunit>

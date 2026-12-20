@@ -15,6 +15,9 @@ kin_bank_import.settings:
           url:
             type: string
             label: 'Link (internal path starting with / or absolute URL)'
+          action:
+            type: string
+            label: 'Button action instead of a link (run_payment_jobs)'
           instructions:
             type: text
             label: 'Short instructions'

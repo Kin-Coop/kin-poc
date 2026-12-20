@@ -9,8 +9,12 @@ use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
 use Drupal\Core\Url;
+use Drupal\civicrm\Civicrm;
+use Drupal\kin_bank_import\Civicrm\JobOutcome;
+use Drupal\kin_bank_import\Civicrm\PaymentJobRunner;
 use Drupal\kin_bank_import\Cleaner\CoopBankCsvCleaner;
 use Drupal\kin_bank_import\Cleaner\InvalidBankCsvException;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -21,6 +25,9 @@ use Symfony\Component\HttpFoundation\Response;
  * saved: no managed file, no file entity, nothing in public:// or private://.
  * PHP deletes its temporary upload file at the end of the request. The cleaned
  * output is held only in a temporary form-state value, which is never cached.
+ *
+ * A next step configured with "action: run_payment_jobs" is a button that
+ * runs the post-import CiviCRM jobs (see PaymentJobRunner) instead of a link.
  */
 final class BankCsvCleanForm extends FormBase {
 
@@ -28,6 +35,17 @@ final class BankCsvCleanForm extends FormBase {
   private const MAX_BYTES = 2 * 1024 * 1024;
   private const CLEANED = 'kin_bank_import_cleaned';
   private const FILENAME = 'kin_bank_import_filename';
+
+  /**
+   * Next-step action that runs the CiviCRM jobs.
+   */
+  private const ACTION_RUN_PAYMENT_JOBS = 'run_payment_jobs';
+
+  public function __construct(private readonly Civicrm $civicrm) {}
+
+  public static function create(ContainerInterface $container): static {
+    return new static($container->get('civicrm'));
+  }
 
   public function getFormId(): string {
     return 'kin_bank_import_clean_form';
@@ -108,6 +126,46 @@ final class BankCsvCleanForm extends FormBase {
   }
 
   /**
+   * Submit handler for the "run payment jobs" next-step button.
+   *
+   * Runs Recurring Offline Payments then Match Payments and reports each as a
+   * Drupal message. The page reloads afterwards, so the messages show on it.
+   */
+  public function runPaymentJobs(array &$form, FormStateInterface $form_state): void {
+    $logger = $this->logger('kin_bank_import');
+    try {
+      $this->civicrm->initialize();
+    }
+    catch (\Throwable $e) {
+      $logger->error('CiviCRM could not be initialised: @message', ['@message' => $e->getMessage()]);
+      $this->messenger()->addError($this->t('CiviCRM could not be started, so no jobs were run: @message', ['@message' => $e->getMessage()]));
+      return;
+    }
+
+    $runner = new PaymentJobRunner(static fn(string $entity, string $action, array $params): array => civicrm_api3($entity, $action, $params));
+
+    foreach ($runner->run() as $outcome) {
+      $args = ['@job' => $outcome->label, '@message' => $outcome->message];
+      switch ($outcome->status) {
+        case JobOutcome::SUCCEEDED:
+          $logger->info('@job completed: @message', $args);
+          $this->messenger()->addStatus($outcome->message === ''
+            ? $this->t('@job completed.', $args)
+            : $this->t('@job completed: @message', $args));
+          break;
+
+        case JobOutcome::FAILED:
+          $logger->error('@job failed: @message', $args);
+          $this->messenger()->addError($this->t('@job failed: @message', $args));
+          break;
+
+        default:
+          $this->messenger()->addWarning($this->t('@job: @message', $args));
+      }
+    }
+  }
+
+  /**
    * Returns the uploaded file from the current request, if any.
    */
   private function getUploadedFile(): ?UploadedFile {
@@ -127,21 +185,38 @@ final class BankCsvCleanForm extends FormBase {
   }
 
   /**
-   * Builds the three "next steps" link buttons from configuration.
+   * Builds the "next steps" from configuration.
+   *
+   * Each step is a link button, or, for "action: run_payment_jobs", a submit
+   * button that runs the CiviCRM jobs. Built as form elements (not an
+   * item_list) so a submit button inside a step works.
    */
   private function buildNextSteps(): array {
     $config = $this->config('kin_bank_import.settings');
 
-    $items = [];
-    foreach ($config->get('next_steps') ?? [] as $step) {
-      $url = $this->toUrl((string) ($step['url'] ?? ''));
-      if ($url === NULL || empty($step['label'])) {
+    $build = [
+      '#type' => 'details',
+      '#title' => $this->t('Next steps'),
+      '#open' => TRUE,
+      // No #type: plain wrappers, so the markup is a valid <ol><li> list.
+      'steps' => [
+        '#prefix' => '<ol class="kin-bank-import-next-steps">',
+        '#suffix' => '</ol>',
+      ],
+    ];
+
+    foreach ($config->get('next_steps') ?? [] as $delta => $step) {
+      if (empty($step['label'])) {
         continue;
       }
-      $items[] = [
-        'link' => Link::fromTextAndUrl($step['label'], $url->setOption('attributes', [
-          'class' => ['button'],
-        ]))->toRenderable(),
+      $button = $this->buildStepButton($step, (int) $delta);
+      if ($button === NULL) {
+        continue;
+      }
+      $build['steps'][$delta] = [
+        '#prefix' => '<li>',
+        '#suffix' => '</li>',
+        'button' => $button,
         'instructions' => [
           '#type' => 'html_tag',
           '#tag' => 'p',
@@ -151,18 +226,37 @@ final class BankCsvCleanForm extends FormBase {
       ];
     }
 
-    $build = [
-      '#type' => 'details',
-      '#title' => $this->t('Next steps'),
-      '#open' => TRUE,
-      'steps' => [
-        '#theme' => 'item_list',
-        '#list_type' => 'ol',
-        '#items' => $items,
-      ],
-    ];
     CacheableMetadata::createFromObject($config)->applyTo($build);
     return $build;
+  }
+
+  /**
+   * Builds one step's link or submit button, or NULL if it is misconfigured.
+   */
+  private function buildStepButton(array $step, int $delta): ?array {
+    $action = (string) ($step['action'] ?? '');
+    if ($action === self::ACTION_RUN_PAYMENT_JOBS) {
+      return [
+        '#type' => 'submit',
+        '#value' => $step['label'],
+        '#name' => 'kin_bank_import_step_' . $delta,
+        '#submit' => ['::runPaymentJobs'],
+        // Skip the CSV upload checks: no file is needed to run the jobs.
+        '#validate' => [],
+        '#limit_validation_errors' => [],
+      ];
+    }
+    if ($action !== '') {
+      return NULL;
+    }
+
+    $url = $this->toUrl((string) ($step['url'] ?? ''));
+    if ($url === NULL) {
+      return NULL;
+    }
+    return Link::fromTextAndUrl($step['label'], $url->setOption('attributes', [
+      'class' => ['button'],
+    ]))->toRenderable();
   }
 
   /**

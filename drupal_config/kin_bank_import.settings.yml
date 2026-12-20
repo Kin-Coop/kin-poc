@@ -8,8 +8,8 @@ next_steps:
     instructions: 'Import the cleaned csv file into CiviCRM to get the payments.'
   -
     label: 'Execute Recurring Offline Payments and Match Payments'
-    url: '/civicrm/admin/job?reset=1'
-    instructions: 'Execute the Offline Payments Recurring Contributions Generation job, and then the Match Payments job'
+    action: run_payment_jobs
+    instructions: 'Runs the Offline Payments Recurring Contributions Generation job and then the Match Payments job (including previously unmatched payments). A message shows when both have finished.'
   -
     label: 'Check unmatched payments'
     url: /civicrm/kin-payments

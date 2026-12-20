@@ -11,7 +11,8 @@
     },
     "autoload": {
         "psr-4": {
-            "Drupal\\kin_bank_import\\Cleaner\\": "../../src/Cleaner/"
+            "Drupal\\kin_bank_import\\Cleaner\\": "../../src/Cleaner/",
+            "Drupal\\kin_bank_import\\Civicrm\\": "../../src/Civicrm/"
         }
     },
     "autoload-dev": {
