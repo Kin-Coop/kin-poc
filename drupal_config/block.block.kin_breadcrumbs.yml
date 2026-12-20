@@ -1,0 +1,24 @@
+uuid: 5fd9907c-3728-44fc-9b41-3c26e958689a
+langcode: en-gb
+status: true
+dependencies:
+  module:
+    - system
+  theme:
+    - kin
+id: kin_breadcrumbs
+theme: kin
+region: breadcrumb
+weight: -16
+provider: null
+plugin: system_breadcrumb_block
+settings:
+  id: system_breadcrumb_block
+  label: Breadcrumbs
+  label_display: '0'
+  provider: system
+visibility:
+  request_path:
+    id: request_path
+    negate: false
+    pages: "/use-cases/*\r\n/foryou/*"

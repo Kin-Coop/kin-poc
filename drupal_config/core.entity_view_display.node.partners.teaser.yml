@@ -9,8 +9,8 @@ dependencies:
     - image.style.medium
     - node.type.partners
   module:
-    - image
     - manage_display
+    - svg_image
 id: node.partners.teaser
 targetEntityType: node
 bundle: partners

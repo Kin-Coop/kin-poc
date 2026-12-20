@@ -7,8 +7,8 @@ dependencies:
     - image.style.flag
     - node.type.rosca
   module:
-    - image
     - node
+    - svg_image
     - taxonomy
     - user
 id: roscas

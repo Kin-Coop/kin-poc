@@ -19,7 +19,7 @@ bundle: user
 mode: default
 content:
   account:
-    weight: 0
+    weight: 2
     region: content
     settings: {  }
     third_party_settings: {  }
@@ -28,7 +28,7 @@ content:
     region: content
   field_members_wall:
     type: boolean_checkbox
-    weight: 2
+    weight: 1
     region: content
     settings:
       display_label: true
@@ -54,7 +54,7 @@ content:
     region: content
   user_picture:
     type: image_widget_crop
-    weight: 1
+    weight: 0
     region: content
     settings:
       progress_indicator: throbber

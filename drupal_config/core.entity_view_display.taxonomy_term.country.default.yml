@@ -6,8 +6,8 @@ dependencies:
     - field.field.taxonomy_term.country.field_flag
     - taxonomy.vocabulary.country
   module:
-    - image
     - manage_display
+    - svg_image
     - text
 id: taxonomy_term.country.default
 targetEntityType: taxonomy_term

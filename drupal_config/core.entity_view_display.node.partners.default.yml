@@ -8,9 +8,9 @@ dependencies:
     - image.style.wide
     - node.type.partners
   module:
-    - image
     - link
     - manage_display
+    - svg_image
 id: node.partners.default
 targetEntityType: node
 bundle: partners

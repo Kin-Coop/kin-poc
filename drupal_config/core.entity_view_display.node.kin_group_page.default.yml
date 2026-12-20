@@ -6,8 +6,8 @@ dependencies:
     - field.field.node.kin_group_page.body
     - node.type.kin_group_page
   module:
+    - manage_display
     - text
-    - user
 id: node.kin_group_page.default
 targetEntityType: node
 bundle: kin_group_page
@@ -25,5 +25,18 @@ content:
     third_party_settings: {  }
     weight: 100
     region: content
+  title:
+    type: title
+    label: hidden
+    settings:
+      link_to_entity: true
+      link_rel: canonical
+      tag: h2
+    third_party_settings: {  }
+    weight: -49
+    region: content
 hidden:
+  created: true
   langcode: true
+  private_message_link: true
+  uid: true

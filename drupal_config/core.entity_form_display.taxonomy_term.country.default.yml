@@ -7,8 +7,8 @@ dependencies:
     - image.style.thumbnail
     - taxonomy.vocabulary.country
   module:
-    - image
     - path
+    - svg_image
     - text
 id: taxonomy_term.country.default
 targetEntityType: taxonomy_term
@@ -49,6 +49,11 @@ content:
   path:
     type: path
     weight: 30
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  simple_sitemap:
+    weight: 10
     region: content
     settings: {  }
     third_party_settings: {  }

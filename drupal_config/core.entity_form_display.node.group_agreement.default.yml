@@ -9,7 +9,7 @@ dependencies:
   module:
     - allowed_formats
     - path
-    - text
+    - text_with_summary
 id: node.group_agreement.default
 targetEntityType: node
 bundle: group_agreement
@@ -53,6 +53,11 @@ content:
     region: content
     settings:
       display_label: true
+    third_party_settings: {  }
+  simple_sitemap:
+    weight: 10
+    region: content
+    settings: {  }
     third_party_settings: {  }
   status:
     type: boolean_checkbox

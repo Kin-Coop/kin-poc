@@ -9,8 +9,8 @@ dependencies:
     - image.style.wide
     - node.type.article
   module:
-    - image
     - manage_display
+    - svg_image
     - text
 _core:
   default_config_hash: br6izr-iGEu--JvNbCJNtOBpRnxpFLXfoV5y61U9Nqc

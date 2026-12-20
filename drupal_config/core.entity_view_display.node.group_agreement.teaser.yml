@@ -9,7 +9,7 @@ dependencies:
     - node.type.group_agreement
   module:
     - manage_display
-    - text
+    - text_with_summary
 id: node.group_agreement.teaser
 targetEntityType: node
 bundle: group_agreement

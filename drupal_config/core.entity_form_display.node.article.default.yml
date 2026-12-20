@@ -9,9 +9,9 @@ dependencies:
     - image.style.thumbnail
     - node.type.article
   module:
-    - image
     - path
-    - text
+    - svg_image
+    - text_with_summary
 _core:
   default_config_hash: ewbd6G2uX456-bgwseM2Q-KQG3RkASoyHmTh-XR3oLU
 id: node.article.default
@@ -72,6 +72,11 @@ content:
     region: content
     settings:
       display_label: true
+    third_party_settings: {  }
+  simple_sitemap:
+    weight: 10
+    region: content
+    settings: {  }
     third_party_settings: {  }
   status:
     type: boolean_checkbox

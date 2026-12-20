@@ -7,6 +7,7 @@ dependencies:
     - core.entity_view_mode.comment.full
     - field.field.comment.comment.comment_body
   module:
+    - manage_display
     - text
 _core:
   default_config_hash: aBQUGsQ46M4048fIlFuTXwl2zV0j2cJX89CTUobh9hA

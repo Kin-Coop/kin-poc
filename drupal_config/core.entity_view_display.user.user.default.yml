@@ -60,6 +60,7 @@ hidden:
   civicrm_dashboard: true
   civicrm_profiles: true
   civicrm_record: true
+  created: true
   field_members_wall: true
   langcode: true
   linked_username: true

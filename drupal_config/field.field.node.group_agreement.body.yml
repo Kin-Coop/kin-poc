@@ -7,7 +7,7 @@ dependencies:
     - filter.format.basic_html
     - node.type.group_agreement
   module:
-    - text
+    - text_with_summary
 id: node.group_agreement.body
 field_name: body
 entity_type: node

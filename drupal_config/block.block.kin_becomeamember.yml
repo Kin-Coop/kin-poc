@@ -17,7 +17,7 @@ third_party_settings:
 id: kin_becomeamember
 theme: kin
 region: content
-weight: 0
+weight: -1
 provider: null
 plugin: 'block_content:d3f42a4c-0689-4f1d-a3d3-0d4c0ef04f90'
 settings:

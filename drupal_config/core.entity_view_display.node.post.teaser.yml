@@ -9,7 +9,7 @@ dependencies:
     - field.field.node.post.field_group
     - node.type.post
   module:
-    - user
+    - manage_display
 id: node.post.teaser
 targetEntityType: node
 bundle: post
@@ -20,9 +20,21 @@ content:
     third_party_settings: {  }
     weight: 100
     region: content
+  title:
+    type: title
+    label: hidden
+    settings:
+      link_to_entity: true
+      link_rel: canonical
+      tag: h2
+    third_party_settings: {  }
+    weight: -49
+    region: content
 hidden:
+  created: true
   field_body: true
   field_comments: true
   field_group: true
   langcode: true
   private_message_link: true
+  uid: true

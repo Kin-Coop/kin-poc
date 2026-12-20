@@ -7,7 +7,7 @@ dependencies:
     - node.type.kin_group_page
   module:
     - path
-    - text
+    - text_with_summary
 id: node.kin_group_page.default
 targetEntityType: node
 bundle: kin_group_page
@@ -48,6 +48,11 @@ content:
     region: content
     settings:
       display_label: true
+    third_party_settings: {  }
+  simple_sitemap:
+    weight: 10
+    region: content
+    settings: {  }
     third_party_settings: {  }
   status:
     type: boolean_checkbox
