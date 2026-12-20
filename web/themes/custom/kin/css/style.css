@@ -1006,12 +1006,12 @@ footer.footer > div,
   --bs-gutter-y: 1.5rem;
 }
 
-.g-5,
+.g-5, [class*=page---use-cases] .paragraph--type--_-columns,
 .gx-5 {
   --bs-gutter-x: 3rem;
 }
 
-.g-5,
+.g-5, [class*=page---use-cases] .paragraph--type--_-columns,
 .gy-5 {
   --bs-gutter-y: 3rem;
 }
@@ -12923,6 +12923,8 @@ h1, .h1 {
   font-family: "Paytone One", serif;
   font-weight: 400;
   font-style: normal;
+  font-size: 3.4rem;
+  margin: 2rem 0;
 }
 
 h3, .h3 {
@@ -12992,8 +12994,8 @@ ol li {
 }
 
 h2, .h2 {
-  font-size: 3.2rem;
-  line-height: 1.5;
+  font-size: 3rem;
+  line-height: 1.4;
 }
 h2.comment-form__title, .comment-form__title.h2 {
   font-size: 1.4rem;
@@ -13057,6 +13059,10 @@ strong {
 
 .hide {
   display: none;
+}
+
+.breadcrumb-item {
+  color: #2D4C9B;
 }
 
 .user-anonymous #block-kin-account-menu li {
@@ -13518,7 +13524,7 @@ footer.footer .region-footer a.nav-link:hover, footer.footer .region-footer .med
 }
 
 #block-kin-page-title h1, #block-kin-page-title .h1 {
-  margin: 2rem 0;
+  margin: 2.4rem 0 2rem;
 }
 
 #details {
@@ -14668,6 +14674,10 @@ body:has(.hide-page-title) .block-page-title-block {
 }
 .contributions-page form #edit-date-wrapper--2 .form-item {
   margin-top: 0.2rem;
+}
+
+[class*=page---use-cases] .paragraph--type--_-columns {
+  margin-bottom: 3rem;
 }
 
 /*# sourceMappingURL=style.css.map */
