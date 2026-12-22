@@ -1403,3 +1403,29 @@ function kincoop_back_url($fallback) {
   }
   return $fallback;
 }
+
+/**
+ * Send a message template and log it as an Email activity on the recipient.
+ */
+function kincoop_send_and_log(array $params, int $recipientCid): void {
+  [$sent, $subject, $text, $html, $error] = CRM_Core_BAO_MessageTemplate::sendTemplate($params);
+  if (!$sent) {
+    throw new CRM_Core_Exception($error ?: 'Failed to send email');
+  }
+
+  try {
+    \Civi\Api4\Activity::create(FALSE)
+      ->addValue('activity_type_id:name', 'Email')
+      ->addValue('status_id:name', 'Completed')
+      ->addValue('subject', $subject)
+      ->addValue('details', $html ?: nl2br($text ?? ''))
+      ->addValue('source_contact_id', CRM_Core_Session::getLoggedInContactID()
+        ?: CRM_Core_BAO_Domain::getDomain()->contact_id)
+      ->addValue('target_contact_id', [$recipientCid])
+      ->execute();
+  }
+  catch (Throwable $e) {
+    // The email has gone, so don't report it as a failed send.
+    \Civi::log()->error('Email sent but not logged: ' . $e->getMessage());
+  }
+}

@@ -192,6 +192,7 @@ class ContributionStatusForm extends FormBase
       // Get contact id, name and email of the member making the gift request
       $member_cid = kin_civi_get_contrib_contact($contribution_id);
       $name = kin_civi_get_name($member_cid)['display_name'];
+      $admin_fname = kin_civi_get_name($admin_cid)['first_name'];
       $email = kin_civi_get_name($member_cid)['email_primary.email'];
       $agreed = is_null($form_state->getValue('group_agreement')) ? 0 : $form_state->getValue('group_agreement');
       $gift_individual = is_null($form_state->getValue('gift_individual')) ? 0 : $form_state->getValue('gift_individual');
@@ -216,6 +217,8 @@ class ContributionStatusForm extends FormBase
             '%status' => $status,
           ]));
 
+          \Civi::log()->info("kin_civi: The request for money by {$name} from {$group_name["display_name"]} has been approved by the group admin {$admin_fname} (ID: {$admin_cid}).");
+
           // Send email to admins to say money request has been approved
           // Only need to send it if there is more than one admin for the group
           $admins = \Civi\Api4\Relationship::get(FALSE)
@@ -239,6 +242,7 @@ class ContributionStatusForm extends FormBase
             foreach ($admins as $admin) {
               if ($admin['contact_id_a'] != $admin_cid) {
                 try {
+                  /*
                   $params = [
                     'id' => 132, // Message Template ID
                     'contact_id' => $member_cid, // Recipient’s contact ID
@@ -254,8 +258,27 @@ class ContributionStatusForm extends FormBase
                   ];
 
                   civicrm_api3('MessageTemplate', 'send', $params);
+                  */
+
+                  $params = [
+                    'messageTemplateID' => 132,             // was 'id'
+                    'contactId' => $member_cid,             // was 'contact_id'
+                    'toEmail' => $admin['email.email'],     // was 'to_email'
+                    'from' => '"Kin Cooperative" <members@kin.coop>',
+                    'tplParams' => [
+                      'admin_name' => $admin['contact_id_a.first_name'],
+                      'group' => $group_name["display_name"],
+                      'amount' => $amount,
+                      'status' => $status == 'yes' ? 'approved' : 'declined',
+                      'by' => $admin_fname,
+                    ],
+                  ];
+
+                  kincoop_send_and_log($params, (int) $admin['contact_id_a']);
                   $sent++;
-                } catch (Exception $e) {
+
+
+                } catch (\Exception $e) {
                   \Civi::log()->error('Failed to send to contact ' . $admin['contact_id_a'] . ': ' . $e->getMessage());
                 }
               }
@@ -398,7 +421,7 @@ function kin_civi_get_name($cid)
   try {
     // Query CiviCRM APIv4 to get the name from the id.
     $contacts = \Civi\Api4\Contact::get(FALSE)
-      ->addSelect('display_name', 'email_primary.email')
+      ->addSelect('display_name', 'email_primary.email', 'first_name')
       ->addWhere('id', '=', $cid)
       ->execute();
 
